@@ -88,6 +88,12 @@
     }
     #tacticalGrid.has-art .grid-cell { background-color: transparent; border-color: transparent; border-radius: 4px; }
     #tacticalGrid.has-art [data-token-id] { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6)); }
+    .monster-art { object-fit: contain; max-width: none; pointer-events: none; }
+    /* Monsters are sized by their square, and the negative margin keeps them from stretching the row */
+    #tacticalGrid .monster-token { width: 100%; margin: -40px 0; position: relative; }
+    #tacticalGrid .monster-token .monster-art { display: block; width: 88%; height: auto; aspect-ratio: 1; margin: 0 auto -4px; }
+    #tacticalGrid .monster-token.is-boss .monster-art { width: 108%; margin: -8% -4% -4px; }
+    #tacticalGrid .monster-art { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
     #tacticalGrid.has-art .token-hearts { background: rgba(255, 255, 255, 0.93); border-radius: 6px; padding: 1px 3px; white-space: nowrap; }
     #tacticalGrid.has-art .cell-move-highlight { background-color: rgba(59, 130, 246, 0.36) !important; box-shadow: inset 0 0 0 2px #2563eb, inset 0 0 0 4px rgba(255, 255, 255, 0.6); }
     #tacticalGrid.has-art .cell-attack-highlight { background-color: rgba(239, 68, 68, 0.36) !important; box-shadow: inset 0 0 0 2px #dc2626, inset 0 0 0 4px rgba(255, 255, 255, 0.6); }
@@ -2330,7 +2336,43 @@
       m.classList.remove('flex');
     };
 
-    function renderDonutCatSvg() {
+    // Painted monsters: monsters/<name>-<hash>.webp, see-through pictures found by the monster's name.
+    const MONSTER_ART = {
+      'bone-knight': '3069bf90', 'bramble-sprite': '71544221', 'captain-silver-beard': '60c6973e', 'cinder-hound': 'aa59fc6e',
+      'clockwork-toy': '79034a0e', 'crab-mate': '279cf00d', 'crystal-golem': 'c2e1332c', 'dark-raven': '1bc25406',
+      'donut-happy': '44f46eb1', 'donut': '2b47b648', 'dragon-prince-elija': '7f92fc34', 'ember-baron': 'ec93c28c',
+      'fire-imp': '6ec7722e', 'flame-drake': '19d918ce', 'frost-giant-jarl': '4b7f5631', 'frostbandit-chief': '0b8277ba',
+      'ghost-deckhand': 'c5f558c8', 'giant-rat': '0d693b1f', 'ice-imp': '0f6888fb', 'ice-yeti': '278fbf8b',
+      'ironhorn-minotaur': 'c817ae4f', 'king-rat': '97d9810f', 'lava-knight': '333c8691', 'lost-kings-guardian': '198d9ef5',
+      'maze-goblin': '788956db', 'mighty-minotaur': '9a9fc293', 'mine-kobold': '28b8f885', 'moss-troll': '968630d0',
+      'night-wolf': '5be06c4e', 'phantom-first-mate': 'ef3ae99b', 'pirate-skeleton': 'c7884d12', 'polar-bear': '5e824586',
+      'rat-brute': 'ba3a9e42', 'rat-scout': '423d2570', 'rattling-skeleton': 'c3991014', 'rogue-broom': '529dc9be',
+      'royal-rat-guard': '8fc4bfc9', 'runaway-arch-golem': '3c6481f6', 'sea-serpent': '90135322', 'shadow-captain': 'a3076a02',
+      'shadow-guard': '1ce6c524', 'shadow-sprite': '6bf5f3f9', 'snow-goblin': '01f8672d', 'stone-beetle': 'fcec3f53',
+      'the-shadow-king': '85670d95', 'thorn-weaver': 'd12e65d2', 'tunnel-spider': '55edf31f'
+    };
+    const monsterArtKey = m => m.isDonut ? 'donut' : String(m.name || '').replace(/\s*\(boss\)\s*$/i, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-');
+    const monsterArtUrl = key => MONSTER_ART[key] ? `monsters/${key}-${MONSTER_ART[key]}.webp` : '';
+    const monsterArtMissing = new Set();
+    window.handleMonsterArtError = (imgEl) => {   // picture did not load: show the emoji instead
+      monsterArtMissing.add(imgEl.getAttribute('src'));
+      imgEl.replaceWith(document.createTextNode(imgEl.dataset.emoji));
+    };
+    // The picture if there is one, otherwise the monster's emoji
+    function renderMonsterArt(m, sizeClass) {
+      const url = monsterArtUrl(monsterArtKey(m));
+      if (!url || monsterArtMissing.has(url)) return m.emoji;
+      return `<img src="${url}" data-emoji="${m.emoji}" alt="" draggable="false" onerror="handleMonsterArtError(this)" class="monster-art ${sizeClass}" />`;
+    }
+
+    function renderDonutCatSvg(happy = false) {
+      const url = monsterArtUrl(happy ? 'donut-happy' : 'donut');
+      return monsterArtMissing.has(url) ? donutDrawing()
+        : `<img src="${url}" alt="Donut" draggable="false" onerror="monsterArtMissing.add(this.getAttribute('src')); this.outerHTML = donutDrawing()" class="monster-art w-full h-full" />`;
+    }
+    window.monsterArtMissing = monsterArtMissing;
+    window.donutDrawing = donutDrawing;
+    function donutDrawing() {
       return `
         <svg viewBox="0 0 140 160" class="w-full h-full">
           <rect width="140" height="160" fill="#fbf3df"/>
@@ -5310,18 +5352,18 @@
           } else if (mHere) {
             if (mHere.isDonut) {
               inner = `
-                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-heal-glow' : ''}">
-                  <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border-2 border-purple-600 bg-amber-50 shadow">
-                    ${renderDonutCatSvg()}
+                <div data-token-id="${mHere.id}" class="monster-token is-boss flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-heal-glow' : ''}">
+                  <div class="w-full">
+                    ${renderDonutCatSvg(mHere.hp <= 0)}
                   </div>
-                  <div class="text-[9px] leading-none font-bold text-pink-700 bg-white/90 px-1 rounded -mt-1">${mHere.hp > 0 ? '😾'.repeat(mHere.hp) : '😻'}</div>
+                  <div class="relative whitespace-nowrap text-[9px] leading-none font-bold text-pink-700 bg-white/90 px-1 rounded">${mHere.hp > 0 ? '😾'.repeat(mHere.hp) : '😻'}</div>
                 </div>
               `;
             } else {
               inner = `
-                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
-                  <div class="text-xl sm:text-2xl leading-none ${mHere.stunned ? 'opacity-60' : ''}">${mHere.emoji}</div>
-                  <div class="token-hearts text-[9px] leading-none font-bold text-rose-700">${mHere.hp > 0 ? '❤️'.repeat(mHere.hp) : '💥'}</div>
+                <div data-token-id="${mHere.id}" class="monster-token ${mHere.isBoss ? 'is-boss' : ''} flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
+                  <div class="w-full text-center text-xl sm:text-2xl leading-none ${mHere.stunned ? 'opacity-60' : ''}">${renderMonsterArt(mHere, '')}</div>
+                  <div class="token-hearts relative text-[9px] leading-none font-bold text-rose-700">${mHere.hp > 0 ? '❤️'.repeat(mHere.hp) : '💥'}</div>
                 </div>
               `;
             }
@@ -5347,7 +5389,7 @@
         if (m.isDonut) {
           return `
             <div data-monster-card="${m.id}" class="col-span-full relative overflow-visible bg-purple-50 rounded-xl border-2 border-purple-500 p-2.5 flex items-center gap-3">
-              <div class="w-14 h-16 rounded-xl border-2 border-purple-400 overflow-hidden flex-shrink-0">${renderDonutCatSvg()}</div>
+              <div class="w-14 h-16 rounded-xl border-2 border-purple-400 overflow-hidden flex-shrink-0 bg-amber-50">${renderDonutCatSvg(m.hp <= 0)}</div>
               <div class="min-w-0 flex-1">
                 <div class="font-extrabold text-sm text-purple-950">${m.name}</div>
                 <div class="text-xs font-bold text-purple-800">Grumpiness: ${'😾'.repeat(Math.max(0, m.hp))}${'💖'.repeat(Math.max(0, m.maxHp - m.hp))}</div>
@@ -5358,7 +5400,7 @@
         }
         return `
           <div data-monster-card="${m.id}" class="relative overflow-visible bg-white rounded-xl border-2 ${m.isBoss ? 'border-rose-500 bg-rose-50/40' : 'border-amber-300'} p-2 flex items-center gap-2 ${dyingIds.has(m.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
-            <span class="text-2xl">${m.emoji}</span>
+            <span class="text-2xl flex-shrink-0">${renderMonsterArt(m, 'w-12 h-12')}</span>
             <div class="min-w-0 flex-1">
               <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? '⚡' : ''}</div>
               <div class="text-xs">${'❤️'.repeat(Math.max(0, m.hp))}${'🤍'.repeat(Math.max(0, m.maxHp - m.hp))}</div>
@@ -6505,6 +6547,12 @@
         }));
         return problems.join('; ');
       });
+      check('Every monster in every room has a painted picture', () => {
+        const missing = new Set();
+        EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach(enc =>
+          enc.monsters.forEach(m => { if (!MONSTER_ART[monsterArtKey(m)]) missing.add(m.name); })));
+        return missing.size ? `No picture for: ${[...missing].join(', ')}` : '';
+      });
       check('Donut is the secret last boss of Episode 14, and only there', () => {
         const found = [];
         EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach((enc, room, all) =>
@@ -6651,6 +6699,7 @@
     initCloudSync().finally(() => setTimeout(() => {
       Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
       Object.keys(NPC_ART).forEach(k => preloadArtUrl(npcArtUrl(k)));
+      Object.keys(MONSTER_ART).forEach(k => preloadArtUrl(monsterArtUrl(k)));
       ['ron', 'susan'].forEach(who => { new Image().src = `cards/portraits/${who}.webp`; });
       Object.values(RANGER_PETS).forEach(pet => { new Image().src = petArtUrl(pet); });
     }, 1500));
