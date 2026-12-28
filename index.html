@@ -261,6 +261,7 @@
     /* Interactive Brecken Vale World & Rivenshore Town Maps */
     /* The outer <g> holds each pin's position; only the inner <g> scales on hover. */
     .map-hotspot { cursor: pointer; }
+    .map-locked { pointer-events: none; opacity: 0.8; }
     .map-hotspot-inner {
       transition: transform 0.18s ease, filter 0.18s ease;
       transform-box: fill-box;
@@ -303,6 +304,16 @@
       50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.15), 0 0 16px rgba(245, 158, 11, 0.8); }
     }
     .end-turn-ready { animation: end-turn-glow 1.5s ease-in-out infinite; }
+
+    /* Jack's and Kate's iPads: hide what only a grown-up or the Table Board runs */
+    .kid-device .grown-up-only { display: none !important; }
+    /* On a player's iPad the action buttons sit above the board, within reach */
+    @media (max-width: 1023px) {
+      .player-device #gameView:not(.hidden) { display: flex; flex-direction: column; }
+      .player-device #actionBar { order: 1; }
+      .player-device #boardColumns { order: 2; }
+      .player-device #partyCard { order: 3; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .end-turn-ready { animation: none; box-shadow: 0 0 0 4px #f59e0b; }
     }
@@ -334,6 +345,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="goToMyHero()" id="playerBadgeBtn"
+          class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border border-amber-200 text-xs font-extrabold text-amber-950"></button>
+
         <button onclick="openRoomModal()" id="roomBadgeBtn"
           class="px-2.5 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 border border-amber-600 text-xs font-bold flex items-center gap-1.5">
           <span id="cloudDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
@@ -376,7 +390,7 @@
         </button>
 
         <button onclick="openParentModal()"
-          class="px-2.5 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 border border-amber-600 text-xs font-bold">
+          class="grown-up-only px-2.5 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 border border-amber-600 text-xs font-bold">
           ⚙️ GM
         </button>
       </div>
@@ -518,7 +532,8 @@
             <div class="flex flex-wrap gap-3">
               <span>⭐ Active Quest</span>
               <span>🏘️ Click Rivenshore to Zoom In</span>
-              <span>🧭 Tap Any Pin to Travel There!</span>
+              <span>🧭 Tap a Pin to Travel There</span>
+              <span>⚪ The Story Hasn't Reached Here Yet</span>
             </div>
             <span id="mapCoordHint" class="text-emerald-800">Party Location: Rivenshore</span>
           </div>
@@ -563,7 +578,7 @@
           <button onclick="readStoryBeatAloud()" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border border-amber-500 text-xs sm:text-sm font-bold text-amber-950">
             🔊 Read Aloud
           </button>
-          <button onclick="beginEpisodeCombat()" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-stone-800">
+          <button onclick="beginEpisodeCombat()" class="grown-up-only px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-stone-800">
             Skip to Map ⏭️
           </button>
         </div>
@@ -609,7 +624,8 @@
               </form>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-300/80">
+            <p id="storyKidHint" class="hidden text-xs font-bold text-amber-800 text-center">📖 A grown-up or the big screen turns the pages. Read along here!</p>
+            <div class="grown-up-only flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-300/80">
               <button onclick="prevStoryBeat()" id="storyPrevBtn"
                 class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 font-bold text-sm text-stone-800 disabled:opacity-40">
                 ⬅️ Back
@@ -654,7 +670,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div id="boardColumns" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <!-- LEFT COLUMN: TACTICAL GRID & MONSTERS -->
         <div class="lg:col-span-7 space-y-3">
           <div class="parchment-card rounded-2xl p-3">
@@ -684,7 +700,7 @@
           <div class="parchment-card rounded-2xl p-3">
             <div class="flex items-center justify-between mb-2">
               <h3 class="text-sm font-bold text-amber-950">👾 Monsters in This Room</h3>
-              <button id="nextRoomBtn" onclick="advanceEncounter()" class="hidden btn-green text-white text-xs font-bold px-4 py-1.5 rounded-xl">
+              <button id="nextRoomBtn" onclick="advanceEncounter()" class="grown-up-only hidden btn-green text-white text-xs font-bold px-4 py-1.5 rounded-xl">
                 ➡️ Next Room!
               </button>
             </div>
@@ -725,8 +741,8 @@
       </div>
 
       <!-- ACTION BAR FOR ACTIVE HERO -->
-      <div class="parchment-card rounded-2xl p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div id="actionBar" class="parchment-card rounded-2xl p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <div id="activeHeroMiniAvatar" class="w-9 h-9 rounded-full border-2 border-amber-600 overflow-hidden bg-amber-50"></div>
             <div>
@@ -761,7 +777,9 @@
             </button>
           </div>
         </div>
+      </div>
 
+      <div id="partyCard" class="parchment-card rounded-2xl p-3">
         <div id="partyStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
     </section>
@@ -772,10 +790,13 @@
     <section id="joinView" class="hidden max-w-xl mx-auto space-y-4">
       <div class="parchment-card rounded-3xl p-5 space-y-4 text-center">
         <div>
-          <h2 class="text-2xl font-bold text-amber-950">🎉 You're Invited!</h2>
+          <h2 id="joinTitle" class="text-2xl font-bold text-amber-950">🎉 You're Invited!</h2>
           <p class="text-sm font-semibold text-amber-900 mt-1">Who are you playing tonight?</p>
         </div>
         <div id="joinHeroGrid" class="grid grid-cols-2 gap-3"></div>
+        <button onclick="useAsTableBoard()" id="joinTableBtn" class="hidden w-full px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-400 font-bold text-sm text-stone-900">
+          🖥️ This is the shared Table Board (laptop or TV)
+        </button>
         <p id="joinRoomLabel" class="text-xs font-bold text-amber-800"></p>
       </div>
     </section>
@@ -789,10 +810,12 @@
           <span class="text-xs font-extrabold uppercase text-sky-800 bg-sky-100 px-2.5 py-0.5 rounded-full">📱 Personal iPad View</span>
           <h2 id="ipadEpisodeTitle" class="text-lg font-bold text-amber-950 mt-1">Episode 1: Basement O' Rats</h2>
         </div>
-        <button onclick="exitIpadMode()" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-stone-800">
-          Board View
+        <button onclick="switchPlayer()" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-xs font-bold text-stone-800">
+          🔁 Switch Player
         </button>
       </div>
+
+      <div id="ipadHeroTabs" class="hidden flex-wrap gap-2"></div>
 
       <div id="ipadHeroCard" class="parchment-card rounded-3xl p-5 space-y-4 relative overflow-visible"></div>
     </section>
@@ -864,13 +887,15 @@
       </div>
       <p id="syncStatusText" class="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-2"></p>
       <div class="space-y-2 pt-2 border-t border-amber-300">
-        <p class="text-xs font-extrabold uppercase text-amber-800">Join as Personal iPad Player:</p>
+        <p class="text-xs font-extrabold uppercase text-amber-800">Who is using this device?</p>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="joinAsIpadPlayer('Jack')" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-400 font-bold text-sm text-sky-950">📱 Jack's iPad</button>
           <button onclick="joinAsIpadPlayer('Kate')" class="px-3 py-2 rounded-xl bg-pink-100 hover:bg-pink-200 border border-pink-400 font-bold text-sm text-pink-950">📱 Kate's iPad</button>
           <button onclick="joinAsIpadPlayer('Mommy')" class="px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-400 font-bold text-sm text-purple-950">📱 Mommy's iPad</button>
           <button onclick="joinAsIpadPlayer('Daddy')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-sm text-amber-950">📱 Daddy's iPad</button>
         </div>
+        <button onclick="useAsTableBoard()" class="w-full px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-400 font-bold text-sm text-stone-900">🖥️ Shared Table Board (laptop or TV)</button>
+        <p class="text-xs font-semibold text-amber-900">Jack and Kate play their own hero. Mommy, Daddy and the Table Board can play anyone.</p>
       </div>
       <div class="pt-2 border-t border-amber-300">
         <button onclick="closeRoomModal(); openInviteModal()" class="w-full px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-xs text-amber-950">
@@ -1133,7 +1158,7 @@
       }
     }
 
-    function applyIncomingState(data, force = false) {
+    function applyIncomingState(data, force = false, quiet = false) {
       if (!data || !data.updatedAt || (!force && data.updatedAt <= state.updatedAt)) return;
       state.updatedAt = data.updatedAt;
       state.started = !!data.started;
@@ -1154,6 +1179,9 @@
         : [];
       state.turnPhase = data.turnPhase || 'hero';
       state.activeHeroIdx = data.activeHeroIdx || 0;
+      state.pendingDefense = data.pendingDefense || null;
+      // Games saved before this was tracked have reached whatever episode they are on
+      state.storyReached = data.storyReached ?? (data.started ? (data.episodeIndex || 0) : 0);
       state.storyLog = Array.isArray(data.storyLog) ? data.storyLog : [];
       state.quickChoices = Array.isArray(data.quickChoices) ? data.quickChoices : [];
       state.storybook = Array.isArray(data.storybook) ? data.storybook : [];
@@ -1164,6 +1192,12 @@
       if (data.currentTownSpotId) state.currentTownSpotId = data.currentTownSpotId;
       if (Array.isArray(data.visitedPlaces)) state.visitedPlaces = data.visitedPlaces;
 
+      if (!quiet) refreshView();
+    }
+
+    // Redraws whatever this device is showing, then plays any effect it has not played yet.
+    function refreshView() {
+      markFreshKos();
       if (state.viewMode === 'setup') {
         renderSetup();
         syncEpisodeSelect();
@@ -1171,10 +1205,11 @@
       } else if (state.viewMode === 'map') {
         renderWorldMap();
       } else if (state.viewMode === 'story') {
-        if (!state.inStoryPrologue) switchView('game');
+        if (!state.inStoryPrologue) switchView(state.party.length ? 'game' : homeView());
         else renderStoryPrologue();
       } else if (state.viewMode === 'game') {
         if (state.inStoryPrologue) switchView('story');
+        else if (!state.party.length) switchView(homeView());
         else renderGame();
       } else if (state.viewMode === 'join') {
         renderJoinView();
@@ -1182,6 +1217,7 @@
         renderIpadView();
       }
       playSyncedEffectIfNew();
+      syncDiceModal();
     }
 
     function subscribeToRoom(roomCode) {
@@ -1194,7 +1230,7 @@
           setSyncNote(`✅ iPad sync is on. Every device in Room ${state.roomCode} updates together.`);
         }
         if (snap.exists()) applyIncomingState(snap.data());
-        else if (!snap.metadata.fromCache && state.party.length && !['ipad', 'join'].includes(state.viewMode)) saveToCloud();
+        else if (!snap.metadata.fromCache && state.party.length && !state.ipadPlayerName && state.viewMode !== 'join') saveToCloud();
       }, reportCloudError);
     }
 
@@ -1210,13 +1246,15 @@
         encounterIndex: s.encounterIndex,
         party: s.party,
         pickPreview: s.pickPreview || null,
-        monsters: s.monsters.map(({ dying, ...m }) => m),
+        monsters: s.monsters,
         gridCols: s.gridCols,
         gridRows: s.gridRows,
         walls: (s.walls || []).map(toXY),
         obstacles: (s.obstacles || []).map(toXY),
         turnPhase: s.turnPhase,
         activeHeroIdx: s.activeHeroIdx,
+        pendingDefense: s.pendingDefense || null,
+        storyReached: s.storyReached || 0,
         storyLog: s.storyLog.slice(-30),
         quickChoices: s.quickChoices,
         storybook: s.storybook,
@@ -1227,38 +1265,103 @@
       }));
     }
 
-    function saveToCloud() {
+    function roomRef() {
+      return fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+    }
+
+    // Stamps the game as newer than anything seen so far (even if this iPad's clock runs
+    // slow), keeps a copy on this device, and returns what to send to the cloud.
+    function stampSave() {
       validateGameState();
-      // Always newer than what we last saw, even if this iPad's clock runs slow
       state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
       const payload = buildSavePayload();
       try {
         localStorage.setItem(`herokids_${state.roomCode}`, JSON.stringify(payload));
       } catch (e) {}
-      if (db) {
-        const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
-        fs.setDoc(ref, payload, { merge: true }).catch(reportCloudError);
-      }
+      return payload;
     }
 
-    // iPad taps are applied on top of the newest shared board, so a tap made at the same
-    // moment as a move on the laptop can never undo that move.
-    async function savePlayerAction(change) {
-      if (!db) { change(); saveToCloud(); return; }
-      const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
-      try {
+    // Saves go out one at a time and in order. A save that gets no answer in 8 seconds gives
+    // up its place; the next one carries the whole game, so nothing on this device is lost.
+    const SAVE_TIMEOUT_MS = 8000;
+    let saveChain = Promise.resolve();
+    let savesWaiting = 0;
+    let lastSaveFailed = false;
+    function queueSave(send) {
+      savesWaiting += 1;
+      saveChain = saveChain.then(async () => {
+        savesWaiting -= 1;
+        if (lastSaveFailed && savesWaiting > 0) return;   // offline: only the newest save matters
+        let expired = false, timer;
+        try {
+          await Promise.race([
+            send(() => expired),
+            new Promise((_, no) => { timer = setTimeout(() => { expired = true; no(new Error('The save timed out')); }, SAVE_TIMEOUT_MS); })
+          ]);
+          lastSaveFailed = false;
+        } catch (err) {
+          if (!lastSaveFailed && state.ipadPlayerName) showToast('That did not reach the other screens. Check the Wi-Fi!');
+          lastSaveFailed = true;
+          reportCloudError(err);
+        } finally {
+          clearTimeout(timer);
+        }
+      });
+    }
+
+    // Writes this device's whole game over the shared one. For setup and starting stories.
+    function saveToCloud() {
+      const payload = stampSave();
+      if (!db) return;
+      const ref = roomRef();
+      queueSave(() => fs.setDoc(ref, payload, { merge: true }));
+    }
+
+    // Every action during play goes through here, because several people may tap at once.
+    // `change` edits the shared state, or returns false (before editing) if the action is not
+    // possible. It shows right away on this device. If somebody else's action reached the cloud
+    // first, theirs is loaded and `change` runs again on top, so no tap undoes another.
+    function act(change) {
+      const base = state.updatedAt || 0;
+      const rolls = [];   // a repeat run reuses the first run's dice
+      const run = () => {
+        actionFx = { list: [], kos: [], rolls, next: 0 };
+        try {
+          if (change() === false) return false;
+          if (actionFx.list.length || actionFx.kos.length) {
+            state.lastEffect = {
+              ts: Math.max(Date.now(), lastPlayedEffectTs, state.lastEffect?.ts || 0) + Math.random(),
+              list: actionFx.list, kos: actionFx.kos
+            };
+          }
+          return true;
+        } finally {
+          actionFx = null;
+        }
+      };
+      if (!run()) { refreshView(); return false; }
+      const payload = stampSave();
+      refreshView();
+      if (!db) return true;
+
+      const ref = roomRef();
+      queueSave(async (isExpired) => {
+        let outcome;
         await fs.runTransaction(db, async (tx) => {
           const snap = await tx.get(ref);
-          if (snap.exists()) applyIncomingState(snap.data(), true);
-          change();
-          validateGameState();
-          state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
-          tx.set(ref, buildSavePayload());
+          if (isExpired()) throw new Error('The save timed out');
+          const cloud = snap.exists() ? snap.data() : null;
+          if (!cloud || (cloud.updatedAt || 0) <= base) { outcome = 'saved'; tx.set(ref, payload); return; }
+          applyIncomingState(cloud, true, true);
+          if (!run()) { outcome = 'too-late'; return; }
+          outcome = 'merged';
+          if (state.lastEffect) lastPlayedEffectTs = state.lastEffect.ts;   // already played here
+          tx.set(ref, stampSave());
         });
-      } catch (err) {
-        reportCloudError(err);
-        showToast('That did not go through. Check the Wi-Fi and tap again!');
-      }
+        if (outcome !== 'saved') refreshView();
+        if (outcome === 'too-late') showToast('Someone else went first! Check the board and try again.');
+      });
+      return true;
     }
 
     function loadFromLocal() {
@@ -1364,7 +1467,7 @@
       },
       {
         id: 'bayhaven', name: 'Bayhaven', subtitle: 'Western Coastal Fishing Village', icon: '⚓',
-        x: 175, y: 365, color: '#0369a1', episodes: [],
+        x: 175, y: 365, color: '#0369a1', episodes: [], opensAt: 6,
         desc: 'The second-largest town in Brecken Vale—a cheerful coastal village of painted wooden boathouses, crab traps, and friendly sailors across the bay from Rivenshore.',
         npcs: ['bern', 'titus'],
         exploreNote: 'Bayhaven fishermen share warm clam chowder and point across the waves toward green ghostly lanterns flickering out in Brecken Bay!'
@@ -1378,14 +1481,14 @@
       },
       {
         id: 'myrland', name: 'Myrland Bogs', subtitle: 'Misty Swamps & Frogling Lily-Pads', icon: '🐸',
-        x: 680, y: 345, color: '#4d7c0f', episodes: [],
+        x: 680, y: 345, color: '#4d7c0f', episodes: [], opensAt: 8,
         desc: 'A foggy, crooked-willow marshland south of Darkenwold where croaking froglings leap between giant lily pads and glowing swamp fireflies.',
         npcs: ['madge'],
         exploreNote: 'Ribbit! A frogling wearing a lily-pad hat blinks at you. Whatever tiny mastermind passed through here hated getting her paws wet and jumped right back to dry land!'
       },
       {
         id: 'willowsdell', name: 'Willowsdell & Deepwood', subtitle: 'Woodland Hamlet at the Wild Frontier', icon: '🏡',
-        x: 745, y: 255, color: '#16a34a', episodes: [],
+        x: 745, y: 255, color: '#16a34a', episodes: [], opensAt: 8,
         desc: 'A cozy timber hamlet tucked at the very edge of the untamed Deepwood, where lanterns hang from weeping willows and Lizardkin scouts peek from the ferns.',
         npcs: ['aubrie', 'alethia'],
         exploreNote: 'The folk of Willowsdell cheer for the heroes of Rivenshore and hand you a basket of wild blackberries for the trail!'
@@ -1409,28 +1512,28 @@
       },
       {
         id: 'apothecary', name: "Apothecary Susan's Shop", subtitle: 'Warm Tea, Berry Potions & Herb Garden', icon: '🧪',
-        x: 410, y: 205, color: '#16a34a', episodes: [], canRest: true,
+        x: 410, y: 205, color: '#16a34a', episodes: [], opensAt: 0, canRest: true,
         desc: 'A cozy cottage bursting with lavender flower boxes, glowing red strawberry healing potions, and warm mugs of honey tea brewed by Apothecary Susan (married to Sheriff Ron!).',
         npcs: ['susan', 'ron'],
         exploreNote: 'Apothecary Susan hugs your family and tops off every hero\'s Hearts and Healing Potions!'
       },
       {
         id: 'watchtower', name: "Sheriff Ron's Watchtower", subtitle: 'Town Maps, Lanterns & Vale Overlook', icon: '⭐',
-        x: 565, y: 175, color: '#1d4ed8', episodes: [],
+        x: 565, y: 175, color: '#1d4ed8', episodes: [], opensAt: 0,
         desc: 'Sturdy timber watchtower overlooking Rivenshore and the North Road, where Sheriff Ron tracks pawprint clues and keeps his glowing golden lantern ready.',
         npcs: ['ron', 'morten'],
         exploreNote: 'Sheriff Ron pins your latest mystery clues onto his giant corkboard map of Brecken Vale!'
       },
       {
         id: 'square', name: 'Town & Market Square', subtitle: 'Titus\'s Stalls, Bree & The Old Well', icon: '🎪',
-        x: 415, y: 310, color: '#d97706', episodes: [3],
+        x: 415, y: 310, color: '#d97706', episodes: [3], opensAt: 0,
         desc: 'Cobblestone plaza with colorful market awnings, Merchant Titus\'s wagon of curiosities, young fire-mage Bree practicing tiny sparks, and the old dry stone well.',
         npcs: ['titus', 'bree'],
         exploreNote: 'Bree giggles and toasts a marshmallow with a tiny spark while Titus shows off a shiny brass spyglass!'
       },
       {
         id: 'greathall', name: 'The Great Hall', subtitle: "Jarl Othric's Hall & Ragnar's Kitchen", icon: '🏰',
-        x: 265, y: 120, color: '#9333ea', episodes: [],
+        x: 265, y: 120, color: '#9333ea', episodes: [], opensAt: 0,
         desc: 'Grand timber feasting hall at the northern rise of Rivenshore! While Jarl Othric is away on Vale business, cheerful Chef Ragnar keeps the soup cauldrons bubbling.',
         npcs: ['ragnar', 'morten'],
         exploreNote: 'Ragnar hands each hero a warm honey biscuit and booms: "Eat up! Adventuring on an empty tummy is against village law!"'
@@ -1451,7 +1554,7 @@
       },
       {
         id: 'crossroads', name: 'Blacksmith, Mill & Crossroads', subtitle: 'The Road Out to Skritteland & Darkenwold', icon: '⚒️',
-        x: 630, y: 325, color: '#78350f', episodes: [],
+        x: 630, y: 325, color: '#78350f', episodes: [], opensAt: 0,
         desc: 'The clink of the village Blacksmith\'s anvil and the turning waterwheel of the Mill greet travelers heading out onto the grand roads of Brecken Vale.',
         npcs: ['morten', 'brin'],
         exploreNote: 'Signposts point North to Skritteland & Druinhowe, East to Darkenwold Woods, and West to Spyd Peninsula!'
@@ -2272,7 +2375,7 @@
     const state = {
       roomCode: 'VALE-01',
       viewMode: 'setup',
-      ipadPlayerName: null,
+      ipadPlayerName: null,   // who is signed in on this device; null = the shared Table Board
       voiceMode: 'button',
       sfxEnabled: true,
       started: false,
@@ -2283,6 +2386,7 @@
       currentRegionId: 'rivenshore',
       currentTownSpotId: 'inn',
       visitedPlaces: ['rivenshore', 'inn'],
+      storyReached: 0,        // furthest episode the family has begun; opens places on the maps
       mapLog: [],
       returnViewFromMap: 'setup',
       updatedAt: 0,
@@ -2302,20 +2406,91 @@
 
       turnPhase: 'hero',
       activeHeroIdx: 0,
+      pendingDefense: null,   // the monster attack that is waiting for a hero's armor roll
       pendingAction: null,
       multiTargets: [],
       storyLog: [],
       quickChoices: [],
-      storybook: [],
-      levelUpChoicesDone: {}
+      storybook: []
     };
 
     let currentDiceContext = null;
     let resetTapArmed = false;
     let lastPlayedEffectTs = 0;
     let hasLoadedOnce = false;
-    let monsterQueueActive = false;   // true while THIS device is running the monsters' turn
+    let actionFx = null;             // effects and dice collected while act() runs a change
+    const dyingIds = new Set();      // knocked-out monsters still playing their last animation
+    let kidMapSpot = {};             // where Jack or Kate is looking on their own map
     let retroAudioCtx = null;
+
+    // -----------------------------------------------------------------------
+    // 4A. WHO IS PLAYING ON THIS DEVICE
+    //     Table Board: runs everything. Mommy and Daddy: can play any hero.
+    //     Jack and Kate: only their own hero.
+    // -----------------------------------------------------------------------
+    const GROWN_UPS = ['Mommy', 'Daddy'];
+
+    function isKidPlayer(name) { return !!name && !GROWN_UPS.includes(name); }
+    function isKidDevice() { return isKidPlayer(state.ipadPlayerName); }
+    function canPlayerControl(name, hero) {
+      return !!hero && (!isKidPlayer(name) || hero.memberId === name);
+    }
+    function canControlHero(hero) { return canPlayerControl(state.ipadPlayerName, hero); }
+
+    // For things that move the whole family along. Returns true when this device may not do it.
+    function needsGrownUp() {
+      if (!isKidDevice()) return false;
+      showToast('Ask Mommy or Daddy to do that one!');
+      return true;
+    }
+
+    // The hero whose turn it is, if this device may play them right now.
+    function actingHero() {
+      const hero = state.party[state.activeHeroIdx];
+      if (!hero || state.turnPhase !== 'hero' || hero.hp <= 0) return null;
+      if (!canControlHero(hero)) { showToast(`It's ${hero.name}'s turn right now!`); return null; }
+      return hero;
+    }
+
+    // Used inside act(): the same hero, looked up again in the newest game.
+    function heroOnTurn(heroId) {
+      const hero = state.party[state.activeHeroIdx];
+      return hero && hero.id === heroId && state.turnPhase === 'hero' && hero.hp > 0 ? hero : null;
+    }
+
+    function homeView() { return state.ipadPlayerName ? 'ipad' : 'setup'; }
+
+    function setPlayer(name) {
+      state.ipadPlayerName = name;
+      state.pendingAction = null;
+      state.multiTargets = [];
+      ipadShownMember = name;
+      kidMapSpot = {};
+      try {
+        localStorage.setItem('herokids_player', name || 'table');
+        // Remember it in the address too, so a reload or Home Screen icon comes back to this player
+        const u = new URL(window.location.href);
+        u.searchParams.delete('join');
+        u.searchParams.delete('ipad');
+        if (name) { u.searchParams.set('room', state.roomCode); u.searchParams.set('ipad', name); }
+        window.history.replaceState(null, '', u);
+      } catch (e) {}
+      document.body.classList.toggle('player-device', !!name);
+      document.body.classList.toggle('kid-device', isKidDevice());
+      const badge = document.getElementById('playerBadgeBtn');
+      badge.classList.toggle('hidden', !name);
+      badge.textContent = name ? `👤 ${name}` : '';
+      loadMusicSetting();
+    }
+
+    window.goToMyHero = () => switchView('ipad');
+    window.switchPlayer = () => { joinFromInvite = false; switchView('join'); };
+    window.useAsTableBoard = () => {
+      setPlayer(null);
+      closeRoomModal();
+      if (state.started && state.party.length) returnToAdventure();
+      else switchView('setup');
+    };
 
     // -----------------------------------------------------------------------
     // 4B. FINAL FANTASY VI BATTLE ANIMATIONS & 16-BIT WEB AUDIO SYNTH
@@ -2489,7 +2664,6 @@
     const NOTE_SEMITONES = { C: 0, 'C#': 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, Bb: 10, B: 11 };
     const compiledTracks = {};
     let musicEnabled = true;
-    try { musicEnabled = localStorage.getItem('herokids_music') !== 'off'; } catch (e) {}
     let musicTimer = null;
     let musicVoice = null;       // { mood, bus, step, nextTime }
     let musicMaster = null;
@@ -2683,9 +2857,19 @@
       if (btn) btn.textContent = musicEnabled ? '🎼 Music: On' : '🔇 Music: Off';
     }
 
+    // The Table Board plays the music. Players' own iPads start quiet, so the room doesn't
+    // hear the same tune from every device at slightly different times.
+    function musicSettingKey() { return state.ipadPlayerName ? 'herokids_music_player' : 'herokids_music'; }
+    function loadMusicSetting() {
+      musicEnabled = !state.ipadPlayerName;
+      try { musicEnabled = (localStorage.getItem(musicSettingKey()) || (musicEnabled ? 'on' : 'off')) === 'on'; } catch (e) {}
+      refreshMusicButton();
+      updateBattleMusic();
+    }
+
     window.toggleMusic = () => {
       musicEnabled = !musicEnabled;
-      try { localStorage.setItem('herokids_music', musicEnabled ? 'on' : 'off'); } catch (e) {}
+      try { localStorage.setItem(musicSettingKey(), musicEnabled ? 'on' : 'off'); } catch (e) {}
       refreshMusicButton();
       updateBattleMusic();
     };
@@ -2727,8 +2911,14 @@
         m.y = clampInt(m.y, 0, s.gridRows - 1);
       });
       s.activeHeroIdx = clampInt(s.activeHeroIdx, 0, Math.max(0, s.party.length - 1));
-      if (s.turnPhase !== 'monster') {
+      // A monsters' turn always waits on one hero's armor roll. If that got lost, the heroes go next.
+      const d = s.pendingDefense;
+      const defenseOk = s.turnPhase === 'monster' && !!d && Array.isArray(d.queue) &&
+        s.party.some(h => h.id === d.heroId) && s.monsters.some(m => m.id === d.monsterId);
+      if (!defenseOk) {
+        if (s.turnPhase === 'monster') s.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; });
         s.turnPhase = 'hero';
+        s.pendingDefense = null;
         if (s.party.length && s.party[s.activeHeroIdx].hp <= 0) {
           const after = s.party.findIndex((h, i) => i > s.activeHeroIdx && h.hp > 0);
           const next = after >= 0 ? after : s.party.findIndex(h => h.hp > 0);
@@ -2859,18 +3049,33 @@
       setTimeout(() => el.classList.remove(cls), ms);
     }
 
-    function triggerBattleEffect(effect) {
-      const payload = { ...effect, ts: Math.max(Date.now(), lastPlayedEffectTs) + Math.random() };
-      state.lastEffect = payload;
-      lastPlayedEffectTs = payload.ts;
-      playBattleAnimation(payload);
+    // Used inside act(): the effect is saved with the game, so every device plays it.
+    function showEffect(effect, delay = 0) { actionFx.list.push({ ...effect, delay }); }
+    function knockOut(mon) { mon.hp = 0; actionFx.kos.push(mon.id); }
+
+    // Keeps a monster that was just knocked out on the board until its animation is over.
+    function markFreshKos() {
+      const fx = state.lastEffect;
+      if (!fx || !fx.ts || fx.ts <= lastPlayedEffectTs) return;
+      (fx.kos || []).filter(id => !dyingIds.has(id)).forEach(id => {
+        dyingIds.add(id);
+        setTimeout(() => {
+          dyingIds.delete(id);
+          if (state.viewMode === 'game') renderGame();
+        }, 690);
+      });
     }
 
+    let lastEffectPlayedAt = 0;
     function playSyncedEffectIfNew() {
-      if (!state.lastEffect || !state.lastEffect.ts) return;
-      if (state.lastEffect.ts <= lastPlayedEffectTs) return;
-      lastPlayedEffectTs = state.lastEffect.ts;
-      playBattleAnimation(state.lastEffect);
+      const fx = state.lastEffect;
+      if (!fx || !fx.ts || fx.ts <= lastPlayedEffectTs) return;
+      lastPlayedEffectTs = fx.ts;
+      lastEffectPlayedAt = Date.now();
+      (fx.list || []).forEach(one => {
+        if (one.delay) setTimeout(() => playBattleAnimation(one), one.delay);
+        else playBattleAnimation(one);
+      });
     }
 
     function playBattleAnimation(fx) {
@@ -2899,22 +3104,13 @@
           spawnEffectOnElement(heroCard, fx.style, fx.label, fx.kind);
         }
       }
-      if (state.viewMode === 'ipad' && fx.targetMemberId && fx.targetMemberId === state.ipadPlayerName) {
+      if (state.viewMode === 'ipad' && fx.targetMemberId && fx.targetMemberId === shownMemberId()) {
         const ipadCard = document.getElementById('ipadHeroCard');
         if (ipadCard) {
           pulseAnimClass(ipadCard, animClass, 540);
           spawnEffectOnElement(ipadCard, fx.style, fx.label, fx.kind);
         }
       }
-    }
-
-    function scheduleMonsterKoCleanup(mon) {
-      mon.dying = true;
-      setTimeout(() => {
-        // Look it up again: a sync from an iPad may have replaced the monster list
-        [mon, state.monsters.find(m => m.id === mon.id)].forEach(m => { if (m) m.dying = false; });
-        renderGame();
-      }, 690);
     }
 
     // -----------------------------------------------------------------------
@@ -3410,6 +3606,7 @@
       state.inStoryPrologue = true;
       state.storyBeatIdx = 0;
       state.prologueChatLog = [];
+      state.storyReached = Math.max(state.storyReached, state.episodeIndex);
       switchView('story');
       saveToCloud();
     }
@@ -3420,6 +3617,7 @@
       state.encounterIndex = 0;
       state.started = true;
       state.storyLog = [];
+      state.storyReached = state.episodeIndex;   // a new story: places open up again as it goes
       openEpisodePrologue();
     };
 
@@ -3429,7 +3627,11 @@
 
     // Goes back to the story, the battle, or (if this episode hasn't begun) its prologue.
     function returnToAdventure() {
-      if (!state.inStoryPrologue && state.monsters.length === 0) openEpisodePrologue();
+      if (!state.started || !state.party.length) switchView(homeView());
+      else if (!state.inStoryPrologue && state.monsters.length === 0) {
+        if (isKidDevice()) showToast('Waiting for a grown-up to start the story!');
+        else openEpisodePrologue();
+      }
       else switchView(state.inStoryPrologue ? 'story' : 'game');
     }
 
@@ -3441,6 +3643,7 @@
         state.encounterIndex = 0;
         state.monsters = [];
         state.inStoryPrologue = false;
+        state.storyReached = state.started ? Math.max(state.storyReached, chosenEp) : chosenEp;
       }
       state.started = true;
       state.returnViewFromMap = 'setup';
@@ -3457,7 +3660,7 @@
       state.mapLayer = layer;
       activeMapNpcId = null;
       if (state.mapLog.length === 0) {
-        state.mapLog.push({ who: 'gm', text: '🗺️ Welcome to the Brecken Vale! Tap any glowing landmark on the map to travel there, meet the locals, and uncover clues!' });
+        state.mapLog.push({ who: 'gm', text: '🗺️ Welcome to the Brecken Vale! Tap a landmark to travel there, meet the locals, and uncover clues! More places open up as your story goes on.' });
       }
       switchView('map');
     };
@@ -3472,48 +3675,69 @@
       if (state.started) {
         returnToAdventure();
       } else {
-        switchView('setup');
+        switchView(homeView());
       }
     };
 
+    // A place opens when the story first goes there, and stays open. Until then the maps show
+    // only its name. Places without a quest of their own name the episode that opens them.
+    function placeOpensAt(place) {
+      return place.opensAt ?? Math.min(...place.episodes, EPISODES.length);
+    }
+    function isPlaceOpen(place, reached = state.storyReached) { return placeOpensAt(place) <= reached; }
+
+    // Jack and Kate look around on their own map; the family's marker moves with the grown-ups.
+    function currentRegion() {
+      const r = WORLD_REGIONS.find(x => x.id === (kidMapSpot.region || state.currentRegionId));
+      return r && isPlaceOpen(r) ? r : WORLD_REGIONS[0];
+    }
+    function currentTownSpot() {
+      const t = RIVENSHORE_SPOTS.find(x => x.id === (kidMapSpot.town || state.currentTownSpotId));
+      return t && isPlaceOpen(t) ? t : RIVENSHORE_SPOTS[0];
+    }
+
     window.travelToWorldRegion = (regionId) => {
       const reg = WORLD_REGIONS.find(r => r.id === regionId);
-      if (!reg) return;
-      state.currentRegionId = regionId;
+      if (!reg || !isPlaceOpen(reg)) return;
       activeMapNpcId = null;
-      if (!state.visitedPlaces.includes(regionId)) state.visitedPlaces.push(regionId);
       playRetroSfx('heal');
       state.mapLog.push({ who: 'gm', text: `🧭 Your family travels to ${reg.name}! ${reg.exploreNote}` });
-      renderWorldMap();
-      saveToCloud();
+      if (isKidDevice()) { kidMapSpot.region = regionId; renderWorldMap(); return; }
+      act(() => {
+        state.currentRegionId = regionId;
+        if (!state.visitedPlaces.includes(regionId)) state.visitedPlaces.push(regionId);
+      });
     };
 
     window.travelToTownSpot = (spotId) => {
       const spot = RIVENSHORE_SPOTS.find(s => s.id === spotId);
-      if (!spot) return;
-      state.currentTownSpotId = spotId;
+      if (!spot || !isPlaceOpen(spot)) return;
       activeMapNpcId = null;
-      if (!state.visitedPlaces.includes(spotId)) state.visitedPlaces.push(spotId);
       playRetroSfx('heal');
       state.mapLog.push({ who: 'gm', text: `🏘️ You stroll over to ${spot.name}. ${spot.exploreNote}` });
-      renderWorldMap();
-      saveToCloud();
+      if (isKidDevice()) { kidMapSpot.town = spotId; renderWorldMap(); return; }
+      act(() => {
+        state.currentTownSpotId = spotId;
+        if (!state.visitedPlaces.includes(spotId)) state.visitedPlaces.push(spotId);
+      });
     };
 
     window.restAtApothecary = () => {
+      if (needsGrownUp()) return;
       if (state.party.length === 0) {
         showToast('Add your family heroes in Party Setup first!');
         return;
       }
-      state.party.forEach(h => { h.hp = h.maxHp; h.potions = Math.max(h.potions, h.maxPotions); });
       playRetroSfx('heal');
       state.mapLog.push({ who: 'gm', text: '🧪 Apothecary Susan pours warm honey tea and refills every hero\'s Hearts and Berry Healing Potions!' });
       showToast('❤️ Full Hearts & Potions refilled by Apothecary Susan!');
-      renderWorldMap();
-      saveToCloud();
+      act(() => {
+        state.party.forEach(h => { h.hp = h.maxHp; h.potions = Math.max(h.potions, h.maxPotions); });
+      });
     };
 
     window.launchEpisodeFromMap = (epIdx) => {
+      if (needsGrownUp()) return;
       if (state.party.length === 0) {
         quickFillFamilyParty();
       }
@@ -3551,9 +3775,7 @@
     // Uses the live AI when a Gemini key is saved, otherwise the hand-written dialogue.
     async function askMapGm(playerText, offlineReply = null) {
       const isTown = state.mapLayer === 'town';
-      const loc = isTown
-        ? (RIVENSHORE_SPOTS.find(s => s.id === state.currentTownSpotId) || RIVENSHORE_SPOTS[0])
-        : (WORLD_REGIONS.find(r => r.id === state.currentRegionId) || WORLD_REGIONS[0]);
+      const loc = isTown ? currentTownSpot() : currentRegion();
       if (!activeMapNpcId) activeMapNpcId = loc.npcs[0];
       const npcId = activeMapNpcId;
       const speaker = RIVENSHORE_NPCS.find(n => n.avatarType === npcId);
@@ -3603,11 +3825,23 @@
       logEl.scrollTop = logEl.scrollHeight;
     }
 
+    function lockedPinSvg(place, name) {
+      const w = Math.max(112, name.length * 6.2);
+      return `
+          <g class="map-locked" data-locked-place="${place.id}" transform="translate(${place.x}, ${place.y})">
+            <circle cx="0" cy="0" r="9" fill="#e7e5e4" stroke="#78716c" stroke-width="2.5"/>
+            <rect x="${-w / 2}" y="22" width="${w}" height="19" rx="7" fill="rgba(87,83,78,0.85)"/>
+            <text x="0" y="35" text-anchor="middle" fill="#f5f5f4" font-size="10.5" font-weight="800" font-family="Nunito, sans-serif">${name}</text>
+          </g>
+        `;
+    }
+
     function buildOverworldSvg() {
-      const activeLoc = WORLD_REGIONS.find(r => r.id === state.currentRegionId) || WORLD_REGIONS[0];
+      const activeLoc = currentRegion();
       const leadName = state.party[0]?.name || 'Party';
       const pinsHtml = WORLD_REGIONS.map(r => {
-        const isHere = r.id === state.currentRegionId;
+        if (!isPlaceOpen(r)) return lockedPinSvg(r, r.name.replace(' Farmlands','').replace(' & Drageskygge',''));
+        const isHere = r.id === activeLoc.id;
         const isActiveQuest = (r.episodes || []).includes(state.episodeIndex);
         const visited = state.visitedPlaces.includes(r.id);
         return `
@@ -3717,10 +3951,11 @@
     }
 
     function buildRivenshoreTownSvg() {
-      const activeSpot = RIVENSHORE_SPOTS.find(s => s.id === state.currentTownSpotId) || RIVENSHORE_SPOTS[0];
+      const activeSpot = currentTownSpot();
       const leadName = state.party[0]?.name || 'Party';
       const spotsHtml = RIVENSHORE_SPOTS.map(s => {
-        const isHere = s.id === state.currentTownSpotId;
+        if (!isPlaceOpen(s)) return lockedPinSvg(s, s.name);
+        const isHere = s.id === activeSpot.id;
         const isActiveQuest = (s.episodes || []).includes(state.episodeIndex);
         const visited = state.visitedPlaces.includes(s.id);
         return `
@@ -3784,7 +4019,8 @@
       const isTown = state.mapLayer === 'town';
       document.getElementById('mapLayerBadge').textContent = isTown ? '🏘️ Rivenshore Village' : '🗺️ Brecken Vale World';
       document.getElementById('mapHeaderTitle').textContent = isTown ? 'Walk Around Rivenshore' : 'Explore the Brecken Vale';
-      document.getElementById('mapVisitedCount').textContent = `🧭 ${state.visitedPlaces.length}/${WORLD_REGIONS.length + RIVENSHORE_SPOTS.length} Places Explored`;
+      const allPlaces = [...WORLD_REGIONS, ...RIVENSHORE_SPOTS];
+      document.getElementById('mapVisitedCount').textContent = `🧭 ${allPlaces.filter(p => isPlaceOpen(p) && state.visitedPlaces.includes(p.id)).length}/${allPlaces.length} Places Explored`;
 
       const overBtn = document.getElementById('tabOverworldBtn');
       const townBtn = document.getElementById('tabTownBtn');
@@ -3793,13 +4029,11 @@
 
       document.getElementById('mapSvgStage').innerHTML = isTown ? buildRivenshoreTownSvg() : buildOverworldSvg();
 
-      const loc = isTown
-        ? (RIVENSHORE_SPOTS.find(s => s.id === state.currentTownSpotId) || RIVENSHORE_SPOTS[0])
-        : (WORLD_REGIONS.find(r => r.id === state.currentRegionId) || WORLD_REGIONS[0]);
+      const loc = isTown ? currentTownSpot() : currentRegion();
       document.getElementById('mapCoordHint').textContent = `Party Location: ${loc.name}`;
 
       const npcsHere = (loc.npcs || []).map(id => RIVENSHORE_NPCS.find(n => n.avatarType === id)).filter(Boolean);
-      const epsHere = (loc.episodes || []).map(idx => ({ idx, ep: EPISODES[idx] })).filter(x => x.ep);
+      const epsHere = (loc.episodes || []).filter(idx => idx <= state.storyReached).map(idx => ({ idx, ep: EPISODES[idx] })).filter(x => x.ep);
 
       document.getElementById('mapLocationCard').innerHTML = `
         <div class="flex items-start gap-3">
@@ -3818,7 +4052,7 @@
         ` : ''}
 
         ${loc.canRest ? `
-          <button onclick="restAtApothecary()" class="w-full btn-green text-white font-bold py-2 rounded-xl text-xs">
+          <button onclick="restAtApothecary()" class="grown-up-only w-full btn-green text-white font-bold py-2 rounded-xl text-xs">
             🧪 Warm Tea & Refill Hearts/Potions (Apothecary Susan)
           </button>
         ` : ''}
@@ -3827,10 +4061,10 @@
           <div class="space-y-1.5">
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">⭐ Quests At This Location:</div>
             ${epsHere.map(({ idx, ep }) => `
-              <button onclick="launchEpisodeFromMap(${idx})"
+              <button onclick="launchEpisodeFromMap(${idx})" ${isKidDevice() ? 'disabled' : ''}
                 class="w-full px-3 py-2 rounded-xl text-left font-bold text-xs flex items-center justify-between gap-2 border-2 transition ${idx === state.episodeIndex ? 'bg-amber-200 border-amber-600 text-amber-950' : 'bg-white border-amber-300 hover:bg-amber-50 text-amber-900'}">
                 <span>${idx === state.episodeIndex ? '⭐ ' : '📖 '}Ep ${ep.num}: ${ep.title}</span>
-                <span class="px-2 py-0.5 rounded-lg bg-amber-800 text-amber-50 text-[10px]">Play!</span>
+                <span class="grown-up-only px-2 py-0.5 rounded-lg bg-amber-800 text-amber-50 text-[10px]">Play!</span>
               </button>
             `).join('')}
           </div>
@@ -3859,7 +4093,7 @@
       const beats = ep.prologue || [];
       const idx = Math.max(0, Math.min(state.storyBeatIdx, beats.length - 1));
       const beat = beats[idx];
-      if (!beat) { beginEpisodeCombat(); return; }
+      if (!beat) return;
 
       document.getElementById('headerSubtitle').textContent = `Ep ${ep.num}: ${ep.title} (Story)`;
       document.getElementById('storyEpBadge').textContent = `Episode ${ep.num} of 14`;
@@ -3883,6 +4117,7 @@
       document.getElementById('storyDialogueText').textContent = beat.dialogue;
 
       const isLast = idx >= beats.length - 1;
+      document.getElementById('storyKidHint').classList.toggle('hidden', !isKidDevice());
       document.getElementById('storyPrevBtn').disabled = idx === 0;
       document.getElementById('storyNextBtn').classList.toggle('hidden', isLast);
       const startBtn = document.getElementById('storyStartBattleBtn');
@@ -3922,22 +4157,17 @@
       if (state.voiceMode === 'auto') readStoryBeatAloud();
     }
 
-    window.nextStoryBeat = () => {
-      const ep = EPISODES[state.episodeIndex];
-      if (state.storyBeatIdx + 1 < ep.prologue.length) {
-        state.storyBeatIdx += 1;
-        renderStoryPrologue();
-        saveToCloud();
-      }
-    };
-
-    window.prevStoryBeat = () => {
-      if (state.storyBeatIdx > 0) {
-        state.storyBeatIdx -= 1;
-        renderStoryPrologue();
-        saveToCloud();
-      }
-    };
+    function turnStoryPage(step) {
+      if (needsGrownUp()) return;
+      const from = state.storyBeatIdx, episode = state.episodeIndex;
+      act(() => {
+        const to = from + step;
+        if (state.storyBeatIdx !== from || state.episodeIndex !== episode || to < 0 || to >= EPISODES[episode].prologue.length) return false;
+        state.storyBeatIdx = to;
+      });
+    }
+    window.nextStoryBeat = () => turnStoryPage(1);
+    window.prevStoryBeat = () => turnStoryPage(-1);
 
     window.readStoryBeatAloud = () => {
       if (state.voiceMode === 'silent') return;
@@ -3976,11 +4206,14 @@
     };
 
     window.beginEpisodeCombat = () => {
-      state.inStoryPrologue = false;
-      state.encounterIndex = 0;
-      loadCurrentEncounter(true);
-      switchView('game');
-      saveToCloud();
+      if (needsGrownUp()) return;
+      act(() => {
+        if (!state.inStoryPrologue) return false;
+        state.inStoryPrologue = false;
+        state.encounterIndex = 0;
+        setUpEncounter(true);
+      });
+      if (state.voiceMode === 'auto') readLatestAloud();
     };
 
     function showResumeBanner() {
@@ -3992,7 +4225,8 @@
 
     window.resumeCampaign = returnToAdventure;
 
-    function loadCurrentEncounter(isEpisodeStart = false) {
+    // Used inside act(): puts the heroes and monsters of the current room on the board.
+    function setUpEncounter(isEpisodeStart = false) {
       const ep = EPISODES[state.episodeIndex];
       const encs = buildEpisodeEncounters(state.episodeIndex);
       const enc = encs[state.encounterIndex] || encs[0];
@@ -4004,8 +4238,7 @@
       state.monsters = enc.monsters.map((m, i) => ({ ...m, id: 'mon-' + Date.now() + '-' + i, stunned: false }));
       state.turnPhase = 'hero';
       state.activeHeroIdx = 0;
-      state.pendingAction = null;
-      state.multiTargets = [];
+      state.pendingDefense = null;
       state.quickChoices = enc.choices || ["Look around carefully", "Work together!", "Attack the closest monster"];
 
       state.party.forEach((h, i) => {
@@ -4018,15 +4251,13 @@
         if (isEpisodeStart) {
           h.hp = h.maxHp;
           h.potions = h.maxPotions;
+          h.lastUpgrade = null;
         } else if (h.hp < h.maxHp) {
           h.hp = Math.min(h.maxHp, h.hp + 1);
         }
       });
 
       pushStory('gm', `🗺️ ${enc.name}: ${enc.intro}`);
-      if (state.voiceMode === 'auto') readLatestAloud();
-      renderGame();
-      saveToCloud();
     }
 
     function switchView(mode) {
@@ -4044,11 +4275,14 @@
       if (mode === 'join') renderJoinView();
       if (mode === 'ipad') renderIpadView();
       updateBattleMusic();
+      syncDiceModal();
     }
 
     // -----------------------------------------------------------------------
     // 7. RENDERING GAME BOARD, MONSTERS, PARTY & STORY
     // -----------------------------------------------------------------------
+    const DEFAULT_GRID_HINT = 'Tap a button below to Move, Attack, or use your Cool Power!';
+
     function renderGame() {
       validateGameState();
       const ep = EPISODES[state.episodeIndex] || EPISODES[0];
@@ -4076,14 +4310,24 @@
 
       const hero = state.party[state.activeHeroIdx] || state.party[0];
       if (!hero) return;
-      document.getElementById('turnBanner').textContent =
-        state.turnPhase === 'hero' ? `⭐ ${hero.name}'s Turn` : (donutAlive ? '🐱 Donut\'s Grumpy Turn...' : '👾 Monsters Acting...');
+      const kid = isKidDevice();
+      const myTurn = state.turnPhase === 'hero' && canControlHero(hero);
+      const blocker = defendingHero();
+      document.getElementById('turnBanner').textContent = blocker
+        ? `🛡️ ${blocker.name} Is Blocking...`
+        : (kid && myTurn ? '⭐ YOUR Turn!' : `⭐ ${hero.name}'s Turn`);
       document.getElementById('activeHeroMiniAvatar').innerHTML = renderAvatarSvg(hero.memberId, hero.classId);
       document.getElementById('activeHeroBarTitle').textContent = `${hero.name} the ${hero.className}`;
       document.getElementById('activeHeroBarSub').textContent =
+        kid && !myTurn ? 'Watch the board. The buttons light up when it is your turn!' :
         `${hero.attackName} (${hero.range} sq) • Power: ${hero.powerName} — ${hero.powerDesc}`;
 
-      const canAct = state.turnPhase === 'hero' && hero.hp > 0;
+      const canAct = myTurn && hero.hp > 0;
+      if (!canAct && state.pendingAction) {   // the turn moved on while a square was being picked
+        state.pendingAction = null;
+        state.multiTargets = [];
+      }
+      if (!state.pendingAction) document.getElementById('gridHint').textContent = canAct ? DEFAULT_GRID_HINT : `Watching ${(blocker || hero).name}...`;
       document.getElementById('btnMove').disabled = !canAct || hero.movedThisTurn;
       document.getElementById('btnAttack').disabled = !canAct || hero.actedThisTurn;
       document.getElementById('btnPower').disabled = !canAct || hero.actedThisTurn;
@@ -4094,10 +4338,10 @@
       document.getElementById('btnUndoMove').classList.toggle('hidden', !canUndo);
 
       const endBtn = document.getElementById('btnEndTurn');
-      const monstersStalled = state.turnPhase === 'monster' && !monsterQueueActive;   // e.g. page was reloaded mid-turn
-      endBtn.textContent = monstersStalled ? '▶️ Start Hero Turn' : '⏭️ End Turn';
-      endBtn.disabled = aliveMonsters.length === 0 || (state.turnPhase === 'monster' && monsterQueueActive);
-      endBtn.classList.toggle('end-turn-ready', !endBtn.disabled && (monstersStalled || (canAct && hero.movedThisTurn && hero.actedThisTurn)));
+      const canBlock = !!blocker && canControlHero(blocker);
+      endBtn.textContent = canBlock ? `🛡️ Block for ${blocker.name}` : '⏭️ End Turn';
+      endBtn.disabled = aliveMonsters.length === 0 || !(canBlock || canAct);
+      endBtn.classList.toggle('end-turn-ready', !endBtn.disabled && (canBlock || (canAct && hero.movedThisTurn && hero.actedThisTurn)));
 
       const petBtn = document.getElementById('btnPetDonut');
       petBtn.classList.toggle('hidden', !donutAlive);
@@ -4170,7 +4414,7 @@
           const wall = isWall(x, y);
           const obs = isObstacle(x, y);
           const hHere = state.party.find(h => h.x === x && h.y === y);
-          const mHere = state.monsters.find(m => (m.hp > 0 || m.dying) && m.x === x && m.y === y);
+          const mHere = state.monsters.find(m => (m.hp > 0 || dyingIds.has(m.id)) && m.x === x && m.y === y);
           const mAlive = mHere && mHere.hp > 0;
 
           let cls = 'grid-cell rounded-lg border border-amber-900/20 flex flex-col items-center justify-center text-xs select-none overflow-visible ';
@@ -4215,7 +4459,7 @@
           } else if (mHere) {
             if (mHere.isDonut) {
               inner = `
-                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${mHere.dying ? 'ff6-heal-glow' : ''}">
+                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-heal-glow' : ''}">
                   <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border-2 border-purple-600 bg-amber-50 shadow">
                     ${renderDonutCatSvg()}
                   </div>
@@ -4224,7 +4468,7 @@
               `;
             } else {
               inner = `
-                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${mHere.dying ? 'ff6-ko-dissolve' : ''}">
+                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-ko-dissolve' : ''}">
                   <div class="text-xl sm:text-2xl leading-none ${mHere.stunned ? 'opacity-60' : ''}">${mHere.emoji}</div>
                   <div class="text-[9px] leading-none font-bold text-rose-700">${mHere.hp > 0 ? '❤️'.repeat(mHere.hp) : '💥'}</div>
                 </div>
@@ -4243,9 +4487,9 @@
 
     function renderMonsters() {
       const strip = document.getElementById('monsterStrip');
-      const visible = state.monsters.filter(m => m.hp > 0 || m.dying);
+      const visible = state.monsters.filter(m => m.hp > 0 || dyingIds.has(m.id));
       if (visible.length === 0) {
-        strip.innerHTML = `<div class="col-span-full text-center py-3 text-sm font-bold text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-300">🎉 Room cleared! Click the green button above to continue!</div>`;
+        strip.innerHTML = `<div class="col-span-full text-center py-3 text-sm font-bold text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-300">🎉 Room cleared! ${isKidDevice() ? 'A grown-up can open the next room!' : 'Click the green button above to continue!'}</div>`;
         return;
       }
       strip.innerHTML = visible.map(m => {
@@ -4262,7 +4506,7 @@
           `;
         }
         return `
-          <div data-monster-card="${m.id}" class="relative overflow-visible bg-white rounded-xl border-2 ${m.isBoss ? 'border-rose-500 bg-rose-50/40' : 'border-amber-300'} p-2 flex items-center gap-2 ${m.dying ? 'ff6-ko-dissolve' : ''}">
+          <div data-monster-card="${m.id}" class="relative overflow-visible bg-white rounded-xl border-2 ${m.isBoss ? 'border-rose-500 bg-rose-50/40' : 'border-amber-300'} p-2 flex items-center gap-2 ${dyingIds.has(m.id) ? 'ff6-ko-dissolve' : ''}">
             <span class="text-2xl">${m.emoji}</span>
             <div class="min-w-0 flex-1">
               <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? '⚡' : ''}</div>
@@ -4319,7 +4563,6 @@
 
     function pushStory(who, text) {
       state.storyLog.push({ who, text, ts: Date.now() });
-      renderStoryLog();
     }
 
     // -----------------------------------------------------------------------
@@ -4335,44 +4578,49 @@
     window.clearGridSelection = () => {
       state.pendingAction = null;
       state.multiTargets = [];
-      document.getElementById('gridHint').textContent = 'Tap a button below to Move, Attack, or use your Cool Power!';
       renderGame();
     };
 
     window.beginMoveAction = () => {
+      if (!actingHero()) return;
       state.pendingAction = 'move';
       document.getElementById('gridHint').textContent = '🔵 Tap any highlighted blue square (up to 4 squares away) to move!';
       renderGame();
     };
 
     window.executeMove = (x, y) => {
-      if (isBlockedTerrain(x, y) || isOccupied(x, y)) return;
-      const hero = state.party[state.activeHeroIdx];
-      hero.prevPos = { x: hero.x, y: hero.y };
-      hero.x = x; hero.y = y;
-      hero.movedThisTurn = true;
+      const heroId = actingHero()?.id;
+      if (!heroId) return;
       state.pendingAction = null;
-      pushStory('player', `👣 ${hero.name} moves across the room!`);
-      renderGame();
-      saveToCloud();
+      act(() => {
+        const hero = heroOnTurn(heroId);
+        if (!hero || hero.movedThisTurn || dist(hero.x, hero.y, x, y) > 4 || isBlockedTerrain(x, y) || isOccupied(x, y)) return false;
+        hero.prevPos = { x: hero.x, y: hero.y };
+        hero.x = x; hero.y = y;
+        hero.movedThisTurn = true;
+        pushStory('player', `👣 ${hero.name} moves across the room!`);
+      });
     };
 
     window.undoMove = () => {
-      const hero = state.party[state.activeHeroIdx];
-      if (!hero || !hero.prevPos || !hero.movedThisTurn || hero.actedThisTurn || state.turnPhase !== 'hero') return;
-      const { x, y } = hero.prevPos;
-      if (isBlockedTerrain(x, y) || isOccupied(x, y)) { showToast('That square is taken now!'); return; }
-      hero.x = x; hero.y = y;
-      hero.prevPos = null;
-      hero.movedThisTurn = false;
+      const heroId = actingHero()?.id;
+      if (!heroId) return;
       state.pendingAction = null;
-      pushStory('player', `↩️ ${hero.name} hops back to pick a different square!`);
-      renderGame();
-      saveToCloud();
+      act(() => {
+        const hero = heroOnTurn(heroId);
+        if (!hero || !hero.prevPos || !hero.movedThisTurn || hero.actedThisTurn) return false;
+        const { x, y } = hero.prevPos;
+        if (isBlockedTerrain(x, y) || isOccupied(x, y)) { showToast('That square is taken now!'); return false; }
+        hero.x = x; hero.y = y;
+        hero.prevPos = null;
+        hero.movedThisTurn = false;
+        pushStory('player', `↩️ ${hero.name} hops back to pick a different square!`);
+      });
     };
 
     window.beginPetDonutAction = () => {
-      const hero = state.party[state.activeHeroIdx];
+      const hero = actingHero();
+      if (!hero) return;
       const donut = state.monsters.find(m => m.hp > 0 && m.isDonut);
       if (!donut) return;
       if (dist(hero.x, hero.y, donut.x, donut.y) > 1) {
@@ -4385,25 +4633,27 @@
     };
 
     window.selectPetDonut = (monId) => {
-      const hero = state.party[state.activeHeroIdx];
-      const donut = state.monsters.find(m => m.id === monId);
-      if (!donut) return;
+      const heroId = actingHero()?.id;
+      if (!heroId) return;
       state.pendingAction = null;
-      hero.actedThisTurn = true;
-      donut.hp = 0;
-      scheduleMonsterKoCleanup(donut);
-      pushStory('gm', `😻 INSTANT VICTORY! ${hero.name} reaches out and gives Donut one gentle chin scritch! Donut gasps—"MROW! I was controlling a WHOLE DRAGON! I HATE pets!"—and then IMMEDIATELY flops onto her side purring like a tiny 7-pound motorboat! The Real Final Boss is defeated!`);
-      showToast('😻 INSTANT WIN! Donut secretly LOVED those pets!');
-      renderGame();
-      triggerBattleEffect({
-        targetId: donut.id, x: donut.x, y: donut.y,
-        style: 'purr', label: 'INSTANT PURR! 😻', kind: 'heal', sfx: 'purr'
+      const petted = act(() => {
+        const hero = heroOnTurn(heroId);
+        const donut = state.monsters.find(m => m.id === monId && m.hp > 0);
+        if (!hero || hero.actedThisTurn || !donut || dist(hero.x, hero.y, donut.x, donut.y) > 1) return false;
+        hero.actedThisTurn = true;
+        knockOut(donut);
+        pushStory('gm', `😻 INSTANT VICTORY! ${hero.name} reaches out and gives Donut one gentle chin scritch! Donut gasps—"MROW! I was controlling a WHOLE DRAGON! I HATE pets!"—and then IMMEDIATELY flops onto her side purring like a tiny 7-pound motorboat! The Real Final Boss is defeated!`);
+        showEffect({
+          targetId: donut.id, x: donut.x, y: donut.y,
+          style: 'purr', label: 'INSTANT PURR! 😻', kind: 'heal', sfx: 'purr'
+        });
       });
-      saveToCloud();
+      if (petted) showToast('😻 INSTANT WIN! Donut secretly LOVED those pets!');
     };
 
     window.beginAttackAction = () => {
-      const hero = state.party[state.activeHeroIdx];
+      const hero = actingHero();
+      if (!hero) return;
       const inRange = state.monsters.filter(m => m.hp > 0 && dist(hero.x, hero.y, m.x, m.y) <= hero.range);
       if (inRange.length === 0) { showToast(`No monster within ${hero.range} sq! Move closer first.`); return; }
       state.pendingAction = 'attack';
@@ -4412,7 +4662,8 @@
     };
 
     window.selectAttackTarget = (monId) => {
-      const hero = state.party[state.activeHeroIdx];
+      const hero = actingHero();
+      if (!hero) return;
       const mon = state.monsters.find(m => m.id === monId);
       if (!mon) return;
       state.pendingAction = null;
@@ -4435,7 +4686,8 @@
     };
 
     window.beginPowerAction = () => {
-      const hero = state.party[state.activeHeroIdx];
+      const hero = actingHero();
+      if (!hero) return;
       if (['brute','knight','rogue','paladin','brawler','acrobat','mage'].includes(hero.classId)) {
         showToast(`${hero.powerName} triggers automatically during attacks/defense!`);
         beginAttackAction();
@@ -4454,28 +4706,30 @@
     };
 
     window.selectPowerAlly = (allyId) => {
-      const hero = state.party[state.activeHeroIdx];
-      const ally = state.party.find(h => h.id === allyId);
-      if (!ally) return;
+      const heroId = actingHero()?.id;
+      if (!heroId) return;
       state.pendingAction = null;
-      hero.actedThisTurn = true;
-      let fxPayload;
-      if (hero.classId === 'bard') {
-        ally.bonusNextRoll = (ally.bonusNextRoll || 0) + 2;
-        pushStory('gm', `🪕 ${hero.name} plays a Heroic Song! ${ally.name} gets +2 extra dice on their next roll!`);
-        fxPayload = { targetId: ally.id, targetMemberId: ally.memberId, x: ally.x, y: ally.y, style: 'song', label: '🎵 +2d6!', kind: 'spec', sfx: 'song' };
-      } else {
-        ally.hp = Math.min(ally.maxHp, ally.hp + 1);
-        pushStory('gm', `✨ ${hero.name} uses ${hero.powerName} and heals ${ally.name} for 1 Heart!`);
-        fxPayload = { targetId: ally.id, targetMemberId: ally.memberId, x: ally.x, y: ally.y, style: 'heal', label: '+1 ❤️', kind: 'heal', sfx: 'heal' };
-      }
-      renderGame();
-      triggerBattleEffect(fxPayload);
-      saveToCloud();
+      act(() => {
+        const hero = heroOnTurn(heroId);
+        const ally = state.party.find(h => h.id === allyId);
+        if (!hero || hero.actedThisTurn || !ally || dist(hero.x, hero.y, ally.x, ally.y) > getPowerTargetRange(hero)) return false;
+        hero.actedThisTurn = true;
+        const spot = { targetId: ally.id, targetMemberId: ally.memberId, x: ally.x, y: ally.y };
+        if (hero.classId === 'bard') {
+          ally.bonusNextRoll = (ally.bonusNextRoll || 0) + 2;
+          pushStory('gm', `🪕 ${hero.name} plays a Heroic Song! ${ally.name} gets +2 extra dice on their next roll!`);
+          showEffect({ ...spot, style: 'song', label: '🎵 +2d6!', kind: 'spec', sfx: 'song' });
+        } else {
+          ally.hp = Math.min(ally.maxHp, ally.hp + 1);
+          pushStory('gm', `✨ ${hero.name} uses ${hero.powerName} and heals ${ally.name} for 1 Heart!`);
+          showEffect({ ...spot, style: 'heal', label: '+1 ❤️', kind: 'heal', sfx: 'heal' });
+        }
+      });
     };
 
     window.selectPowerMonster = (monId) => {
-      const hero = state.party[state.activeHeroIdx];
+      const hero = actingHero();
+      if (!hero) return;
       const mon = state.monsters.find(m => m.id === monId);
       if (!mon) return;
       if (hero.classId === 'ranger') {
@@ -4508,20 +4762,22 @@
     };
 
     window.usePotionAction = () => {
-      const hero = state.party[state.activeHeroIdx];
-      if (!hero || hero.potions <= 0) return;
-      hero.potions -= 1;
-      hero.hp = hero.maxHp;
-      hero.actedThisTurn = true;
-      pushStory('gm', `🧪 ${hero.name} drinks one of Apothecary Susan's Healing Potions and pops right back to full Hearts!`);
-      renderGame();
-      triggerBattleEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
-      saveToCloud();
+      const heroId = actingHero()?.id;
+      if (!heroId) return;
+      act(() => {
+        const hero = heroOnTurn(heroId);
+        if (!hero || hero.actedThisTurn || hero.potions <= 0) return false;
+        hero.potions -= 1;
+        hero.hp = hero.maxHp;
+        hero.actedThisTurn = true;
+        pushStory('gm', `🧪 ${hero.name} drinks one of Apothecary Susan's Healing Potions and pops right back to full Hearts!`);
+        showEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
+      });
     };
 
     window.openSkillCheckModal = () => {
-      const hero = state.viewMode === 'ipad'
-        ? (state.party.find(h => h.memberId === state.ipadPlayerName) || state.party[0])
+      const hero = state.viewMode === 'ipad' || isKidDevice()
+        ? state.party.find(h => h.memberId === shownMemberId())
         : (state.party[state.activeHeroIdx] || state.party[0]);
       if (!hero) return;
       const bonus = hero.bonusNextRoll || 0;
@@ -4533,11 +4789,18 @@
       });
     };
 
+    // act() may run a change twice, so it remembers the dice: a hit never turns into a miss.
+    function rememberedRandom() {
+      const { rolls, next } = actionFx;
+      if (next >= rolls.length) rolls.push(Math.random());
+      actionFx.next += 1;
+      return rolls[next];
+    }
+
     function rollDicePool(count) {
       let best = 1;
       for (let i = 0; i < Math.max(1, count); i++) {
-        const r = Math.floor(Math.random() * 6) + 1;
-        if (r > best) best = r;
+        best = Math.max(best, Math.floor(rememberedRandom() * 6) + 1);
       }
       return { best };
     }
@@ -4555,7 +4818,49 @@
       currentDiceContext = null;
       const modal = document.getElementById('diceModal');
       modal.classList.add('hidden'); modal.classList.remove('flex');
+      syncDiceModal();   // a block may have been waiting behind it
     };
+
+    // The hero a monster is attacking right now, if any.
+    function defendingHero() {
+      return state.turnPhase === 'monster' && state.pendingDefense
+        ? state.party.find(h => h.id === state.pendingDefense.heroId) || null
+        : null;
+    }
+
+    function openDefenseModal() {
+      const d = state.pendingDefense, hero = defendingHero();
+      const mon = d && state.monsters.find(m => m.id === d.monsterId);
+      if (!hero || !mon || !canControlHero(hero)) return;
+      openDiceModal({
+        type: 'defense', defenseId: d.id, heroId: hero.id,
+        title: mon.isDonut ? `Donut does a grumpy paw-bap at ${hero.name}!` : `${mon.name} attacks ${hero.name}!`,
+        desc: `GM rolled ${d.monsterRoll}! ${hero.name}, roll ${d.armorDice} Armor dice${d.knightGuard ? ' (Knight Guard +1!)' : ''} and tap your HIGHEST number:`,
+        allowCancel: false
+      });
+    }
+
+    // Keeps the dice window in step with the shared game. A block pops up on the Table Board and
+    // on that hero's own iPad (whoever taps first wins); Mommy and Daddy get a button for the others.
+    let defenseTimer = null;
+    function syncDiceModal() {
+      const open = currentDiceContext;
+      const stale = open && (
+        open.type === 'defense' ? !defendingHero() || state.pendingDefense.id !== open.defenseId
+        : open.type !== 'skill' && !heroOnTurn(open.heroId));
+      if (stale) { closeDiceModal(); return; }   // comes back here once closed
+
+      clearTimeout(defenseTimer);
+      const hero = defendingHero();
+      const popUp = hero && !currentDiceContext && ['game', 'ipad'].includes(state.viewMode) &&
+        (!state.ipadPlayerName || state.ipadPlayerName === hero.memberId);
+      if (!popUp) return;
+      const wait = Math.max(60, lastEffectPlayedAt + 650 - Date.now());   // let the last hit finish first
+      const id = state.pendingDefense.id;
+      defenseTimer = setTimeout(() => {
+        if (!currentDiceContext && state.pendingDefense?.id === id && ['game', 'ipad'].includes(state.viewMode)) openDefenseModal();
+      }, wait);
+    }
 
     function findBestScamperSquare(hero, mon) {
       let best = null, bestScore = -1;
@@ -4574,146 +4879,137 @@
     window.submitPhysicalRoll = (val) => {
       const ctx = currentDiceContext;
       if (!ctx) return;
+      const resolve = { skill: finishSkillCheck, attack: finishAttack, 'multi-attack': finishMultiAttack, defense: finishDefense }[ctx.type];
+      // Save first, then close: closing may bring up the next block
+      currentDiceContext = null;
+      act(() => resolve(ctx, val));
       closeDiceModal();
-      const hero = state.party.find(h => h.id === ctx.heroId) || state.party[state.activeHeroIdx];
+    };
 
-      if (ctx.type === 'skill') {
-        const finishCheck = () => {
-          const roller = state.party.find(h => h.id === ctx.heroId) || hero;
-          const hadSong = roller.bonusNextRoll > 0;
-          roller.bonusNextRoll = 0;
-          const msg = val >= 5
-            ? `🎲 ${roller.name} rolled a ${val}${hadSong ? ' (with Heroic Song!)' : ''}! Great success!`
-            : (val === 4 ? `🎲 ${roller.name} rolled a 4! Easy check passed!` : `🎲 ${roller.name} rolled a ${val}—close try! Tell the GM what happens next.`);
-          pushStory('gm', msg);
-          if (state.viewMode === 'game') renderGame();
-          if (state.viewMode === 'ipad') { renderIpadView(); showToast(msg); }
-        };
-        if (state.viewMode === 'ipad') savePlayerAction(finishCheck);
-        else { finishCheck(); saveToCloud(); }
-        return;
+    // Each finish* function runs inside act() and returns false if the roll no longer counts.
+    function finishSkillCheck(ctx, val) {
+      const roller = state.party.find(h => h.id === ctx.heroId);
+      if (!roller) return false;
+      const hadSong = roller.bonusNextRoll > 0;
+      roller.bonusNextRoll = 0;
+      const msg = val >= 5
+        ? `🎲 ${roller.name} rolled a ${val}${hadSong ? ' (with Heroic Song!)' : ''}! Great success!`
+        : (val === 4 ? `🎲 ${roller.name} rolled a 4! Easy check passed!` : `🎲 ${roller.name} rolled a ${val}—close try! Tell the GM what happens next.`);
+      pushStory('gm', msg);
+      if (state.viewMode === 'ipad') showToast(msg);
+    }
+
+    function finishAttack(ctx, val) {
+      const hero = heroOnTurn(ctx.heroId);
+      const mon = state.monsters.find(m => m.id === ctx.targetId && m.hp > 0);
+      if (!hero || hero.actedThisTurn || !mon) return false;
+      hero.actedThisTurn = true;
+      hero.bonusNextRoll = 0;
+      const def = rollDicePool(mon.armor);
+      const fxStyle = mon.isDonut ? 'purr' : getClassEffectStyle(hero.classId, !!ctx.isPower);
+      const hitSfx = mon.isDonut ? 'purr' : (fxStyle === 'lightning' ? 'lightning' : (fxStyle === 'fire' || fxStyle === 'smoke' ? 'fire' : (fxStyle === 'heavy-cleave' ? 'heavy' : (fxStyle === 'song' ? 'song' : 'slash'))));
+
+      if (val >= def.best) {
+        mon.hp = Math.max(0, mon.hp - 1);
+        const isKo = mon.hp === 0;
+        if (isKo) knockOut(mon);
+        let extra = '';
+        let specLabel = mon.isDonut ? (isKo ? 'PURRRR! 😻' : 'HISS! -1 😾') : (isKo ? 'KO! 💥' : '-1 ❤️');
+        let healedAlly = null;
+
+        if (!mon.isDonut && hero.classId === 'paladin' && val === 6) {
+          const hurtAlly = state.party.find(a => a.hp < a.maxHp && dist(hero.x, hero.y, a.x, a.y) <= 1);
+          if (hurtAlly) { hurtAlly.hp += 1; healedAlly = hurtAlly; extra += ` ☀️ RADIANT STRIKE healed ${hurtAlly.name}!`; specLabel = 'RADIANT! -1 ❤️'; }
+        }
+        if (!mon.isDonut && hero.classId === 'mage' && val === 6) {
+          mon.stunned = true; extra += ` ⚡ ZAP! ${mon.name} is stunned next turn!`; specLabel = 'ZAP! -1 ❤️';
+        }
+        if (!mon.isDonut && hero.classId === 'brawler' && mon.hp > 0) {
+          const dx = Math.sign(mon.x - hero.x), dy = Math.sign(mon.y - hero.y);
+          const nx = mon.x + dx, ny = mon.y + dy;
+          if (nx >= 0 && nx < state.gridCols && ny >= 0 && ny < state.gridRows && !isBlockedTerrain(nx, ny) && !isOccupied(nx, ny)) {
+            mon.x = nx; mon.y = ny; extra += ` 🐉 Knockback pushed ${mon.name} back!`; specLabel = 'PUSH! -1 ❤️';
+          }
+        }
+        if (mon.isDonut) {
+          pushStory('gm', isKo
+            ? `😻 ${hero.name} gently boops Donut (rolled ${val})—and Donut gives up acting tough, curling up into a purring tortoiseshell ball!`
+            : `😾 ${hero.name} distracts Donut (rolled ${val} vs ${def.best})! Donut hisses: "Ha! Fighting won't work—and definitely do NOT pet my chin!" (${mon.hp} Grumpiness left)`);
+        } else {
+          pushStory('gm', `💥 HIT! ${hero.name} rolled ${val} vs ${mon.name}'s Armor ${def.best}! ${isKo ? `${mon.name} is KO'd!` : `${mon.name} has ${mon.hp} ❤️ left.`}${extra}`);
+        }
+        showEffect({
+          targetId: mon.id, x: mon.x, y: mon.y,
+          style: fxStyle, label: specLabel, kind: mon.isDonut ? 'heal' : (isKo || val === 6 ? 'spec' : 'hit'),
+          sfx: isKo ? (mon.isDonut ? 'purr' : 'ko') : hitSfx,
+          isKo, gridShake: !!(mon.isBoss && !mon.isDonut || val === 6 || hero.classId === 'brute')
+        });
+        if (healedAlly) {
+          showEffect({ targetId: healedAlly.id, targetMemberId: healedAlly.memberId, x: healedAlly.x, y: healedAlly.y, style: 'heal', label: '+1 ❤️', kind: 'heal', sfx: 'heal' }, 260);
+        }
+      } else {
+        pushStory('gm', mon.isDonut
+          ? `😾 Donut gracefully dodges ${hero.name} (${val} vs ${def.best})! "Too slow! Just try petting me—WAIT, NO, DON'T!"`
+          : `🛡️ Clank! ${hero.name} rolled ${val}, blocked by ${mon.name}'s Armor ${def.best}!`);
+        showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' });
       }
+    }
 
-      if (ctx.type === 'attack') {
-        hero.actedThisTurn = true;
-        hero.bonusNextRoll = 0;
-        const mon = state.monsters.find(m => m.id === ctx.targetId);
+    function finishMultiAttack(ctx, val) {
+      const hero = heroOnTurn(ctx.heroId);
+      if (!hero || hero.actedThisTurn || !state.monsters.some(m => m.hp > 0 && ctx.targets.includes(m.id))) return false;
+      hero.actedThisTurn = true;
+      hero.bonusNextRoll = 0;
+      const fxStyle = getClassEffectStyle(hero.classId, true);
+      const hitSfx = fxStyle === 'fire' ? 'fire' : 'slash';
+      const results = [];
+      ctx.targets.forEach((tid, idx) => {
+        const mon = state.monsters.find(m => m.id === tid);
+        if (!mon || mon.hp <= 0) return;
         const def = rollDicePool(mon.armor);
-        const fxStyle = mon.isDonut ? 'purr' : getClassEffectStyle(hero.classId, !!ctx.isPower);
-        const hitSfx = mon.isDonut ? 'purr' : (fxStyle === 'lightning' ? 'lightning' : (fxStyle === 'fire' || fxStyle === 'smoke' ? 'fire' : (fxStyle === 'heavy-cleave' ? 'heavy' : (fxStyle === 'song' ? 'song' : 'slash'))));
-
         if (val >= def.best) {
           mon.hp = Math.max(0, mon.hp - 1);
           const isKo = mon.hp === 0;
-          if (isKo) scheduleMonsterKoCleanup(mon);
-          let extra = '';
-          let specLabel = mon.isDonut ? (isKo ? 'PURRRR! 😻' : 'HISS! -1 😾') : (isKo ? 'KO! 💥' : '-1 ❤️');
-          let healedAlly = null;
-
-          if (!mon.isDonut && hero.classId === 'paladin' && val === 6) {
-            const hurtAlly = state.party.find(a => a.hp < a.maxHp && dist(hero.x, hero.y, a.x, a.y) <= 1);
-            if (hurtAlly) { hurtAlly.hp += 1; healedAlly = hurtAlly; extra += ` ☀️ RADIANT STRIKE healed ${hurtAlly.name}!`; specLabel = 'RADIANT! -1 ❤️'; }
-          }
-          if (!mon.isDonut && hero.classId === 'mage' && val === 6) {
-            mon.stunned = true; extra += ` ⚡ ZAP! ${mon.name} is stunned next turn!`; specLabel = 'ZAP! -1 ❤️';
-          }
-          if (!mon.isDonut && hero.classId === 'brawler' && mon.hp > 0) {
-            const dx = Math.sign(mon.x - hero.x), dy = Math.sign(mon.y - hero.y);
-            const nx = mon.x + dx, ny = mon.y + dy;
-            if (nx >= 0 && nx < state.gridCols && ny >= 0 && ny < state.gridRows && !isBlockedTerrain(nx, ny) && !isOccupied(nx, ny)) {
-              mon.x = nx; mon.y = ny; extra += ` 🐉 Knockback pushed ${mon.name} back!`; specLabel = 'PUSH! -1 ❤️';
-            }
-          }
-          if (mon.isDonut) {
-            pushStory('gm', isKo
-              ? `😻 ${hero.name} gently boops Donut (rolled ${val})—and Donut gives up acting tough, curling up into a purring tortoiseshell ball!`
-              : `😾 ${hero.name} distracts Donut (rolled ${val} vs ${def.best})! Donut hisses: "Ha! Fighting won't work—and definitely do NOT pet my chin!" (${mon.hp} Grumpiness left)`);
-          } else {
-            pushStory('gm', `💥 HIT! ${hero.name} rolled ${val} vs ${mon.name}'s Armor ${def.best}! ${isKo ? `${mon.name} is KO'd!` : `${mon.name} has ${mon.hp} ❤️ left.`}${extra}`);
-          }
-          renderGame();
-          if (state.viewMode === 'ipad') renderIpadView();
-
-          triggerBattleEffect({
-            targetId: mon.id, x: mon.x, y: mon.y,
-            style: fxStyle, label: specLabel, kind: mon.isDonut ? 'heal' : (isKo || val === 6 ? 'spec' : 'hit'),
-            sfx: isKo ? (mon.isDonut ? 'purr' : 'ko') : hitSfx,
-            isKo, gridShake: !!(mon.isBoss && !mon.isDonut || val === 6 || hero.classId === 'brute')
-          });
-          if (healedAlly) {
-            setTimeout(() => triggerBattleEffect({ targetId: healedAlly.id, targetMemberId: healedAlly.memberId, x: healedAlly.x, y: healedAlly.y, style: 'heal', label: '+1 ❤️', kind: 'heal', sfx: 'heal' }), 260);
-          }
+          if (isKo) knockOut(mon);
+          results.push(`${mon.name} HIT!`);
+          showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: mon.isDonut ? 'purr' : fxStyle, label: isKo ? 'KO! 💥' : '-1 ❤️', kind: isKo ? 'spec' : 'hit', sfx: isKo ? 'ko' : hitSfx, isKo, gridShake: !!(mon.isBoss || val === 6) }, idx * 180);
         } else {
-          pushStory('gm', mon.isDonut
-            ? `😾 Donut gracefully dodges ${hero.name} (${val} vs ${def.best})! "Too slow! Just try petting me—WAIT, NO, DON'T!"`
-            : `🛡️ Clank! ${hero.name} rolled ${val}, blocked by ${mon.name}'s Armor ${def.best}!`);
-          renderGame();
-          if (state.viewMode === 'ipad') renderIpadView();
-          triggerBattleEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' });
+          results.push(`${mon.name} blocked (${def.best})`);
+          showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' }, idx * 180);
         }
-        saveToCloud();
-        return;
-      }
+      });
+      pushStory('gm', `✨ ${hero.name}'s ${hero.powerName} (rolled ${val}): ${results.join(' • ')}`);
+    }
 
-      if (ctx.type === 'multi-attack') {
-        hero.actedThisTurn = true;
-        hero.bonusNextRoll = 0;
-        const fxStyle = getClassEffectStyle(hero.classId, true);
-        const hitSfx = fxStyle === 'fire' ? 'fire' : 'slash';
-        const results = [], queuedFx = [];
-        ctx.targets.forEach(tid => {
-          const mon = state.monsters.find(m => m.id === tid);
-          if (!mon || mon.hp <= 0) return;
-          const def = rollDicePool(mon.armor);
-          if (val >= def.best) {
-            mon.hp = Math.max(0, mon.hp - 1);
-            const isKo = mon.hp === 0;
-            if (isKo) scheduleMonsterKoCleanup(mon);
-            results.push(`${mon.name} HIT!`);
-            queuedFx.push({ targetId: mon.id, x: mon.x, y: mon.y, style: mon.isDonut ? 'purr' : fxStyle, label: isKo ? 'KO! 💥' : '-1 ❤️', kind: isKo ? 'spec' : 'hit', sfx: isKo ? 'ko' : hitSfx, isKo, gridShake: !!(mon.isBoss || val === 6) });
-          } else {
-            results.push(`${mon.name} blocked (${def.best})`);
-            queuedFx.push({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' });
-          }
-        });
-        pushStory('gm', `✨ ${hero.name}'s ${hero.powerName} (rolled ${val}): ${results.join(' • ')}`);
-        renderGame();
-        queuedFx.forEach((fx, idx) => setTimeout(() => triggerBattleEffect(fx), idx * 180));
-        saveToCloud();
-        return;
-      }
-
-      if (ctx.type === 'defense') {
-        const mon = state.monsters.find(m => m.id === ctx.monsterId);
-        let defFx;
-        if (ctx.monsterRoll >= val) {
-          hero.hp = Math.max(0, hero.hp - 1);
-          let extra = '', scamperLabel = '-1 ❤️';
-          if (hero.classId === 'acrobat' && hero.hp > 0) {
-            const safeSq = findBestScamperSquare(hero, mon);
-            if (safeSq) { hero.x = safeSq.x; hero.y = safeSq.y; extra = ` 🪶 Scamper! ${hero.name} flips 2 squares away!`; scamperLabel = 'SCAMPER! -1 ❤️'; }
-          }
-          const hitText = mon.isDonut
-            ? `😾 Bap-bap! Tiny Donut swats ${hero.name}'s boot with her velvet paw (${ctx.monsterRoll} vs ${val})! "No pets!" ${hero.name} has ${hero.hp} ❤️ left.${extra}`
-            : `😬 Ouch! ${mon.name} rolled ${ctx.monsterRoll} vs ${hero.name}'s Armor ${val}! ${hero.name} has ${hero.hp} ❤️ left.${extra}`;
-          pushStory('gm', hitText);
-          checkSecondWind();
-          defFx = {
-            targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y,
-            style: mon.isBoss && !mon.isDonut ? 'heavy-cleave' : 'bite', label: mon.isDonut ? 'BAP! -1 ❤️' : scamperLabel, kind: 'hit',
-            sfx: mon.isBoss ? 'heavy' : 'hit', gridShake: !!(mon.isBoss && !mon.isDonut)
-          };
-        } else {
-          pushStory('gm', `🛡️ Nice block! ${hero.name}'s Armor (${val}) stopped ${mon.name}'s attack (${ctx.monsterRoll})!`);
-          defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' };
+    function finishDefense(ctx, val) {
+      const d = state.pendingDefense, hero = defendingHero();
+      const mon = d && state.monsters.find(m => m.id === d.monsterId);
+      if (!hero || !mon || d.id !== ctx.defenseId) return false;
+      let defFx;
+      if (d.monsterRoll >= val) {
+        hero.hp = Math.max(0, hero.hp - 1);
+        let extra = '', scamperLabel = '-1 ❤️';
+        if (hero.classId === 'acrobat' && hero.hp > 0) {
+          const safeSq = findBestScamperSquare(hero, mon);
+          if (safeSq) { hero.x = safeSq.x; hero.y = safeSq.y; extra = ` 🪶 Scamper! ${hero.name} flips 2 squares away!`; scamperLabel = 'SCAMPER! -1 ❤️'; }
         }
-        renderGame();
-        if (state.viewMode === 'ipad') renderIpadView();
-        triggerBattleEffect(defFx);
-        saveToCloud();
-        setTimeout(() => continueMonsterQueue(ctx.remainingQueue), 620);
+        const hitText = mon.isDonut
+          ? `😾 Bap-bap! Tiny Donut swats ${hero.name}'s boot with her velvet paw (${d.monsterRoll} vs ${val})! "No pets!" ${hero.name} has ${hero.hp} ❤️ left.${extra}`
+          : `😬 Ouch! ${mon.name} rolled ${d.monsterRoll} vs ${hero.name}'s Armor ${val}! ${hero.name} has ${hero.hp} ❤️ left.${extra}`;
+        pushStory('gm', hitText);
+        checkSecondWind();
+        defFx = {
+          targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y,
+          style: mon.isBoss && !mon.isDonut ? 'heavy-cleave' : 'bite', label: mon.isDonut ? 'BAP! -1 ❤️' : scamperLabel, kind: 'hit',
+          sfx: mon.isBoss ? 'heavy' : 'hit', gridShake: !!(mon.isBoss && !mon.isDonut)
+        };
+      } else {
+        pushStory('gm', `🛡️ Nice block! ${hero.name}'s Armor (${val}) stopped ${mon.name}'s attack (${d.monsterRoll})!`);
+        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' };
       }
-    };
+      showEffect(defFx);
+      runMonsterTurn(d.queue);
+    }
 
     function checkSecondWind() {
       if (!state.party.some(h => h.hp > 0)) {
@@ -4724,49 +5020,57 @@
     }
 
     window.endHeroTurn = () => {
-      if (state.turnPhase === 'monster') {
-        if (!monsterQueueActive) continueMonsterQueue([]);
-        return;
-      }
+      if (defendingHero()) { openDefenseModal(); return; }
+      const heroId = actingHero()?.id;
+      if (!heroId) return;
       state.pendingAction = null;
-      const current = state.party[state.activeHeroIdx];
-      if (current) current.prevPos = null;
-      if (state.monsters.filter(m => m.hp > 0).length === 0) { renderGame(); return; }
-      let next = state.activeHeroIdx + 1;
-      while (next < state.party.length && state.party[next].hp <= 0) next++;
-      if (next < state.party.length) {
-        state.activeHeroIdx = next;
-        renderGame();
-        saveToCloud();
-        return;
-      }
-      state.turnPhase = 'monster';
-      monsterQueueActive = true;
-      renderGame();
-      continueMonsterQueue(state.monsters.filter(m => m.hp > 0).map(m => m.id));
+      act(() => {
+        const hero = heroOnTurn(heroId);
+        const awake = state.monsters.filter(m => m.hp > 0);
+        if (!hero || awake.length === 0) return false;
+        hero.prevPos = null;
+        const next = state.party.findIndex((h, i) => i > state.activeHeroIdx && h.hp > 0);
+        if (next >= 0) { state.activeHeroIdx = next; return true; }
+        state.turnPhase = 'monster';
+        runMonsterTurn(awake.map(m => m.id));
+        return true;
+      });
     };
 
-    function continueMonsterQueue(queue) {
-      if (!queue || queue.length === 0) {
-        monsterQueueActive = false;
-        state.turnPhase = 'hero';
-        state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; });
-        state.activeHeroIdx = Math.max(0, state.party.findIndex(h => h.hp > 0));
-        renderGame();
-        if (state.viewMode === 'ipad') renderIpadView();
-        saveToCloud();
-        return;
+    // Used inside act(): plays the waiting monsters one by one. When one attacks, it stops and
+    // leaves the attack in state.pendingDefense until somebody taps that hero's armor roll;
+    // finishDefense() then carries on with the monsters that are left.
+    function runMonsterTurn(waiting) {
+      const queue = [...waiting];
+      state.pendingDefense = null;
+      while (queue.length > 0) {
+        const mon = state.monsters.find(m => m.id === queue[0] && m.hp > 0);
+        queue.shift();
+        if (!mon) continue;
+        if (mon.stunned) { mon.stunned = false; pushStory('gm', `⚡ ${mon.name} is still zapped and skips its turn!`); continue; }
+
+        const target = state.party.filter(h => h.hp > 0)
+          .sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y))[0];
+        if (!target) break;
+        walkMonsterToward(mon, target);
+
+        if (dist(mon.x, mon.y, target.x, target.y) <= 1) {
+          const knightGuard = state.party.some(a => a.id !== target.id && a.hp > 0 && a.classId === 'knight' && dist(a.x, a.y, target.x, target.y) <= 1);
+          state.pendingDefense = {
+            id: `block-${rememberedRandom()}`, heroId: target.id, monsterId: mon.id,
+            monsterRoll: rollDicePool(mon.atk).best,
+            armorDice: target.armor + (knightGuard ? 1 : 0), knightGuard, queue
+          };
+          return;
+        }
+        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${target.name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${target.name}!`);
       }
-      const monId = queue.shift();
-      const mon = state.monsters.find(m => m.id === monId);
-      if (!mon || mon.hp <= 0) { continueMonsterQueue(queue); return; }
-      if (mon.stunned) { mon.stunned = false; pushStory('gm', `⚡ ${mon.name} is still zapped and skips its turn!`); continueMonsterQueue(queue); return; }
+      state.turnPhase = 'hero';
+      state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; });
+      state.activeHeroIdx = Math.max(0, state.party.findIndex(h => h.hp > 0));
+    }
 
-      const awake = state.party.filter(h => h.hp > 0);
-      if (awake.length === 0) { continueMonsterQueue([]); return; }
-      awake.sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y));
-      const target = awake[0];
-
+    function walkMonsterToward(mon, target) {
       for (let step = 0; step < 3; step++) {
         if (dist(mon.x, mon.y, target.x, target.y) <= 1) break;
         const dx = Math.sign(target.x - mon.x), dy = Math.sign(target.y - mon.y);
@@ -4778,38 +5082,27 @@
         }
         if (!moved) break;
       }
-
-      if (dist(mon.x, mon.y, target.x, target.y) <= 1) {
-        const mRoll = rollDicePool(mon.atk);
-        const knightGuard = state.party.some(a => a.id !== target.id && a.hp > 0 && a.classId === 'knight' && dist(a.x, a.y, target.x, target.y) <= 1);
-        const armorDice = target.armor + (knightGuard ? 1 : 0);
-        renderGame();
-        openDiceModal({
-          type: 'defense', heroId: target.id, monsterId: mon.id, monsterRoll: mRoll.best, remainingQueue: queue,
-          title: mon.isDonut ? `Donut does a grumpy paw-bap at ${target.name}!` : `${mon.name} attacks ${target.name}!`,
-          desc: `GM rolled ${mRoll.best}! ${target.name}, roll ${armorDice} Armor dice${knightGuard ? ' (Knight Guard +1!)' : ''} and tap your HIGHEST number:`,
-          allowCancel: false
-        });
-      } else {
-        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${target.name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${target.name}!`);
-        continueMonsterQueue(queue);
-      }
     }
 
     // -----------------------------------------------------------------------
     // 9. ADVANCING ROOMS, EPISODE VICTORY (WITH CLUES) & LEVELING UP
     // -----------------------------------------------------------------------
-    window.advanceEncounter = () => {
-      const encs = buildEpisodeEncounters(state.episodeIndex);
-      if (state.encounterIndex + 1 < encs.length) {
-        state.encounterIndex += 1;
-        loadCurrentEncounter(false);
-      } else {
-        openVictoryModal();
-      }
+    // Skipping (from the GM menu) is the only way past monsters that are still up.
+    window.advanceEncounter = (skipping = false) => {
+      if (needsGrownUp()) return;
+      const room = state.encounterIndex, episode = state.episodeIndex;
+      if (room + 1 >= buildEpisodeEncounters(episode).length) { openVictoryModal(); return; }
+      act(() => {
+        if (state.encounterIndex !== room || state.episodeIndex !== episode) return false;
+        if (!skipping && state.monsters.some(m => m.hp > 0)) return false;
+        state.encounterIndex = room + 1;
+        setUpEncounter(false);
+      });
+      if (state.voiceMode === 'auto') readLatestAloud();
     };
 
     function openVictoryModal() {
+      victoryEpisode = state.episodeIndex;
       const ep = EPISODES[state.episodeIndex];
       const isFinal = state.episodeIndex >= EPISODES.length - 1;
       document.getElementById('victoryEmoji').textContent = isFinal ? '😻👑' : '🏆';
@@ -4828,16 +5121,19 @@
         clueBox.classList.add('hidden');
       }
 
-      state.storybook.push({
+      const chapter = {
         episode: `Episode ${ep.num}: ${ep.title}`,
         text: `${state.party.map(h => h.name).join(', ')} triumphed in ${ep.title}! ${ep.clue || ''}`
+      };
+      act(() => {
+        // Two grown-ups may both tap Finish: that is still one chapter
+        if (state.storybook.at(-1)?.text === chapter.text) return false;
+        state.storybook.push(chapter);
       });
-      updateStorybookCount();
 
       const shouldLevelUp = !isFinal && ((state.episodeIndex + 1) % 2 === 0);
       const lvlPanel = document.getElementById('levelUpPanel');
       if (shouldLevelUp) {
-        state.levelUpChoicesDone = {};
         lvlPanel.classList.remove('hidden');
         renderLevelUpList();
       } else {
@@ -4850,13 +5146,12 @@
 
       const modal = document.getElementById('victoryModal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
-      saveToCloud();
     }
 
     function renderLevelUpList() {
       const list = document.getElementById('levelUpHeroesList');
       list.innerHTML = state.party.map((h, i) => {
-        const done = state.levelUpChoicesDone[h.id];
+        const done = h.lastUpgrade;
         return `
           <div class="bg-white rounded-xl border border-amber-300 p-2.5 flex flex-wrap items-center justify-between gap-2">
             <span class="font-extrabold text-sm text-amber-950">${h.name} (${h.className})</span>
@@ -4874,28 +5169,32 @@
     }
 
     window.applyLevelUp = (heroIdx, kind) => {
-      const h = state.party[heroIdx];
-      if (kind === 'attack' && h.dice < 4) { h.dice += 1; state.levelUpChoicesDone[h.id] = '+1 Attack Die'; }
-      else if (kind === 'armor' && h.armor < 4) { h.armor += 1; state.levelUpChoicesDone[h.id] = '+1 Armor Die'; }
-      else if (kind === 'heart' && h.maxHp < 4) { h.maxHp += 1; h.hp = h.maxHp; state.levelUpChoicesDone[h.id] = '+1 Permanent Heart'; }
-      else if (kind === 'pet') {
-        if (!h.pet) {
+      const heroId = state.party[heroIdx].id;
+      act(() => {
+        const h = state.party.find(p => p.id === heroId);
+        if (!h || h.lastUpgrade) return false;
+        if (kind === 'attack' && h.dice < 4) { h.dice += 1; h.lastUpgrade = '+1 Attack Die'; }
+        else if (kind === 'armor' && h.armor < 4) { h.armor += 1; h.lastUpgrade = '+1 Armor Die'; }
+        else if (kind === 'heart' && h.maxHp < 4) { h.maxHp += 1; h.hp = h.maxHp; h.lastUpgrade = '+1 Permanent Heart'; }
+        else if (kind === 'pet' && !h.pet) {
           const pets = ['Baby Owl', 'Playful Fox', 'Pocket Dragon', 'Loyal Pup'];
           h.pet = pets[heroIdx % pets.length];
-          state.levelUpChoicesDone[h.id] = `Adopted ${h.pet}`;
-        } else {
+          h.lastUpgrade = `Adopted ${h.pet}`;
+        } else if (kind === 'pet') {
           h.maxPotions += 1; h.potions = h.maxPotions;
-          state.levelUpChoicesDone[h.id] = '+1 Starting Potion';
-        }
-      }
+          h.lastUpgrade = '+1 Starting Potion';
+        } else return false;
+        return true;
+      });
       renderLevelUpList();
-      saveToCloud();
     };
 
+    let victoryEpisode = 0;   // the episode this device's victory window is about
     window.startNextEpisode = () => {
       const modal = document.getElementById('victoryModal');
       modal.classList.add('hidden'); modal.classList.remove('flex');
-      if (state.episodeIndex >= EPISODES.length - 1) { openStorybookModal(); return; }
+      if (victoryEpisode >= EPISODES.length - 1) { openStorybookModal(); return; }
+      if (state.episodeIndex !== victoryEpisode) { returnToAdventure(); return; }   // another screen already started it
       state.episodeIndex += 1;
       state.encounterIndex = 0;
       openEpisodePrologue();
@@ -4905,7 +5204,7 @@
     // 10. AI GAME MASTER (GEMINI 3 FLASH) + VOICE NARRATION & MIC
     // -----------------------------------------------------------------------
     async function askAiGm(playerMessage) {
-      pushStory('player', `💬 ${playerMessage}`);
+      act(() => pushStory('player', `💬 ${playerMessage}`));
       const ep = EPISODES[state.episodeIndex];
       const partySummary = state.party.map(h => `${h.name} (${h.className}, ${h.hp}/${h.maxHp} Hearts)`).join(', ');
       const monSummary = state.monsters.filter(m => m.hp > 0).map(m => `${m.name} (${m.hp} Hearts)`).join(', ') || 'None';
@@ -4914,9 +5213,8 @@
       const userPrompt = `Current Episode: ${ep.num} (${ep.title}). Party: ${partySummary}. Monsters in room: ${monSummary}. Player says: "${playerMessage}". Narrate what happens next!`;
 
       const reply = await callGemini(systemPrompt, userPrompt);
-      pushStory('gm', `🧙‍♂️ ${reply || 'Brilliant idea! Roll your physical dice to see how epic that turns out!'}`);
+      act(() => pushStory('gm', `🧙‍♂️ ${reply || 'Brilliant idea! Roll your physical dice to see how epic that turns out!'}`));
       if (state.voiceMode === 'auto') readLatestAloud();
-      saveToCloud();
     }
 
     window.submitCreativeAction = (e) => {
@@ -4969,41 +5267,70 @@
     // 11. PERSONAL iPAD PLAYER MODE
     // -----------------------------------------------------------------------
     window.joinAsIpadPlayer = (memberName) => {
-      state.ipadPlayerName = memberName;
+      setPlayer(memberName);
       closeRoomModal();
       switchView('ipad');
     };
 
-    window.exitIpadMode = () => {
-      state.ipadPlayerName = null;
-      if (state.started && state.party.length) returnToAdventure();
-      else switchView('setup');
-    };
+    // Mommy and Daddy can flip through every hero's card; Jack and Kate only have their own.
+    let ipadShownMember = null;
+    function shownMemberId() { return isKidDevice() ? state.ipadPlayerName : (ipadShownMember || state.ipadPlayerName); }
+    window.showHeroCard = (memberId) => { ipadShownMember = memberId; renderIpadView(); };
+
+    function renderHeroTabs() {
+      const box = document.getElementById('ipadHeroTabs');
+      const show = !isKidDevice() && state.party.length > 0;
+      box.classList.toggle('hidden', !show);
+      box.classList.toggle('flex', show);
+      box.innerHTML = !show ? '' : state.party.map(h => `
+        <button onclick="showHeroCard('${h.memberId}')" class="flex-1 px-3 py-2 rounded-xl border-2 font-bold text-sm ${h.memberId === shownMemberId() ? 'bg-amber-300 border-amber-600' : 'bg-white border-amber-300'} text-amber-950">
+          ${h.icon} ${h.name}
+        </button>`).join('');
+    }
+
+    // The big button under a hero card: to the board, the story, or (for grown-ups) party setup.
+    function heroCardMainButton(hero, isMyTurn) {
+      const blocking = hero && defendingHero()?.id === hero.id;
+      if (blocking) return `<button onclick="endHeroTurn()" class="end-turn-ready w-full btn-blue text-white font-bold py-3.5 rounded-2xl text-base">🛡️ Block for ${hero.name}!</button>`;
+      if (state.started && state.party.length && (state.inStoryPrologue || state.monsters.length)) {
+        const label = state.inStoryPrologue ? '📖 Read the Story' : (isMyTurn ? '⭐ Take Your Turn on the Board!' : '🗺️ See the Board');
+        return `<button onclick="goToAdventure()" class="${isMyTurn ? 'end-turn-ready ' : ''}w-full btn-wood text-white font-bold py-3.5 rounded-2xl text-base">${label}</button>`;
+      }
+      return isKidDevice()
+        ? '<p class="text-center text-sm font-bold text-amber-800">The adventure starts soon. Hang tight!</p>'
+        : '<button onclick="returnToSetup()" class="w-full btn-wood text-white font-bold py-3 rounded-2xl text-sm">🛠️ Party Setup</button>';
+    }
+    window.goToAdventure = returnToAdventure;
 
     function renderIpadView() {
       const ep = EPISODES[state.episodeIndex] || EPISODES[0];
       document.getElementById('ipadEpisodeTitle').textContent = `Episode ${ep.num}: ${ep.title}`;
-      const hero = state.party.find(h => h.memberId === state.ipadPlayerName);
+      if (!isKidDevice() && state.party.length && !state.party.some(h => h.memberId === shownMemberId())) {
+        ipadShownMember = state.party[0].memberId;   // e.g. Mommy is running the game without a hero of her own
+      }
+      const memberId = shownMemberId();
+      const hero = state.party.find(h => h.memberId === memberId);
       const box = document.getElementById('ipadHeroCard');
-      if (!hero && state.pickPreview?.memberId === state.ipadPlayerName && CLASSES.some(c => c.id === state.pickPreview.classId)) {
+      renderHeroTabs();
+      if (!hero && state.pickPreview?.memberId === memberId && CLASSES.some(c => c.id === state.pickPreview.classId)) {
         const cls = CLASSES.find(c => c.id === state.pickPreview.classId);
         box.innerHTML = `
           <div class="text-center space-y-3">
-            <div class="w-36 h-56 mx-auto rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50">${renderFullHeroSvg(state.ipadPlayerName, cls.id)}</div>
-            <h3 class="text-2xl font-bold text-amber-950">${state.ipadPlayerName} the ${cls.name}?</h3>
+            <div class="w-36 h-56 mx-auto rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50">${renderFullHeroSvg(memberId, cls.id)}</div>
+            <h3 class="text-2xl font-bold text-amber-950">${memberId} the ${cls.name}?</h3>
             <p class="text-sm font-bold text-amber-900">${cls.icon} ${cls.powerName}: ${cls.powerDesc}</p>
             <p class="text-xs font-bold text-amber-800">Trying this one on! Tap Add on the main screen to make it official.</p>
           </div>`;
         return;
       }
       if (!hero) {
-        box.innerHTML = `<div class="text-center py-8 space-y-2"><p class="text-lg font-bold text-amber-950">Waiting for ${state.ipadPlayerName} to be added on Daddy's laptop...</p><p class="text-xs text-amber-800">Room Code: <strong>${state.roomCode}</strong></p></div>`;
+        box.innerHTML = `<div class="text-center py-8 space-y-2"><p class="text-lg font-bold text-amber-950">Waiting for ${memberId} to be added to the party...</p><p class="text-xs text-amber-800">Room Code: <strong>${state.roomCode}</strong></p>${heroCardMainButton(null, false)}</div>`;
         return;
       }
       const isMyTurn = state.started && !state.inStoryPrologue && state.turnPhase === 'hero' && state.party[state.activeHeroIdx]?.id === hero.id;
       const statusBadge = state.inStoryPrologue
         ? '📖 Story Time in Rivenshore!'
-        : (isMyTurn ? "⭐ IT'S YOUR TURN!" : "Watching the Board...");
+        : (isMyTurn ? (memberId === state.ipadPlayerName ? "⭐ IT'S YOUR TURN!" : `⭐ IT'S ${hero.name.toUpperCase()}'S TURN!`) : "Watching the Board...");
       box.innerHTML = `
         <div class="flex flex-col sm:flex-row items-center gap-4">
           <div class="w-36 h-56 rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50 flex-shrink-0">
@@ -5020,6 +5347,7 @@
             <p class="text-xs text-amber-900"><strong>Power:</strong> ${hero.powerName} — ${hero.powerDesc}</p>
           </div>
         </div>
+        ${heroCardMainButton(hero, isMyTurn)}
         <div class="grid grid-cols-2 gap-2.5 pt-2">
           <button onclick="openSkillCheckModal()" class="btn-wood text-white font-bold py-3 rounded-2xl text-sm">🎲 Roll Skill Check</button>
           <button onclick="ipadDrinkPotion()" ${hero.potions <= 0 ? 'disabled' : ''} class="btn-green text-white font-bold py-3 rounded-2xl text-sm disabled:opacity-40">🧪 Drink Potion (${hero.potions})</button>
@@ -5027,18 +5355,18 @@
       `;
     }
 
-    let ipadPotionBusy = false;
+    let lastIpadPotionAt = 0;
     window.ipadDrinkPotion = () => {
-      if (ipadPotionBusy) return;   // one tap, one potion
-      ipadPotionBusy = true;
-      savePlayerAction(() => {
-        const hero = state.party.find(h => h.memberId === state.ipadPlayerName);
-        if (!hero || hero.potions <= 0) return;
+      if (Date.now() - lastIpadPotionAt < 700) return;   // one tap, one potion
+      lastIpadPotionAt = Date.now();
+      const heroId = state.party.find(h => h.memberId === shownMemberId())?.id;
+      act(() => {
+        const hero = state.party.find(h => h.id === heroId);
+        if (!hero || hero.potions <= 0) return false;
         hero.potions -= 1; hero.hp = hero.maxHp;
         pushStory('gm', `🧪 ${hero.name} drinks a Healing Potion on their iPad and heals to full Hearts!`);
-        renderIpadView();
-        triggerBattleEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
-      }).finally(() => { ipadPotionBusy = false; });
+        showEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
+      });
     };
 
     // -----------------------------------------------------------------------
@@ -5124,7 +5452,10 @@
       showToast(copied ? '🔗 Invite link copied! Paste it into a text or email.' : 'Press and hold the link to copy it.');
     };
 
+    let joinFromInvite = false;   // an invited player only sees the four heroes
     function renderJoinView() {
+      document.getElementById('joinTitle').textContent = joinFromInvite ? "🎉 You're Invited!" : '👋 Welcome, Heroes!';
+      document.getElementById('joinTableBtn').classList.toggle('hidden', joinFromInvite);
       document.getElementById('joinRoomLabel').textContent = `Room ${state.roomCode}`;
       document.getElementById('joinHeroGrid').innerHTML = FAMILY_MEMBERS.map(m => {
         const hero = state.party.find(h => h.memberId === m.id);
@@ -5138,23 +5469,13 @@
       }).join('');
     }
 
-    window.chooseInvitedHero = (memberId) => {
-      // Remember the choice in the address, so a reload or Home Screen icon goes straight to this hero
-      const u = new URL(window.location.href);
-      u.searchParams.delete('join');
-      u.searchParams.set('room', state.roomCode);
-      u.searchParams.set('ipad', memberId);
-      window.history.replaceState(null, '', u);
-      joinAsIpadPlayer(memberId);
-    };
+    window.chooseInvitedHero = joinAsIpadPlayer;
 
     window.saveStoryMoment = () => {
       const ep = EPISODES[state.episodeIndex];
       const last = state.storyLog[state.storyLog.length - 1];
       if (!last) return;
-      state.storybook.push({ episode: `Episode ${ep.num}: ${ep.title}`, text: last.text });
-      updateStorybookCount();
-      saveToCloud();
+      act(() => { state.storybook.push({ episode: `Episode ${ep.num}: ${ep.title}`, text: last.text }); });
       showToast('📖 Saved moment to your Family Storybook!');
     };
 
@@ -5180,6 +5501,7 @@
     window.closeStorybookModal = () => { const m = document.getElementById('storybookModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
 
     window.openParentModal = () => {
+      if (needsGrownUp()) return;
       resetTapArmed = false;
       document.getElementById('resetCampaignBtn').textContent = '🔄 Start Fresh Campaign (Tap twice to confirm)';
       const diagEl = document.getElementById('gmArtStatus');
@@ -5226,29 +5548,36 @@
     };
 
     window.gmHealParty = () => {
-      state.party.forEach(h => { h.hp = h.maxHp; });
-      pushStory('gm', '❤️ Apothecary Susan sends a warm healing breeze—everyone is back to full Hearts!');
-      closeParentModal(); renderGame();
-      state.party.forEach((h, i) => {
-        setTimeout(() => triggerBattleEffect({ targetId: h.id, targetMemberId: h.memberId, x: h.x, y: h.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: i === 0 ? 'heal' : null }), i * 120);
+      closeParentModal();
+      act(() => {
+        state.party.forEach((h, i) => {
+          h.hp = h.maxHp;
+          showEffect({ targetId: h.id, targetMemberId: h.memberId, x: h.x, y: h.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: i === 0 ? 'heal' : null }, i * 120);
+        });
+        pushStory('gm', '❤️ Apothecary Susan sends a warm healing breeze—everyone is back to full Hearts!');
       });
-      saveToCloud();
     };
     window.gmGivePotion = () => {
-      state.party.forEach(h => { h.potions += 1; });
-      pushStory('gm', '🧪 Sheriff Ron tosses each hero an extra Healing Potion!');
-      closeParentModal(); renderGame(); saveToCloud();
+      closeParentModal();
+      act(() => {
+        state.party.forEach(h => { h.potions += 1; });
+        pushStory('gm', '🧪 Sheriff Ron tosses each hero an extra Healing Potion!');
+      });
     };
     window.gmSkipEncounter = () => {
       closeParentModal();
       if (state.inStoryPrologue) beginEpisodeCombat();
-      else advanceEncounter();
+      else advanceEncounter(true);
     };
     window.gmReplayPrologue = () => {
       closeParentModal();
       if (state.started) openEpisodePrologue();
     };
-    window.returnToSetup = () => { closeParentModal(); switchView('setup'); };
+    window.returnToSetup = () => {
+      if (needsGrownUp()) return;
+      closeParentModal();
+      switchView('setup');
+    };
     window.confirmResetCampaign = () => {
       if (!resetTapArmed) {
         resetTapArmed = true;
@@ -5263,6 +5592,11 @@
       state.monsters = [];
       state.storyLog = [];
       state.storybook = [];
+      state.pendingDefense = null;
+      state.storyReached = 0;
+      state.currentRegionId = 'rivenshore';
+      state.currentTownSpotId = 'inn';
+      state.visitedPlaces = ['rivenshore', 'inn'];
       document.getElementById('resumeBanner').classList.add('hidden');
       closeParentModal();
       switchView('setup');
@@ -5366,6 +5700,20 @@
           b.hp === 3 && s.activeHeroIdx === 1 && m.hp === 2 && m.x === 7 && m.y === 5;
         return ok ? '' : 'a value was not repaired';
       });
+      check('Jack and Kate play only their own hero; Mommy, Daddy and the Table Board play anyone', () => {
+        const heroes = FAMILY_MEMBERS.map(m => ({ memberId: m.id }));
+        const wrong = [null, ...FAMILY_MEMBERS.map(m => m.id)].filter(who => {
+          const mine = heroes.filter(h => canPlayerControl(who, h)).map(h => h.memberId).join();
+          return mine !== (['Jack', 'Kate'].includes(who) ? who : 'Jack,Kate,Mommy,Daddy');
+        });
+        return wrong.map(w => w || 'Table Board').join(', ');
+      });
+      check('Map places stay closed until the story gets there, and every quest opens its place', () => {
+        const places = [...WORLD_REGIONS, ...RIVENSHORE_SPOTS];
+        const bad = places.filter(p => !(placeOpensAt(p) < EPISODES.length) || p.episodes.some(e => !isPlaceOpen(p, e)));
+        const atStart = WORLD_REGIONS.filter(p => isPlaceOpen(p, 0)).map(p => p.id).join();
+        return bad.length ? bad.map(p => p.name).join(', ') : (atStart === 'rivenshore' ? '' : `open at the start: ${atStart}`);
+      });
       check('Saves are safe for Firebase (no lists inside lists)', () => {
         const nested = (v, inList) => Array.isArray(v) ? inList || v.some(x => nested(x, true)) : (v && typeof v === 'object' ? Object.values(v).some(x => nested(x, false)) : false);
         const sample = buildSavePayload({ ...state, walls: [[1, 2]], obstacles: [[3, 4]] });
@@ -5395,19 +5743,26 @@
           state.roomCode = r.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || 'VALE-01';
           setCloudStatus(false, `Room: ${state.roomCode}`);
         }
-        const ipad = params.get('ipad');
-        if (ipad && FAMILY_MEMBERS.some(m => m.id.toLowerCase() === ipad.toLowerCase())) {
-          const match = FAMILY_MEMBERS.find(m => m.id.toLowerCase() === ipad.toLowerCase());
-          state.ipadPlayerName = match.id;
-          switchView('ipad');
+        const signIn = (name) => FAMILY_MEMBERS.find(m => m.id.toLowerCase() === (name || '').toLowerCase())?.id;
+        let remembered = null;
+        try { remembered = localStorage.getItem('herokids_player'); } catch (e) {}
+        // iPads and phones ask who is playing; a laptop is the Table Board unless told otherwise
+        const isTouchDevice = window.matchMedia('(pointer: coarse)').matches ||
+          (/Mac|iPad|iPhone/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+        const player = signIn(params.get('ipad')) || (isTouchDevice && !params.has('join') ? signIn(remembered) : null);
+        if (player) {
+          joinAsIpadPlayer(player);
         } else if (params.has('join')) {
+          joinFromInvite = true;
+          switchView('join');
+        } else if (isTouchDevice && remembered !== 'table') {
           switchView('join');
         }
       } catch (e) {}
     })();
 
     // Boot
-    refreshMusicButton();
+    loadMusicSetting();
     renderSetup();
     discoverGithubArt();
     // Connect first; then fetch the small card pictures quietly in the background
