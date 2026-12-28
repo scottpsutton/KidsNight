@@ -1459,7 +1459,7 @@
       { avatarType: 'ron',     name: 'Sheriff Ron',      role: 'Rivenshore Sheriff • Married to Apothecary Susan 💍', bio: 'Warm-hearted protector of Rivenshore who lives above the Apothecary with his wife Susan. Always ready with a town map, a lantern, and a cheering smile.', boon: "Sheriff's Pep Talk — Gives a hero +1 extra die on a big roll." },
       { avatarType: 'susan',   name: 'Apothecary Susan', role: 'Potion-Maker • Married to Sheriff Ron 💍',            bio: 'Kind-hearted herbalist and brewmaster married to Sheriff Ron. She brews the tastiest berry healing potions and always sends your family off with warm tea.', boon: "Warm Tea & Potions — Refills every hero's Healing Potions after each episode!" },
       { avatarType: 'maeve',   name: 'Maeve',            role: 'Proprietor of the Block & Tackle Inn',                bio: 'Warm-hearted innkeeper and mom to young Roger! She bakes cheesy biscuits and welcomes every hero back to the hearth.', boon: 'Tavern Feast — Hot cocoa and biscuits between quests.' },
-      { avatarType: 'roger',   name: 'Young Roger',      role: 'Block & Tackle Inn (Maeve\'s Son)',                   bio: 'Accident-prone, cheerful kid who always manages to wander into giant-rat cellars or spot shiny clues first!', boon: 'Cellar Rumors — Always knows what is rattling underground.' },
+      { avatarType: 'roger',   artKey: 'young-roger', name: 'Young Roger',      role: 'Block & Tackle Inn (Maeve\'s Son)',                   bio: 'Accident-prone, cheerful kid who always manages to wander into giant-rat cellars or spot shiny clues first!', boon: 'Cellar Rumors — Always knows what is rattling underground.' },
       { avatarType: 'jenkins', name: 'Old Man Jenkins',  role: 'Friendly Basement Hermit',                            bio: 'Got lost for years in the tunnels under the Block & Tackle Inn and knows every secret squeaky floorboard in Rivenshore.', boon: 'Secret Shortcuts — Points out hidden passages.' },
       { avatarType: 'bree',    name: 'Bree',             role: 'Young Fire-Magic Kid of Rivenshore',                  bio: 'A sweet, spirited orphan kid learning to control her sparkly fire magic so she only toasts marshmallows, not roofs!', boon: 'Warm Sparks — Lights torches in dark caves.' },
       { avatarType: 'ragnar',  name: 'Ragnar the Cook',  role: 'Great Hall Kitchens',                                 bio: 'Jovial giant-spoon chef at Jarl Othric\'s Great Hall who believes every problem is better after honey-glazed sausages.', boon: 'Hero Snacks — Packs trail rations for long hikes.' },
@@ -2433,6 +2433,43 @@
     }
 
     // Ron and Susan have their own pictures, without the lettering of their cards.
+    // Townsfolk portraits: cards/npcs/<name>-<hash>.webp. 'roger' is the innkeeper in the story;
+    // 'young-roger' is his son, who appears in the friends list and on the maps.
+    const NPC_ART = {
+      alethia: 'ded1f6a9', aubrie: 'b4798150', bern: '570b1f96', bree: '4ea069ec',
+      brin: '09616e48', jenkins: '0f10988b', lucien: '4aab9e1d', madge: '2a517f54',
+      maeve: '5e18aada', mortain: '505d0346', morten: '3bc20125', odin: 'd3420495',
+      ragnar: '3fa2b4bd', roger: '970556fb', silverbeard: '0764e7f5', titus: 'bac21a9d',
+      'young-roger': '7c6ecd01'
+    };
+    const NPC_EMOJI = { roger: '🧑‍🍳', 'young-roger': '👦', mortain: '🧙‍♂️', bern: '⛵', alethia: '🦄', maeve: '👩‍🍳', jenkins: '🧔‍♂️', bree: '🔥', ragnar: '🍲', titus: '🧳', morten: '🛡️', aubrie: '🧝‍♀️', madge: '🌿', brin: '🌾', odin: '❄️', silverbeard: '🏴‍☠️', lucien: '👑' };
+    const npcArtUrl = key => `cards/npcs/${key}-${NPC_ART[key]}.webp`;
+    const npcArtKey = npc => npc.artKey || npc.avatarType;
+    function npcCardInfo(key) {
+      if (key === 'roger') return { name: 'Innkeeper Roger', role: 'Block & Tackle Inn', bio: '', boon: '' };
+      return RIVENSHORE_NPCS.find(n => npcArtKey(n) === key) || { name: '', role: '', bio: '', boon: '' };
+    }
+    window.handleNpcArtError = (imgEl) => {
+      imgEl.style.display = 'none';
+      imgEl.parentElement.querySelector('.card-art-fallback').classList.remove('hidden');
+    };
+    window.openNpcCard = (key) => {
+      const n = npcCardInfo(key);
+      document.getElementById('cardViewerTitle').textContent = n.name;
+      document.getElementById('cardViewerFrame').innerHTML = `
+        <div class="absolute inset-0 flex flex-col items-center p-3 text-center" style="background: radial-gradient(#fff8ea 45%, #ecd6a8);">
+          <div class="text-[11px] font-extrabold uppercase tracking-widest text-amber-700">Hero Ally</div>
+          <div class="text-xl font-extrabold text-amber-950 leading-tight">${n.name}</div>
+          <div class="text-xs font-bold text-amber-700">${n.role}</div>
+          <img src="${npcArtUrl(key)}" alt="${n.name}" class="flex-1 min-h-0 my-2 rounded-xl border-2 border-amber-400" style="object-fit: contain;" />
+          ${n.boon ? `<div class="text-xs font-bold text-emerald-900">✨ ${n.boon}</div>` : ''}
+        </div>
+      `;
+      const m = document.getElementById('cardViewerModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
     function renderNpcSvg(type) {
       if (type === 'donut') return renderDonutCatSvg();
       if (type === 'ron' || type === 'susan') {
@@ -2449,8 +2486,16 @@
           </div>
         `;
       }
-      const emojiMap = { roger: '🧑‍🍳', mortain: '🧙‍♂️', bern: '⛵', alethia: '🦄', maeve: '👩‍🍳', jenkins: '🧔‍♂️', bree: '🔥', ragnar: '🍲', titus: '🧳', morten: '🛡️', aubrie: '🧝‍♀️', madge: '🌿', brin: '🌾', odin: '❄️', silverbeard: '🏴‍☠️', lucien: '👑' };
-      return `<div class="w-full h-full flex items-center justify-center text-6xl bg-amber-50">${emojiMap[type] || '🙂'}</div>`;
+      const emoji = NPC_EMOJI[type] || '🙂';
+      if (!NPC_ART[type]) return `<div class="w-full h-full flex items-center justify-center text-6xl bg-amber-50">${emoji}</div>`;
+      const url = npcArtUrl(type);
+      return `
+        <div onclick="openNpcCard('${type}')" title="Tap to view full Ally Card" class="card-art-wrap w-full h-full cursor-pointer">
+          <div class="card-art-fallback hidden w-full h-full flex items-center justify-center text-6xl bg-amber-50">${emoji}</div>
+          <img src="${url}" onload="handleCardArtLoad(this)" onerror="handleNpcArtError(this)" alt="${npcCardInfo(type).name}"
+            class="card-art-img" style="${loadedArtUrls.has(url) ? 'opacity: 1; transition: none; ' : ''}inset: 0; width: 100%; height: 100%; object-fit: cover;" />
+        </div>
+      `;
     }
 
     // -----------------------------------------------------------------------
@@ -6185,13 +6230,10 @@
     window.openNpcsModal = () => {
       const grid = document.getElementById('npcsGrid');
       grid.innerHTML = RIVENSHORE_NPCS.map(n => {
-        const isCardAlly = n.avatarType === 'ron' || n.avatarType === 'susan';
-        const frameClass = isCardAlly
-          ? 'w-36 h-48 mx-auto rounded-xl border-2 border-amber-400 overflow-hidden bg-amber-50 shadow-inner'
-          : 'w-full h-36 rounded-xl border border-amber-300 overflow-hidden bg-amber-50';
+        const frameClass = 'w-36 h-48 mx-auto rounded-xl border-2 border-amber-400 overflow-hidden bg-amber-50 shadow-inner';
         return `
           <div class="bg-white rounded-2xl border-2 border-amber-300 p-3 flex flex-col gap-2">
-            <div class="${frameClass}">${renderNpcSvg(n.avatarType)}</div>
+            <div class="${frameClass}">${renderNpcSvg(npcArtKey(n))}</div>
             <div>
               <h4 class="font-extrabold text-base text-amber-950">${n.name}</h4>
               <p class="text-xs font-bold text-amber-700">${n.role}</p>
@@ -6608,6 +6650,7 @@
     // Connect first; then fetch the small card pictures quietly in the background
     initCloudSync().finally(() => setTimeout(() => {
       Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
+      Object.keys(NPC_ART).forEach(k => preloadArtUrl(npcArtUrl(k)));
       ['ron', 'susan'].forEach(who => { new Image().src = `cards/portraits/${who}.webp`; });
       Object.values(RANGER_PETS).forEach(pet => { new Image().src = petArtUrl(pet); });
     }, 1500));
