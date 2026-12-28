@@ -2507,18 +2507,18 @@
 
     // Painted monsters: monsters/<name>-<hash>.webp, see-through pictures found by the monster's name.
     const MONSTER_ART = {
-      'bone-knight': '3069bf90', 'bramble-sprite': '71544221', 'captain-silver-beard': '60c6973e', 'cinder-hound': 'aa59fc6e',
-      'clockwork-toy': '79034a0e', 'crab-mate': '279cf00d', 'crystal-golem': 'c2e1332c', 'dark-raven': '1bc25406',
+      'bone-knight': '3069bf90', 'bramble-sprite': '9736df52', 'captain-silver-beard': '60c6973e', 'cinder-hound': 'aa59fc6e',
+      'clockwork-toy': '004685b4', 'crab-mate': '279cf00d', 'crystal-golem': 'c2e1332c', 'dark-raven': '2a8fe9a1',
       'donut-happy': '44f46eb1', 'donut': '2b47b648', 'dragon-prince-elija': '7f92fc34', 'ember-baron': 'ec93c28c',
-      'fire-imp': '6ec7722e', 'flame-drake': '19d918ce', 'frost-giant-jarl': '4b7f5631', 'frostbandit-chief': '0b8277ba',
-      'ghost-deckhand': 'c5f558c8', 'giant-rat': '0d693b1f', 'ice-imp': '0f6888fb', 'ice-yeti': '278fbf8b',
-      'ironhorn-minotaur': 'c817ae4f', 'king-rat': '97d9810f', 'lava-knight': '333c8691', 'lost-kings-guardian': '198d9ef5',
-      'maze-goblin': '788956db', 'mighty-minotaur': '9a9fc293', 'mine-kobold': '28b8f885', 'moss-troll': '968630d0',
-      'night-wolf': '5be06c4e', 'phantom-first-mate': 'ef3ae99b', 'pirate-skeleton': 'c7884d12', 'polar-bear': '5e824586',
-      'rat-brute': 'ba3a9e42', 'rat-scout': '423d2570', 'rattling-skeleton': 'c3991014', 'rogue-broom': '529dc9be',
-      'royal-rat-guard': '8fc4bfc9', 'runaway-arch-golem': '3c6481f6', 'sea-serpent': '90135322', 'shadow-captain': 'a3076a02',
-      'shadow-guard': '1ce6c524', 'shadow-sprite': '6bf5f3f9', 'snow-goblin': '01f8672d', 'stone-beetle': 'fcec3f53',
-      'the-shadow-king': '85670d95', 'thorn-weaver': 'd12e65d2', 'tunnel-spider': '55edf31f'
+      'fire-imp': '5af0f739', 'flame-drake': '19d918ce', 'frost-giant-jarl': '4b7f5631', 'frostbandit-chief': '0b8277ba',
+      'ghost-deckhand': '3441b5ba', 'giant-rat': 'a570a168', 'ice-imp': 'fff7dd27', 'ice-yeti': '0c7b92f2',
+      'ironhorn-minotaur': 'c817ae4f', 'king-rat': 'fd55ccb7', 'lava-knight': '333c8691', 'lost-kings-guardian': '198d9ef5',
+      'maze-goblin': 'bf22ac4b', 'mighty-minotaur': '9a9fc293', 'mine-kobold': '0318f7e7', 'moss-troll': 'fcfd461b',
+      'night-wolf': 'a3f4f0e6', 'phantom-first-mate': 'a91e1e92', 'pirate-skeleton': 'd5a72eb5', 'polar-bear': 'c8afb911',
+      'rat-brute': '34dae541', 'rat-scout': 'f14976c3', 'rattling-skeleton': '2aaa45ed', 'rogue-broom': '529dc9be',
+      'royal-rat-guard': 'c77306af', 'runaway-arch-golem': '3c6481f6', 'sea-serpent': '5b6fa616', 'shadow-captain': 'a3076a02',
+      'shadow-guard': '1ce6c524', 'shadow-sprite': 'f186968a', 'snow-goblin': '24436519', 'stone-beetle': 'a93adc42',
+      'the-shadow-king': '4db16c22', 'thorn-weaver': '61fb60b8', 'tunnel-spider': '7471ab26'
     };
     const monsterArtKey = m => m.isDonut ? 'donut' : String(m.name || '').replace(/\s*\(boss\)\s*$/i, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-');
     const monsterArtUrl = key => MONSTER_ART[key] ? `monsters/${key}-${MONSTER_ART[key]}.webp` : '';
