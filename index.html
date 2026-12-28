@@ -339,12 +339,72 @@
 
     /* Jack's and Kate's iPads: hide what only a grown-up or the Table Board runs */
     .kid-device .grown-up-only { display: none !important; }
-    /* On a player's iPad the action buttons sit above the board, within reach */
-    @media (max-width: 1023px) {
-      .player-device #gameView:not(.hidden) { display: flex; flex-direction: column; }
-      .player-device #actionBar { order: 1; }
-      .player-device #boardColumns { order: 2; }
-      .player-device #partyCard { order: 3; }
+    /* Tall screens (an iPad held upright, phones): buttons above the board, within reach */
+    @media (max-width: 999px), (orientation: portrait) {
+      #gameView:not(.hidden) { display: flex; flex-direction: column; }
+      #actionBar { order: 1; }
+      #boardColumns { order: 2; }
+      #partyCard { order: 3; }
+    }
+    /* Wide screens (laptop, TV, an iPad on its side): the whole fight fits on one screen. The board
+       is as big as the height allows; everything else shares the column beside it. */
+    @media (min-width: 1000px) and (orientation: landscape) {
+      #gameView:not(.hidden) {
+        --fight-h: max(500px, calc(100dvh - var(--header-h, 66px) - 20px));
+        --board-w: min(calc((var(--fight-h) - 122px) * 1.27 + 24px), 60%);
+        display: grid; gap: 8px; height: var(--fight-h);
+        grid-template-columns: var(--board-w) minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto minmax(0, 1fr);
+        grid-template-areas: 'title actions' 'board actions' 'board party' 'board monsters' 'board story';
+      }
+      #gameView > * { margin: 0 !important; }
+      #boardColumns, #boardLeft, #storyColumn { display: contents; }
+      #boardLeft > * { margin: 0 !important; }
+      #storyCard > div:first-child { margin: 0 0 4px; padding-bottom: 4px; }
+      #fightTitle { grid-area: title; padding: 5px 10px; flex-wrap: nowrap; }
+      #fightTitle > div { flex-wrap: nowrap; white-space: nowrap; gap: 5px; }
+      #fightTitle > div:first-child { min-width: 0; display: flex; align-items: center; }
+      #fightTitle > div:last-child > * { padding: 3px 8px; font-size: 11px; }
+      #fightTitle h2 { font-size: 0.95rem; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+      #fightTitle #epBadge { font-size: 10px; padding: 2px 7px; }
+      #boardCard { grid-area: board; padding: 8px 12px; align-self: start; }
+      #monsterCard { grid-area: monsters; padding: 6px 10px; }
+      #storyCard { grid-area: story; padding: 8px 12px; min-height: 0; height: auto; }
+      #storyLog { max-height: none; min-height: 0; }
+      #quickChoices, #storyCard form { margin-top: 6px; }
+      #quickChoices button { padding: 4px 9px; }
+      #actionBar { grid-area: actions; padding: 8px 10px; }
+      #actionButtons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 6px; width: 100%; }
+      #actionButtons button { padding: 9px 4px; font-size: 13px; white-space: nowrap; }
+      #monsterTricks { max-height: 4.2em; overflow-y: auto; }
+      #partyCard { grid-area: party; padding: 6px; }
+      #partyStrip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      #partyStrip > div { padding: 5px; gap: 5px; align-items: flex-start; }
+      #partyStrip .party-art { width: 30px; height: 42px; }
+      #partyStrip .party-class, #partyStrip .stat-word { display: none; }
+      #partyStrip .text-xs { letter-spacing: -1px; }
+      #monsterStrip { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 5px; }
+      #monsterStrip > div { padding: 3px 5px; gap: 4px; }
+      #monsterStrip .monster-art { width: 34px; height: 34px; }
+      body.in-fight main { padding-top: 8px; padding-bottom: 8px; max-width: 1700px; }
+    }
+    @media (min-width: 1000px) and (orientation: landscape) and (max-height: 800px) {   /* laptops: save room for the story */
+      #actionButtons button { padding: 7px 4px; }
+      #monsterCard h3 { display: none; }
+      #monsterCard > div:first-child { justify-content: flex-end; margin: 0; }
+      #storyLog > div { padding: 5px 9px; font-size: 13px; }
+      #storyCard form input, #storyCard form button { padding-top: 5px; padding-bottom: 5px; }
+    }
+    @media (min-width: 1000px) and (max-width: 1250px) {
+      #partyStrip .party-art { display: none; }
+      header .nav-buttons { flex-wrap: nowrap; gap: 4px; }
+      header .nav-buttons button { padding: 6px 7px; font-size: 11px; white-space: nowrap; }
+    }
+    .confetti-box { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 70; }
+    .confetti-box i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti-fall 3s ease-in forwards; opacity: 0; }
+    @keyframes confetti-fall {
+      0% { transform: translateY(0) rotate(0); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(760deg); opacity: 0.9; }
     }
     @media (prefers-reduced-motion: reduce) {
       .end-turn-ready { animation: none; box-shadow: 0 0 0 4px #f59e0b; }
@@ -376,7 +436,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="nav-buttons flex flex-wrap items-center gap-1.5 sm:gap-2">
         <button onclick="goToMyHero()" id="playerBadgeBtn"
           class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border border-amber-200 text-xs font-extrabold text-amber-950"></button>
 
@@ -688,7 +748,7 @@
     <!-- =================================================================== -->
     <section id="gameView" class="hidden space-y-3">
 
-      <div class="parchment-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="fightTitle" class="parchment-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <span id="epBadge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-800 text-amber-100">Episode 1</span>
           <h2 id="encounterTitle" class="text-lg sm:text-xl font-bold text-amber-950 inline ml-2">Basement Full-O' Rats</h2>
@@ -704,8 +764,8 @@
 
       <div id="boardColumns" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <!-- LEFT COLUMN: TACTICAL GRID & MONSTERS -->
-        <div class="lg:col-span-7 space-y-3">
-          <div class="parchment-card rounded-2xl p-3">
+        <div id="boardLeft" class="lg:col-span-7 space-y-3">
+          <div id="boardCard" class="parchment-card rounded-2xl p-3">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <p id="gridHint" class="text-xs sm:text-sm font-bold text-amber-900">
                 Tap a button below to Move, Attack, or use your Cool Power!
@@ -729,20 +789,21 @@
             </div>
           </div>
 
-          <div class="parchment-card rounded-2xl p-3">
-            <div class="flex items-center justify-between mb-2">
+          <div id="monsterCard" class="parchment-card rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-bold text-amber-950">👾 Monsters in This Room</h3>
               <button id="nextRoomBtn" onclick="advanceEncounter()" class="grown-up-only hidden btn-green text-white text-xs font-bold px-4 py-1.5 rounded-xl">
                 ➡️ Next Room!
               </button>
             </div>
             <div id="monsterStrip" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <div id="monsterTricks" class="mt-1 text-[11px] font-bold text-purple-800 leading-snug"></div>
           </div>
         </div>
 
         <!-- RIGHT COLUMN: AI GAME MASTER STORY STAGE -->
-        <div class="lg:col-span-5 flex flex-col gap-3">
-          <div class="parchment-card rounded-2xl p-3.5 flex flex-col h-full min-h-[340px]">
+        <div id="storyColumn" class="lg:col-span-5 flex flex-col gap-3">
+          <div id="storyCard" class="parchment-card rounded-2xl p-3.5 flex flex-col h-full min-h-[340px]">
             <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-amber-300">
               <div class="flex items-center gap-2">
                 <span class="text-xl">🧙‍♂️</span>
@@ -782,7 +843,7 @@
               <p id="activeHeroBarSub" class="text-xs text-amber-800">Choose Move, Attack, Power, or Skill Check</p>
             </div>
           </div>
-          <div class="flex flex-wrap gap-1.5">
+          <div id="actionButtons" class="flex flex-wrap gap-1.5">
             <button onclick="beginMoveAction()" id="btnMove" class="btn-blue text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
               👣 Move (4 sq)
             </button>
@@ -962,25 +1023,31 @@
   <!-- MODAL: EPISODE VICTORY, STORY CLUE & LEVEL UP                         -->
   <!-- ===================================================================== -->
   <div id="victoryModal" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4">
-    <div class="parchment-card rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 text-center border-4 border-amber-500">
-      <div id="victoryEmoji" class="text-5xl">🏆</div>
-      <h3 id="victoryTitle" class="text-2xl sm:text-3xl font-bold text-amber-950">Episode Complete!</h3>
-      <p id="victoryDesc" class="text-sm sm:text-base text-amber-900"></p>
+    <div class="parchment-card rounded-3xl max-w-2xl w-full max-h-[94vh] flex flex-col text-center border-4 border-amber-500 relative">
+      <button onclick="closeVictoryModal()" aria-label="Close" class="absolute top-2 right-2 w-10 h-10 rounded-full bg-stone-200 hover:bg-stone-300 font-bold text-stone-800">✖</button>
+      <div class="overflow-y-auto min-h-0 p-4 sm:p-5 space-y-3">
+        <div id="victoryEmoji" class="text-4xl leading-none">🏆</div>
+        <h3 id="victoryTitle" class="text-xl sm:text-2xl font-bold text-amber-950 px-8">Episode Complete!</h3>
+        <div id="victoryHeroes" class="flex flex-wrap items-end justify-center gap-3"></div>
+        <p id="victoryDesc" class="text-sm text-amber-900"></p>
 
-      <div id="victoryClueBox" class="text-left bg-purple-50 border-2 border-purple-300 rounded-2xl p-4 space-y-1">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-purple-800">🔍 A Mysterious Clue Left Behind...</div>
-        <p id="victoryClueText" class="text-sm font-bold text-purple-950"></p>
+        <div id="victoryClueBox" class="text-left bg-purple-50 border-2 border-purple-300 rounded-2xl p-3 space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-purple-800">🔍 A Mysterious Clue Left Behind...</div>
+          <p id="victoryClueText" class="text-sm font-bold text-purple-950"></p>
+        </div>
+
+        <div id="levelUpPanel" class="hidden text-left bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 space-y-2">
+          <h4 class="text-base font-bold text-amber-950 text-center">⭐ LEVEL UP! Every hero picks 1 upgrade to keep</h4>
+          <div id="levelUpHeroesList" class="space-y-1.5"></div>
+          <p class="text-[11px] font-semibold text-amber-800 text-center">🐾 A pet turns 1 blocked attack in every room into a hit.</p>
+        </div>
       </div>
-
-      <div id="levelUpPanel" class="hidden text-left bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
-        <h4 class="text-lg font-bold text-amber-950 text-center">⭐ LEVEL UP! Pick 1 Permanent Upgrade for Each Hero</h4>
-        <div id="levelUpHeroesList" class="space-y-2.5"></div>
-      </div>
-
-      <div class="pt-2">
-        <button onclick="startNextEpisode()" id="nextEpisodeBtn" class="btn-green text-white font-bold px-8 py-3 rounded-2xl text-base">
+      <!-- Outside the scrolling part, so it is always in sight -->
+      <div class="p-3 border-t-2 border-amber-300">
+        <button onclick="startNextEpisode()" id="nextEpisodeBtn" class="btn-green text-white font-bold px-6 py-3 rounded-2xl text-base">
           ➡️ Continue to Next Episode!
         </button>
+        <p id="victoryKidHint" class="hidden text-sm font-bold text-amber-900">A grown-up starts the next episode when everyone is ready!</p>
       </div>
     </div>
   </div>
@@ -4636,6 +4703,7 @@
     // -----------------------------------------------------------------------
     function openEpisodePrologue() {
       state.inStoryPrologue = true;
+      state.victory = null;
       state.storyBeatIdx = 0;
       state.prologueChatLog = [];
       state.storyReached = Math.max(state.storyReached, state.episodeIndex);
@@ -5211,6 +5279,81 @@
       readAloud(`${beat.narration} ${beat.dialogue}`);
     };
 
+    // What people say to the ready-made questions in each story when there is no Gemini key.
+    // Same order as each episode's prologueChoices.
+    const PROLOGUE_ANSWERS = [
+      [
+        ["Innkeeper Roger", "Six? Sixteen? They would not stand still to be counted! One was wearing my best brass pot lid as a crown."],
+        ["Sheriff Ron", "Stick close to each other, use your Cool Powers, and share your ideas out loud. The silly ones often work best!"],
+        ["Innkeeper Roger", "Oh, bless you all! There will be a mountain of warm cinnamon biscuits waiting when you come back up."]
+      ],
+      [
+        ["Wizard Mortain", "A very small one with very strong opinions! My Raven saw a fluffy tail and has refused to talk about it since."],
+        ["Sheriff Ron", "Yes indeed! Those skeletons like to throw bones, so help each other reach them quickly."],
+        ["Apothecary Susan", "That is the spirit! Up the hill you go, and mind the squeaky gate at the top."]
+      ],
+      [
+        ["Sheriff Ron", "Hear that? A long, grumpy SNORT, and then a sniffle. I would say somebody small visited him, and he is still upset about it."],
+        ["Apothecary Susan", "Good eyes! There is one, right on the ivy. And look, a bit of golden yarn is stuck to it."],
+        ["Sheriff Ron", "Remember, the Minotaur charges in straight lines. Be ready to block when he lowers his horns!"]
+      ],
+      [
+        ["Sheriff Ron", "Just the tip of a tail, going around the bakery! Whoever it was stopped to warm its paws by the fire."],
+        ["Apothecary Susan", "Ha! Two of them dropped their sparks and hid behind a barrel. You have a very good hero voice!"],
+        ["Sheriff Ron", "Buckets ready, heroes ready! Get close to those imps, because they throw sparks from far away."]
+      ],
+      [
+        ["Wizard Mortain", "Every afternoon at three, with a blindfold and a tiny blanket. And somebody has stolen the blanket!"],
+        ["Sheriff Ron", "Well spotted! The shadows jump back when the light touches them. They will pop up somewhere new, so keep looking around."],
+        ["Sheriff Ron", "Lanterns high, hands together. The woods are only spooky until you giggle at them!"]
+      ],
+      [
+        ["Innkeeper Roger", "A cat? Bossing goblins around? That would explain why someone sat in my biggest mixing bowl."],
+        ["Innkeeper Roger", "Careful, it is hot! That one has extra marshmallows, because heroes need warm toes in the snow."],
+        ["Apothecary Susan", "Hold on tight! And if a snowball chills you, stay near your family until your toes thaw out."]
+      ],
+      [
+        ["Captain Bern", "Hated it! It shook one paw, then the other, then gave ME a look, as if I had invented the sea."],
+        ["Apothecary Susan", "Take two! Ginger is good for wobbly sea legs, and ghosts cannot stand the crunching."],
+        ["Captain Bern", "Heave ho! Mind the ghosts, me hearties. They float right through the furniture!"]
+      ],
+      [
+        ["Captain Bern", "HA! They are so surprised that one dropped his hat! Louder, now, all together: ARRRGH!"],
+        ["Captain Bern", "Aye, that is good sailing! A crew that stays together never gets left behind."],
+        ["Captain Bern", "This way, quick as herrings! I will keep the boat steady, you keep those pirates busy!"]
+      ],
+      [
+        ["Unicorn Alethia", "She hissed. And then, when she thought I was not looking, she purred for a whole minute."],
+        ["Apothecary Susan", "Ooh, what a clever guess! I will not say yes and I will not say no. Keep collecting those clues!"],
+        ["Unicorn Alethia", "Thank you, kind hearts. Watch for the vines, because they can grab you from far away."]
+      ],
+      [
+        ["Sheriff Ron", "Look, the crystals are blinking back! I think that is how a mountain says hello."],
+        ["Sheriff Ron", "Here they are! Tiny ones, right down the middle of the rails, as if she owned the whole railway."],
+        ["Sheriff Ron", "Helmets on! And when the floor starts to shake, do not all stand in the same spot."]
+      ],
+      [
+        ["Wizard Mortain", "It is not funny! Well, it is a little funny. That one has swept the same stair four hundred times."],
+        ["Wizard Mortain", "Only once, when she pushed my very last bottle off the shelf. It was the happiest purr I ever heard."],
+        ["Wizard Mortain", "Up you go! My Arch-Golem gets terribly hot after it swings, and that is the time to strike."]
+      ],
+      [
+        ["Sheriff Ron", "You hear that gulp from behind the gate? I do not think he has the pillow anymore."],
+        ["Sheriff Ron", "Oof! Best hug in the whole Vale. Susan and I will leave a lantern in the window for you."],
+        ["Sheriff Ron", "Brave steps, everyone! He loves to vanish and pop up again, so watch every corner."]
+      ],
+      [
+        ["Apothecary Susan", "How thoughtful! I sewed three bedsheets together, so he should get at least one good sneeze out of it."],
+        ["Apothecary Susan", "Potions corked, buckles buckled! And remember, you can share a potion with a friend who is right beside you."],
+        ["Apothecary Susan", "Scarves up! If he stomps, spread out, so he cannot bump two of you at once."]
+      ],
+      [
+        ["Sheriff Ron", "We know you will. We have believed in you since the night you marched into that rat cellar."],
+        ["Apothecary Susan", "Hmm, gentle and slow, right under the chin. You never know when that might come in handy!"],
+        ["Sheriff Ron", "This is it, heroes. His fire reaches two of you at once, so spread out and look out for each other!"]
+      ]
+    ];
+
     async function askPrologueGm(playerText) {
       state.prologueChatLog.push({ who: 'player', text: `💬 ${playerText}` });
       renderStoryPrologue();
@@ -5219,7 +5362,9 @@
       const partyNames = state.party.map(h => `${h.name} (${h.className})`).join(', ');
       const systemPrompt = `You are roleplaying as ${beat.name} (${beat.role}) in the cozy town of Rivenshore during Episode ${ep.num} (${ep.title}) of a family Hero Kids RPG starring ${partyNames}. Sheriff Ron and Apothecary Susan are happily married allies. Reply warmly in character in 2 short sentences! Never start with your own name.`;
       const reply = await callGemini(systemPrompt, `The heroes say: "${playerText}". Reply in character!`);
-      state.prologueChatLog.push({ who: 'gm', text: `🗣️ ${beat.name}: ${reply || `"That's the heroic spirit, family! Sheriff Ron and Apothecary Susan are cheering for you, so head on in whenever you're ready!"`}` });
+const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).indexOf(playerText)];
+      const [who, says] = reply ? [beat.name, reply] : (ready || [beat.name, `"What a good thought! Keep it in your pocket. Heroes who think like that always find a way."`]);
+      state.prologueChatLog.push({ who: 'gm', text: `🗣️ ${who}: ${reply || !ready ? says : `"${says}"`}` });
       renderStoryPrologue();
       if (state.voiceMode === 'auto') readAloud(state.prologueChatLog.at(-1).text);
     }
@@ -5269,10 +5414,11 @@
       // A big party meets one more monster, and a boss with a few more Hearts
       const heroes = state.party.length;
       const foes = enc.extra && heroes >= 4 ? [...enc.monsters, enc.extra] : enc.monsters;
-      const bossBonus = Math.max(0, heroes - 2);
+      const bossBonus = Math.max(0, Math.min(heroes - 2, state.episodeIndex < 3 ? 1 : 2));
       state.monsters = foes.map((m, i) => {
         const hp = m.hp + (m.isBoss && !m.isDonut ? bossBonus : 0);
-        return { ...m, hp, maxHp: hp, id: 'mon-' + Date.now() + '-' + i, stunned: false };
+        const helper = m.helper && heroes <= 2 ? { ...m.helper, hp: 1, maxHp: 1 } : m.helper;   // go easy on a small party
+        return { ...m, ...(helper && { helper }), hp, maxHp: hp, id: 'mon-' + Date.now() + '-' + i, stunned: false };
       });
       state.turnPhase = 'hero';
       state.activeHeroIdx = 0;
@@ -5303,6 +5449,7 @@
     function switchView(mode) {
       if (mode !== state.viewMode) { stopReading(); lastSceneRead = ''; window.scrollTo(0, 0); }
       state.viewMode = mode;
+      document.body.classList.toggle('in-fight', mode === 'game');
       document.getElementById('setupView').classList.toggle('hidden', mode !== 'setup');
       document.getElementById('mapView').classList.toggle('hidden', mode !== 'map');
       document.getElementById('storyView').classList.toggle('hidden', mode !== 'story');
@@ -5341,10 +5488,12 @@
       const nextBtn = document.getElementById('nextRoomBtn');
       if (aliveMonsters.length === 0) {
         nextBtn.classList.remove('hidden');
+        const won = state.victory?.episode === state.episodeIndex;
+        nextBtn.classList.toggle('grown-up-only', !won);   // everyone may look at the trophy again
         if (state.episodeIndex === EPISODES.length - 1 && state.encounterIndex === encs.length - 2) {
           nextBtn.textContent = '👀 Wait... Who Was Controlling the Dragon?!';
         } else {
-          nextBtn.textContent = (state.encounterIndex + 1 >= encs.length) ? '🏆 Finish Episode!' : '➡️ Next Room!';
+          nextBtn.textContent = won ? '🏆 See the Trophy' : (state.encounterIndex + 1 >= encs.length) ? '🏆 Finish Episode!' : '➡️ Next Room!';
         }
       } else {
         nextBtn.classList.add('hidden');
@@ -5567,6 +5716,9 @@
     function renderMonsters() {
       const strip = document.getElementById('monsterStrip');
       const visible = state.monsters.filter(m => m.hp > 0 || dyingIds.has(m.id));
+      const kinds = [...new Map(visible.map(m => [m.name, m])).values()];   // two rats share one line
+      document.getElementById('monsterTricks').innerHTML = kinds.flatMap(m => (m.tricks || []).map(id =>
+        `<div>${TRICKS[id].icon} ${plainName(m)}: ${TRICKS[id].text}</div>`)).join('');
       if (visible.length === 0) {
         strip.innerHTML = `<div class="col-span-full text-center py-3 text-sm font-bold text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-300">🎉 Room cleared! ${isKidDevice() ? 'A grown-up can open the next room!' : 'Click the green button above to continue!'}</div>`;
         return;
@@ -5590,8 +5742,8 @@
             <div class="min-w-0 flex-1">
               <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? (m.distracted ? '❓' : '⚡') : ''}</div>
               <div class="text-xs">${'❤️'.repeat(Math.max(0, m.hp))}${'🤍'.repeat(Math.max(0, m.maxHp - m.hp))}</div>
-              <div class="text-[10px] font-bold text-amber-800">Atk ${m.atk}d6 • 🛡️${monsterArmor(m)}d6</div>
-              ${(m.tricks || []).map(id => `<div class="text-[10px] font-bold text-purple-800 leading-tight">${TRICKS[id].icon} ${TRICKS[id].text}</div>`).join('')}
+              <div class="text-[10px] font-bold text-amber-800">Atk ${m.atk}d6 • 🛡️${monsterArmor(m)}d6 ${(m.tricks || []).map(id => TRICKS[id].icon).join('')}</div>
+
             </div>
           </div>
         `;
@@ -5599,7 +5751,7 @@
     }
 
     function heroStatus(h) {
-      return [h.slowed && '🥶 Slow: 2 squares', h.hidden && '🫥 Hidden', h.braced && `🛡️ +${h.braced} Armor`].filter(Boolean);
+      return [h.slowed && '🥶 Slow', h.hidden && '🫥 Hidden', h.braced && `🛡️ +${h.braced} Armor`].filter(Boolean);
     }
 
     function renderPartyStrip() {
@@ -5608,19 +5760,19 @@
         const isTurn = state.turnPhase === 'hero' && i === state.activeHeroIdx;
         return `
           <div data-hero-card="${h.id}" class="relative overflow-visible bg-white rounded-2xl border-2 ${isTurn ? 'border-amber-500 active-turn-ring' : 'border-amber-300'} p-2.5 flex items-center gap-2.5 ${h.hp <= 0 ? 'opacity-60' : ''}">
-            <div class="w-12 h-16 rounded-xl border border-amber-400 overflow-hidden flex-shrink-0 bg-amber-50">
+            <div class="party-art w-12 h-16 rounded-xl border border-amber-400 overflow-hidden flex-shrink-0 bg-amber-50">
               ${renderFullHeroSvg(h.memberId, h.classId)}
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
                 <span class="font-extrabold text-sm text-amber-950 truncate">${h.name}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">${h.className}</span>
+                <span class="party-class text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">${h.className}</span>
               </div>
               <div class="text-xs mt-0.5">${'❤️'.repeat(Math.max(0, h.hp))}${'🤍'.repeat(Math.max(0, h.maxHp - h.hp))}</div>
-              <div class="text-[11px] font-bold text-amber-800">${h.statType.toUpperCase()} ${h.dice}d6 • 🛡️${h.armor}d6 • 🧪${h.potions}</div>
-              ${h.bonusNextRoll ? `<div class="text-[10px] font-extrabold text-purple-700">🎵 +${h.bonusNextRoll}d6 Next Roll!</div>` : ''}
+              <div class="text-[11px] font-bold text-amber-800"><span class="stat-word">${h.statType.toUpperCase()} </span><span class="whitespace-nowrap">⚔️${h.dice}</span> <span class="whitespace-nowrap">🛡️${h.armor}</span> <span class="whitespace-nowrap">🧪${h.potions}</span></div>
+              ${h.bonusNextRoll ? `<div class="text-[10px] font-extrabold text-purple-700">🎲 +${h.bonusNextRoll} next roll</div>` : ''}
               ${heroStatus(h).map(t => `<div class="text-[10px] font-bold text-purple-800">${t}</div>`).join('')}
-              ${h.pet ? `<div class="text-[10px] font-bold ${h.petUsed ? 'text-stone-500' : 'text-emerald-700'}">🐾 ${h.pet}${h.petUsed ? ' (resting)' : ' is ready to help!'}</div>` : ''}
+              ${h.pet ? `<div class="text-[10px] font-bold ${h.petUsed ? 'text-stone-500' : 'text-emerald-700'}">🐾 ${h.pet}${h.petUsed ? ' 💤' : ''}</div>` : ''}
             </div>
           </div>
         `;
@@ -5635,7 +5787,9 @@
         }
         return `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-sky-950 font-bold text-right">${escapeHtml(entry.text)}</div>`;
       }).join('');
-      logEl.scrollTop = logEl.scrollHeight;
+      // Show the newest entry from its first line, even when it is taller than the box
+      const newest = logEl.lastElementChild;
+      logEl.scrollTop = newest ? newest.offsetTop - logEl.offsetTop - Math.max(0, logEl.clientHeight - newest.offsetHeight) : 0;
 
       const qEl = document.getElementById('quickChoices');
       qEl.innerHTML = (state.quickChoices || []).map(ch => `
@@ -6445,9 +6599,10 @@
     // -----------------------------------------------------------------------
     // Skipping (from the GM menu) is the only way past monsters that are still up.
     window.advanceEncounter = (skipping = false) => {
+      if (state.victory?.episode === state.episodeIndex) { hiddenVictory = null; syncVictoryModal(); return; }
       if (needsGrownUp()) return;
       const room = state.encounterIndex, episode = state.episodeIndex;
-      if (room + 1 >= buildEpisodeEncounters(episode).length) { openVictoryModal(); return; }
+      if (room + 1 >= buildEpisodeEncounters(episode).length) { finishEpisode(skipping); return; }
       act(() => {
         if (state.encounterIndex !== room || state.episodeIndex !== episode) return false;
         if (!skipping && state.monsters.some(m => m.hp > 0)) return false;
@@ -6457,68 +6612,108 @@
       if (state.voiceMode === 'auto') readLatestAloud();
     };
 
-    function openVictoryModal() {
-      victoryEpisode = state.episodeIndex;
-      const ep = EPISODES[state.episodeIndex];
-      const isFinal = state.episodeIndex >= EPISODES.length - 1;
+    // Saves the win with the game, so the trophy, the clue and the upgrades show on every iPad.
+    function finishEpisode(skipping = false) {
+      const episode = state.episodeIndex, ep = EPISODES[episode];
+      act(() => {
+        // Two grown-ups may both tap Finish: that is still one win
+        if (state.episodeIndex !== episode || state.victory?.episode === episode) return false;
+        if (!skipping && state.monsters.some(m => m.hp > 0)) return false;
+        state.victory = { episode, id: `win-${Date.now()}` };
+        state.pendingDefense = null;
+        state.turnPhase = 'hero';
+        state.monsters.forEach(m => { m.hp = 0; });
+        state.storybook.push({
+          episode: `Episode ${ep.num}: ${ep.title}`,
+          text: `${state.party.map(h => h.name).join(', ')} triumphed in ${ep.title}! ${ep.clue || ''}`
+        });
+        if (episode < EPISODES.length - 1 && ep.num % 2 === 0) {
+          state.party.forEach(h => { h.upgradesOwed = (h.upgradesOwed || 0) + 1; h.lastUpgrade = null; });
+        }
+      });
+      hiddenVictory = null;
+      syncVictoryModal();
+    }
+
+    let hiddenVictory = null;    // a trophy this device has closed
+    let cheeredVictory = null;   // a trophy this device has thrown confetti for
+    function syncVictoryModal() {
+      const modal = document.getElementById('victoryModal');
+      const win = state.victory;
+      const show = !!win && win.episode === state.episodeIndex && win.id !== hiddenVictory && !state.inStoryPrologue && ['game', 'ipad'].includes(state.viewMode);
+      modal.classList.toggle('hidden', !show);
+      modal.classList.toggle('flex', show);
+      if (!show) return;
+
+      const ep = EPISODES[win.episode];
+      const isFinal = win.episode >= EPISODES.length - 1;
       document.getElementById('victoryEmoji').textContent = isFinal ? '😻👑' : '🏆';
       document.getElementById('victoryTitle').textContent = isFinal
         ? 'GRAND FINALE COMPLETE: DONUT IS PURRING!'
-        : `🏆 Episode ${ep.num} Complete: ${ep.title}!`;
+        : `Episode ${ep.num} Complete: ${ep.title}!`;
       document.getElementById('victoryDesc').textContent = isFinal
         ? "Donut was controlling the Dragon the whole time—and one gentle pet melted her tiny 7-pound grumpy heart instantly! Sheriff Ron & Apothecary Susan throw the biggest feast in Rivenshore—with a sunny cardboard box right by the fire for Donut!"
         : "Sheriff Ron & Apothecary Susan cheer as you return to Rivenshore! Susan refills everyone's Healing Potions and serves warm stew.";
+      document.getElementById('victoryHeroes').innerHTML = state.party.map(h => `
+        <div class="flex flex-col items-center gap-0.5">
+          <div class="${h.memberId === state.ipadPlayerName ? 'w-20 h-20 border-4 border-amber-500 active-turn-ring' : 'w-14 h-14 border-2 border-amber-600'} rounded-full overflow-hidden bg-amber-50">${renderAvatarSvg(h.memberId, h.classId)}</div>
+          <span class="text-xs font-extrabold text-amber-950">${h.name}</span>
+        </div>`).join('');
+      document.getElementById('victoryClueBox').classList.toggle('hidden', !ep.clue);
+      document.getElementById('victoryClueText').textContent = ep.clue || '';
 
-      const clueBox = document.getElementById('victoryClueBox');
-      if (ep.clue) {
-        clueBox.classList.remove('hidden');
-        document.getElementById('victoryClueText').textContent = ep.clue;
-      } else {
-        clueBox.classList.add('hidden');
+      const owed = state.party.filter(h => h.upgradesOwed > 0);
+      const leveling = owed.length > 0 || state.party.some(h => h.lastUpgrade);
+      document.getElementById('levelUpPanel').classList.toggle('hidden', !leveling);
+      if (leveling) renderLevelUpList();
+
+      const next = document.getElementById('nextEpisodeBtn');
+      next.disabled = owed.length > 0;
+      next.textContent = owed.length > 0 ? `⭐ Waiting for ${owed.length > 2 ? 'everyone' : owed.map(h => h.name).join(' and ')} to pick`
+        : (isFinal ? '📖 Open Family Storybook!' : `📖 Start Episode ${ep.num + 1}: ${EPISODES[win.episode + 1].title}`);
+      next.classList.toggle('hidden', isKidDevice() && !isFinal);
+      document.getElementById('victoryKidHint').classList.toggle('hidden', !isKidDevice() || isFinal);
+
+      if (cheeredVictory !== win.id) {
+        cheeredVictory = win.id;
+        modal.firstElementChild.scrollTop = 0;
+        throwConfetti();
+        playRetroSfx(isFinal ? 'purr' : 'song');
       }
+    }
+    window.closeVictoryModal = () => { hiddenVictory = state.victory?.id || null; syncVictoryModal(); };
 
-      const chapter = {
-        episode: `Episode ${ep.num}: ${ep.title}`,
-        text: `${state.party.map(h => h.name).join(', ')} triumphed in ${ep.title}! ${ep.clue || ''}`
-      };
-      act(() => {
-        // Two grown-ups may both tap Finish: that is still one chapter
-        if (state.storybook.at(-1)?.text === chapter.text) return false;
-        state.storybook.push(chapter);
-      });
-
-      const shouldLevelUp = !isFinal && ((state.episodeIndex + 1) % 2 === 0);
-      const lvlPanel = document.getElementById('levelUpPanel');
-      if (shouldLevelUp) {
-        lvlPanel.classList.remove('hidden');
-        renderLevelUpList();
-      } else {
-        lvlPanel.classList.add('hidden');
+    function throwConfetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const box = document.createElement('div');
+      box.className = 'confetti-box';
+      const colors = ['#f59e0b', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+      for (let i = 0; i < 70; i++) {
+        const bit = document.createElement('i');
+        bit.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.9}s;animation-duration:${2.2 + Math.random() * 1.6}s;`;
+        box.appendChild(bit);
       }
-
-      document.getElementById('nextEpisodeBtn').textContent = isFinal
-        ? '📖 Open Family Storybook!'
-        : `📖 Start Episode ${ep.num + 1}: ${EPISODES[state.episodeIndex + 1].title}`;
-
-      const modal = document.getElementById('victoryModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      document.body.appendChild(box);
+      setTimeout(() => box.remove(), 5000);
     }
 
+    // Jack and Kate pick for their own hero; Mommy, Daddy and the Table Board can pick for anyone.
     function renderLevelUpList() {
-      const list = document.getElementById('levelUpHeroesList');
-      list.innerHTML = state.party.map((h, i) => {
-        const done = h.lastUpgrade;
+      const mineFirst = [...state.party].sort((a, b) => (b.memberId === state.ipadPlayerName) - (a.memberId === state.ipadPlayerName));
+      document.getElementById('levelUpHeroesList').innerHTML = mineFirst.map(h => {
+        const i = state.party.indexOf(h), waiting = h.upgradesOwed > 0;
+        const pick = (kind, label, full, color) => `
+          <button onclick="applyLevelUp(${i}, '${kind}')" ${full ? 'disabled' : ''} class="px-3 py-2 rounded-lg ${color} text-xs font-bold">${label}</button>`;
         return `
-          <div class="bg-white rounded-xl border border-amber-300 p-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span class="font-extrabold text-sm text-amber-950">${h.name} (${h.className})</span>
-            ${done ? `<span class="text-xs font-bold text-emerald-700">✅ Upgraded: ${done}</span>` : `
+          <div class="bg-white rounded-xl border border-amber-300 p-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-amber-950">${h.name} (${h.className})${h.upgradesOwed > 1 ? ` • ${h.upgradesOwed} picks` : ''}</span>
+            ${!waiting ? `<span class="text-xs font-bold text-emerald-700">✅ ${h.lastUpgrade || 'All set'}</span>` : (!canControlHero(h) ? `<span class="text-xs font-bold text-amber-700">🤔 Picking...</span>` : `
               <div class="flex flex-wrap gap-1.5">
-                <button onclick="applyLevelUp(${i}, 'attack')" ${h.dice >= 4 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-xs font-bold disabled:opacity-40">${h.dice >= 4 ? 'Atk MAX' : '+1 Attack Die'}</button>
-                <button onclick="applyLevelUp(${i}, 'armor')" ${h.armor >= 4 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-sky-200 hover:bg-sky-300 text-xs font-bold disabled:opacity-40">${h.armor >= 4 ? 'Armor MAX' : '+1 Armor Die'}</button>
-                <button onclick="applyLevelUp(${i}, 'heart')" ${h.maxHp >= 4 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-rose-200 hover:bg-rose-300 text-xs font-bold disabled:opacity-40">${h.maxHp >= 4 ? 'Hearts MAX' : '+1 Heart'}</button>
-                <button onclick="applyLevelUp(${i}, 'pet')" class="px-2.5 py-1 rounded-lg bg-emerald-200 hover:bg-emerald-300 text-xs font-bold">${h.pet ? '+1 Potion' : '🐾 Adopt Pet'}</button>
-              </div>
-            `}
+                ${pick('attack', h.dice >= MAX_STAT ? 'Attack MAX' : '+1 Attack Die', h.dice >= MAX_STAT, 'bg-amber-200 hover:bg-amber-300')}
+                ${pick('armor', h.armor >= MAX_STAT ? 'Armor MAX' : '+1 Armor Die', h.armor >= MAX_STAT, 'bg-sky-200 hover:bg-sky-300')}
+                ${pick('heart', h.maxHp >= MAX_STAT ? 'Hearts MAX' : '+1 Heart', h.maxHp >= MAX_STAT, 'bg-rose-200 hover:bg-rose-300')}
+                ${pick('pet', h.pet ? '+1 Potion' : '🐾 Adopt a Pet', false, 'bg-emerald-200 hover:bg-emerald-300')}
+              </div>`)}
           </div>
         `;
       }).join('');
@@ -6528,30 +6723,29 @@
       const heroId = state.party[heroIdx].id;
       act(() => {
         const h = state.party.find(p => p.id === heroId);
-        if (!h || h.lastUpgrade) return false;
-        if (kind === 'attack' && h.dice < 4) { h.dice += 1; h.lastUpgrade = '+1 Attack Die'; }
-        else if (kind === 'armor' && h.armor < 4) { h.armor += 1; h.lastUpgrade = '+1 Armor Die'; }
-        else if (kind === 'heart' && h.maxHp < 4) { h.maxHp += 1; h.hp = h.maxHp; h.lastUpgrade = '+1 Permanent Heart'; }
+        if (!h || !(h.upgradesOwed > 0) || !canControlHero(h)) return false;
+        const up = { ...upgradesOf(h) };
+        if (kind === 'attack' && h.dice < MAX_STAT) { up.attack += 1; h.lastUpgrade = '+1 Attack Die'; }
+        else if (kind === 'armor' && h.armor < MAX_STAT) { up.armor += 1; h.lastUpgrade = '+1 Armor Die'; }
+        else if (kind === 'heart' && h.maxHp < MAX_STAT) { up.heart += 1; h.lastUpgrade = '+1 Permanent Heart'; }
         else if (kind === 'pet' && !h.pet) {
-          const pets = ['Baby Owl', 'Playful Fox', 'Pocket Dragon', 'Loyal Pup'];
-          h.pet = pets[heroIdx % pets.length];
+          const taken = state.party.map(p => p.pet);
+          h.pet = ['Baby Owl', 'Playful Fox', 'Pocket Dragon', 'Loyal Pup'].find(p => !taken.includes(p)) || 'Loyal Pup';
           h.lastUpgrade = `Adopted ${h.pet}`;
-        } else if (kind === 'pet') {
-          h.maxPotions += 1; h.potions = h.maxPotions;
-          h.lastUpgrade = '+1 Starting Potion';
-        } else return false;
-        return true;
+        } else if (kind === 'pet') { up.potion += 1; h.lastUpgrade = '+1 Starting Potion'; }
+        else return false;
+        h.upgrades = up;
+        applyStats(h);
+        h.hp = h.maxHp;
+        h.upgradesOwed -= 1;
       });
-      renderLevelUpList();
     };
 
-    let victoryEpisode = 0;   // the episode this device's victory window is about
     window.startNextEpisode = () => {
-      const modal = document.getElementById('victoryModal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-      if (victoryEpisode >= EPISODES.length - 1) { openStorybookModal(); return; }
-      if (state.episodeIndex !== victoryEpisode) { returnToAdventure(); return; }   // another screen already started it
-      state.episodeIndex += 1;
+      const win = state.victory;
+      if (!win || win.episode >= EPISODES.length - 1) { closeVictoryModal(); openStorybookModal(); return; }
+      if (needsGrownUp() || state.party.some(h => h.upgradesOwed > 0)) return;
+      state.episodeIndex = win.episode + 1;
       state.encounterIndex = 0;
       openEpisodePrologue();
     };
@@ -7018,7 +7212,7 @@
         EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach((enc, room) => {
           const blocked = new Set([...enc.walls, ...enc.obstacles].map(p => p.join()));
           const seen = new Set();
-          const spots = [...enc.heroSpawns, ...enc.monsters.map(m => [m.x, m.y])];
+          const spots = [...enc.heroSpawns, ...[...enc.monsters, ...(enc.extra ? [enc.extra] : [])].map(m => [m.x, m.y])];
           if (!enc.monsters.length) problems.push(`Ep ${ep + 1} room ${room + 1} is empty`);
           spots.forEach(([x, y]) => {
             const k = `${x},${y}`;
@@ -7033,6 +7227,22 @@
         EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach(enc =>
           enc.monsters.forEach(m => { if (!MONSTER_ART[monsterArtKey(m)]) missing.add(m.name); })));
         return missing.size ? `No picture for: ${[...missing].join(', ')}` : '';
+      });
+      check('Every monster trick is known, and every boss but Donut has one', () => {
+        const all = EPISODES.flatMap((_, ep) => buildEpisodeEncounters(ep).flatMap(enc => enc.monsters));
+        return all.filter(m => (m.tricks || []).some(t => !TRICKS[t]) || (m.isBoss && !m.isDonut && !m.tricks?.length)).map(m => m.name).join(', ');
+      });
+      check('Ideas are understood', () => {
+        const cases = [['Toss a piece of cheese to distract them', 'distract'], ['Sneak behind the barrels', 'hide'], ['Check the shelves for snacks', 'find'],
+          ['Protect the team!', 'protect'], ['Charge forward!', 'cheer'], ["Look for Roger Jr.'s footprints", 'find'], ['Offer Donut a cozy cardboard box and chin scritches!', 'distract']];
+        return cases.filter(([say, want]) => ideaFor(say) !== want).map(c => c[0]).join(', ');
+      });
+      check('Every story question has an answer', () =>
+        EPISODES.filter((e, i) => PROLOGUE_ANSWERS[i]?.length !== e.prologueChoices.length).map(e => `Ep ${e.num}`).join(', '));
+      check('Upgrades survive a change of class', () => {
+        const h = { classId: 'brute', dice: 4, armor: 2, maxHp: 4, maxPotions: 1 };   // from an older save: +1 of each
+        h.upgrades = upgradesOf(h); h.classId = 'mage'; applyStats(h);
+        return h.dice === 3 && h.armor === 2 && h.maxHp === 4 ? '' : 'something was lost';
       });
       check('Donut is the secret last boss of Episode 14, and only there', () => {
         const found = [];
@@ -7171,6 +7381,9 @@
         }
       } catch (e) {}
     })();
+
+    // The fight layout needs to know how much room the top bar leaves
+    new ResizeObserver(([e]) => document.documentElement.style.setProperty('--header-h', `${e.target.offsetHeight}px`)).observe(document.querySelector('header'));
 
     // Boot
     loadMusicSetting();
