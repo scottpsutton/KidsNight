@@ -795,7 +795,7 @@
             <button onclick="usePotionAction()" id="btnPotion" class="btn-green text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
               🧪 Potion
             </button>
-            <button onclick="openSkillCheckModal()" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border-2 border-amber-500 font-bold text-xs sm:text-sm text-amber-950">
+            <button onclick="openSkillCheckModal()" id="btnSkill" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border-2 border-amber-500 font-bold text-xs sm:text-sm text-amber-950">
               🎲 Skill Check
             </button>
             <button onclick="endHeroTurn()" id="btnEndTurn" class="px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm">
@@ -1199,6 +1199,9 @@
       state.encounterIndex = data.encounterIndex || 0;
       state.party = Array.isArray(data.party) ? data.party : [];
       state.pickPreview = data.pickPreview || null;
+      state.bench = data.bench || {};
+      state.victory = data.victory || null;
+      state.roomFlags = data.roomFlags || {};
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
       state.gridRows = data.gridRows || 6;
@@ -1254,6 +1257,7 @@
       }
       playSyncedEffectIfNew();
       syncDiceModal();
+      syncVictoryModal();
     }
 
     function subscribeToRoom(roomCode) {
@@ -1282,6 +1286,9 @@
         encounterIndex: s.encounterIndex,
         party: s.party,
         pickPreview: s.pickPreview || null,
+        bench: s.bench || {},
+        victory: s.victory || null,
+        roomFlags: s.roomFlags || {},
         monsters: s.monsters,
         gridCols: s.gridCols,
         gridRows: s.gridRows,
@@ -1957,6 +1964,114 @@
       }
     ];
 
+    // Each room of Episodes 2-14, drawn as a map: # wall, a and b furniture, 1 and 2 monsters,
+    // 3 the extra monster that joins when all four heroes play. The painted maps in maps/ show
+    // these same squares, so a changed room needs a new painting.
+    const ROOM_LAYOUTS = {
+      2: [
+        '..a..... ...#.1.. .....b.3 ........ ...#..2. ........',
+        '.....a3. ........ ...#.1.. ...#.... ......2. .....b..',
+        '....a... ..#..#.. ......1. .....2.. ..#..#.. ....b..3'
+      ],
+      3: [
+        '........ ..#..1.. ..#...b. ....#... ....#.2. ..a..3..',
+        '..#...3. ..#...b. ....#.1. ....#... ..a.#... .....2..',
+        '...a.... ..#..3.. ....#.1. ....#... ..#..2.. ...b....'
+      ],
+      4: [
+        '....a... ........ ..#..1.3 ..#..... .....b2. ........',
+        '....#..3 ..a...2. ....1... ........ ....#.b. ........',
+        '..#...#. .....2.. ...a..1. ...b.... .....3.. ..#...#.'
+      ],
+      5: [
+        '.#...... ...#..2. ......3. ..a..b.. ...#.1.. ........',
+        '........ ..#.a.2. .....1.. ..#..... ....b.3. ..#.....',
+        '...#.... .....2.. ..a.#.1. ..b.#... .....3.. ...#....'
+      ],
+      6: [
+        '......2. ..#.a... ...#.... ....#... .b...1.. ......3.',
+        '...#.... ...#.1.. ........ .a...b2. ...#.... ...#..3.',
+        '....#... ..a..... .....#1. .....#.. ..b...2. ....#..3'
+      ],
+      7: [
+        '........ ..a.#1.. ......3. ........ ..b.#... .....2..',
+        '..#..... ..#..1.. .....a.. ..b..... ....#.2. ....#.3.',
+        '........ ..#.a#2. ......1. ........ ..#.b#3. ........'
+      ],
+      8: [
+        '...#.... .....a2. ..#..... .....1.. ...b..3. ...#....',
+        '...a..3. ........ ...##... .....1.. ........ ...b..2.',
+        '..#..#.. ....2... ...a..1. ...b.... ....3... ..#..#..'
+      ],
+      9: [
+        '........ ..#a.... .....12. ........ ..#..b.. ......3.',
+        '....#.3. ..a..... ....#1.. ........ ..b.#... ......2.',
+        '...#.... ..#...2. .a....1. .b...... ..#...3. ...#....'
+      ],
+      10: [
+        '....#... ....#.1. ..a..... ........ ....#b.. ....#23.',
+        '..#...a. .....1.. ..##.... ........ .....b2. ..#...3.',
+        '....a... ..#...2. ..#..#1. ........ ..#..#.. ....b.3.'
+      ],
+      11: [
+        '..#..... ..a..2.. ........ ....#.1. ....b... ..#..3..',
+        '.....#.. ...a..2. .....1.. ..#..... ...b..3. .....#..',
+        '........ ...#a#.. ......1. ....2... ...#b#.. ......3.'
+      ],
+      12: [
+        '...#.... ......1. ...#a... .....b.. ...#..2. ......3.',
+        '........ ..#..#2. ...a.... ...b.1.. ..#..#.. ......3.',
+        '..#..... ....#a2. ......1. ........ ....#b3. ..#.....'
+      ],
+      13: [
+        '......2. ...a.... ..#..... ..#..1.. ...b.... ......3.',
+        '..#..... ....a.2. ..#..1.. ........ ..#.b... ..#...3.',
+        '....#... ..a..#2. ......1. ........ ..b..#3. ....#...'
+      ],
+      14: [
+        '........ ..#..1.. ....a... ....b... ..#..2.. ......3.',
+        '.....#3. ...a.... ..#...1. ........ ...b..2. .....#..',
+        '...#.... ..a.#.2. ......1. ........ ..b.#.3. ...#....'
+      ]
+    };
+    function readLayout(epNum, room) {
+      const rows = ROOM_LAYOUTS[epNum][room].split(' ');
+      const find = ch => rows.flatMap((row, y) => [...row].flatMap((c, x) => c === ch ? [[x, y]] : []));
+      return { cols: rows[0].length, rows: rows.length, walls: find('#'), obstacles: [...find('a'), ...find('b')], spots: ['1', '2', '3'].map(c => find(c)[0]) };
+    }
+
+    // What makes each monster different. `text` is on its card; `tip` is read out before a boss fight.
+    const TRICKS = {
+      throws:   { icon: '🎯', text: 'Attacks from 3 squares away' },
+      fast:     { icon: '💨', text: 'Runs 5 squares' },
+      slowpoke: { icon: '🐌', text: 'Very tough, but only walks 2 squares' },
+      flies:    { icon: '🪽', text: 'Floats over walls and furniture' },
+      pushes:   { icon: '👐', text: 'A hit pushes you back 1 square' },
+      freezes:  { icon: '🥶', text: 'A hit chills you: only 2 squares next turn' },
+      sticky:   { icon: '🕸️', text: 'A hit tangles you: only 2 squares next turn' },
+      guards:   { icon: '🛡️', text: 'Friends beside it get +1 Armor die' },
+      scared:   { icon: '😱', text: 'Runs away when it has 1 Heart left' },
+      windsup:  { icon: '🔧', text: 'Rests every other turn to wind itself up' },
+      regrows:  { icon: '🌱', text: 'Heals 1 Heart, one time' },
+      blinks:   { icon: '✨', text: 'Pops to a new spot when hit', tip: 'It pops to a new spot whenever it is hit, so spread out around the room!' },
+      shielded: { icon: '🔰', text: '+1 Armor die while a friend is up', tip: 'Its helpers keep it safe, so knock them out first!' },
+      charges:  { icon: '🐂', text: 'Charges 6 squares, and a hit pushes you back', tip: 'It can charge all the way across the room, so get ready to block!' },
+      calls:    { icon: '📣', text: 'Calls a friend when half its Hearts are gone', tip: 'It will call for help when it gets worried, so save a Cool Power!' },
+      vines:    { icon: '🌿', text: 'Grabs from 4 squares away and slows you down', tip: 'Its vines reach far and slow you down, so get close quickly!' },
+      stomps:   { icon: '🦶', text: 'Hits 2 heroes who are next to it', tip: 'It stomps on everyone close by, so do not all stand beside it!' },
+      overheat: { icon: '♨️', text: '3 Armor dice, but only 1 right after it attacks', tip: 'It overheats after it attacks. That is your chance to hit it!' },
+      breath:   { icon: '🔥', text: 'Fire breath hits 2 heroes, 3 squares away', tip: 'Its fire breath reaches two heroes at once, so spread out!' }
+    };
+    const has = (mon, trick) => !!mon.tricks?.includes(trick);
+    function monsterReach(mon) { return has(mon, 'vines') ? 4 : (has(mon, 'throws') || has(mon, 'breath') ? 3 : 1); }
+    function monsterSteps(mon) { return has(mon, 'charges') ? 6 : (has(mon, 'fast') ? 5 : (has(mon, 'slowpoke') ? 2 : 3)); }
+    function monsterArmor(mon) {
+      const friends = state.monsters.filter(m => m.hp > 0 && m.id !== mon.id);
+      const extra = (has(mon, 'shielded') && friends.length ? 1 : 0) +
+        (friends.some(f => has(f, 'guards') && dist(f.x, f.y, mon.x, mon.y) <= 1) ? 1 : 0);
+      return Math.min(4, (mon.hot ? 1 : mon.armor) + extra);
+    }
+
     function buildEpisodeEncounters(epIdx) {
       if (epIdx === 0) {
         return [
@@ -2015,69 +2130,56 @@
             obstacles: [[4,1],[4,4]],
             heroSpawns: [[0,1],[0,2],[0,3],[0,4]],
             monsters: [
-              { name: "King Rat (Boss)", emoji: "👑", hp: 4, maxHp: 4, atk: 2, armor: 2, x: 6, y: 2, isBoss: true },
+              { name: "King Rat (Boss)", emoji: "👑", hp: 4, maxHp: 4, atk: 2, armor: 2, x: 6, y: 2, isBoss: true, tricks: ["calls"], helper: { name: "Giant Rat", emoji: "🐀", hp: 2, maxHp: 2, atk: 1, armor: 1, isBoss: false } },
               { name: "Royal Rat Guard", emoji: "🐀", hp: 2, maxHp: 2, atk: 1, armor: 1, x: 5, y: 4, isBoss: false }
             ],
-            intro: "Atop a pile of stolen pillows sits KING RAT, wearing a shiny brass crown! Roger Jr. waves from a safe ledge behind him—rescue time!",
+            intro: "Atop a pile of stolen pillows sits KING RAT, wearing a shiny brass crown! Roger Jr. waves from a safe ledge behind him—rescue time! Look out: he will squeak for help when he gets worried!",
             choices: ["Challenge King Rat!", "Use our biggest Cool Powers!", "Surround the Boss together!"]
           }
         ];
       }
 
       const themes = [
-        { minion: ["Rattling Skeleton", "💀"], tough: ["Bone Knight", "🦴"], boss: ["Lost King's Guardian", "👑"] },
-        { minion: ["Maze Goblin", "👺"],       tough: ["Stone Beetle", "🪲"], boss: ["Mighty Minotaur", "🐂"] },
-        { minion: ["Fire Imp", "🔥"],          tough: ["Cinder Hound", "🦊"], boss: ["Ember Baron", "☄️"] },
-        { minion: ["Shadow Sprite", "👻"],     tough: ["Night Wolf", "🐺"],   boss: ["Shadow Captain", "🌑"] },
-        { minion: ["Snow Goblin", "⛄"],       tough: ["Ice Yeti", "❄️"],     boss: ["Frostbandit Chief", "🏔️"] },
-        { minion: ["Ghost Deckhand", "🏴‍☠️"],  tough: ["Crab Mate", "🦀"],    boss: ["Captain Silver-Beard", "👻"] },
-        { minion: ["Pirate Skeleton", "☠️"],   tough: ["Sea Serpent", "🐍"],  boss: ["Phantom First Mate", "⚓"] },
-        { minion: ["Bramble Sprite", "🌿"],    tough: ["Moss Troll", "🧌"],   boss: ["Thorn Weaver", "🌺"] },
-        { minion: ["Mine Kobold", "⛏️"],       tough: ["Crystal Golem", "💎"], boss: ["Ironhorn Minotaur", "🐂"] },
-        { minion: ["Rogue Broom", "🧹"],       tough: ["Clockwork Toy", "🤖"], boss: ["Runaway Arch-Golem", "🔮"] },
-        { minion: ["Shadow Guard", "👤"],      tough: ["Dark Raven", "🐦‍⬛"], boss: ["The Shadow King", "👑"] },
-        { minion: ["Ice Imp", "🧊"],           tough: ["Polar Bear", "🐻‍❄️"], boss: ["Frost Giant Jarl", "❄️"] },
-        { minion: ["Flame Drake", "🦎"],       tough: ["Lava Knight", "🛡️"],  boss: ["Dragon Prince Elija", "🐉"] }
+        { minion: ["Rattling Skeleton", "💀", ['throws']], tough: ["Bone Knight", "🦴", ['guards']], boss: ["Lost King's Guardian", "👑", ['shielded']] },
+        { minion: ["Maze Goblin", "👺", ['scared']], tough: ["Stone Beetle", "🪲", ['pushes']], boss: ["Mighty Minotaur", "🐂", ['charges']] },
+        { minion: ["Fire Imp", "🔥", ['throws']], tough: ["Cinder Hound", "🦊", ['fast']], boss: ["Ember Baron", "☄️", ['throws', 'calls']] },
+        { minion: ["Shadow Sprite", "👻", ['blinks']], tough: ["Night Wolf", "🐺", ['fast']], boss: ["Shadow Captain", "🌑", ['blinks']] },
+        { minion: ["Snow Goblin", "⛄", ['throws']], tough: ["Ice Yeti", "❄️", ['freezes']], boss: ["Frostbandit Chief", "🏔️", ['throws', 'freezes']] },
+        { minion: ["Ghost Deckhand", "🏴‍☠️", ['flies']], tough: ["Crab Mate", "🦀", ['sticky']], boss: ["Captain Silver-Beard", "👻", ['flies', 'calls']] },
+        { minion: ["Pirate Skeleton", "☠️", ['throws']], tough: ["Sea Serpent", "🐍", ['pushes']], boss: ["Phantom First Mate", "⚓", ['flies', 'blinks']] },
+        { minion: ["Bramble Sprite", "🌿", ['sticky']], tough: ["Moss Troll", "🧌", ['regrows']], boss: ["Thorn Weaver", "🌺", ['vines']] },
+        { minion: ["Mine Kobold", "⛏️", ['scared']], tough: ["Crystal Golem", "💎", ['slowpoke']], boss: ["Ironhorn Minotaur", "🐂", ['charges', 'stomps']] },
+        { minion: ["Rogue Broom", "🧹", ['fast']], tough: ["Clockwork Toy", "🤖", ['windsup']], boss: ["Runaway Arch-Golem", "🔮", ['overheat']] },
+        { minion: ["Shadow Guard", "👤", ['guards']], tough: ["Dark Raven", "🐦‍⬛", ['flies', 'fast']], boss: ["The Shadow King", "👑", ['blinks', 'calls']] },
+        { minion: ["Ice Imp", "🧊", ['throws']], tough: ["Polar Bear", "🐻‍❄️", ['pushes']], boss: ["Frost Giant Jarl", "❄️", ['stomps', 'freezes']] },
+        { minion: ["Flame Drake", "🦎", ['flies', 'throws']], tough: ["Lava Knight", "🛡️", ['guards']], boss: ["Dragon Prince Elija", "🐉", ['flies', 'breath']] }
       ];
       const t = themes[(epIdx - 1) % themes.length] || themes[0];
       const ep = EPISODES[epIdx] || EPISODES[0];
       const tierHp = epIdx >= 8 ? 3 : 2;
       const bossHp = epIdx >= 12 ? 6 : (epIdx >= 6 ? 5 : 4);
 
+      const minion = { name: t.minion[0], emoji: t.minion[1], hp: tierHp, maxHp: tierHp, atk: 1, armor: 1, isBoss: false, tricks: t.minion[2] };
+      const tough = { name: t.tough[0], emoji: t.tough[1], hp: tierHp + 1, maxHp: tierHp + 1, atk: 2, armor: 2, isBoss: false, tricks: t.tough[2] };
+      const boss = { name: `${t.boss[0]} (Boss)`, emoji: t.boss[1], hp: bossHp, maxHp: bossHp, atk: epIdx >= 10 ? 3 : 2, armor: t.boss[2].includes('overheat') ? 3 : 2, isBoss: true, tricks: t.boss[2], helper: minion };
+      if (tough.tricks.includes('slowpoke')) tough.armor = 3;
+      const room = (idx, name, monsters, intro, choices) => {
+        const { spots, ...layout } = readLayout(epIdx + 1, idx);
+        const [first, second, extra] = [...monsters, minion].map((m, i) => ({ ...m, x: spots[i][0], y: spots[i][1] }));
+        return { name: `${ep.title} — ${name}`, ...layout, heroSpawns: [[0,1],[0,2],[0,3],[0,4]], monsters: [first, second], extra, intro, choices };
+      };
+      const tips = t.boss[2].map(id => TRICKS[id].tip).filter(Boolean).slice(0, 1).join(' ');
+
       const encs = [
-        {
-          name: `${ep.title} — Entrance`, cols: 8, rows: 6,
-          walls: [[3,0],[3,5]], obstacles: [[2,2],[5,3]],
-          heroSpawns: [[0,1],[0,2],[0,3],[0,4]],
-          monsters: [
-            { name: t.minion[0], emoji: t.minion[1], hp: tierHp, maxHp: tierHp, atk: 1, armor: 1, x: 5, y: 1, isBoss: false },
-            { name: t.minion[0], emoji: t.minion[1], hp: tierHp, maxHp: tierHp, atk: 1, armor: 1, x: 6, y: 4, isBoss: false }
-          ],
-          intro: `Your family steps into the entrance of ${ep.title}! Two ${t.minion[0]}s pop out to block your path.`,
-          choices: ["Charge in together!", "Scout for mysterious pawprints", "Ready our Cool Powers!"]
-        },
-        {
-          name: `${ep.title} — Inner Chamber`, cols: 8, rows: 6,
-          walls: [[4,1],[4,4]], obstacles: [[2,1],[6,2]],
-          heroSpawns: [[0,1],[0,2],[0,3],[0,4]],
-          monsters: [
-            { name: t.tough[0], emoji: t.tough[1], hp: tierHp + 1, maxHp: tierHp + 1, atk: 2, armor: 2, x: 5, y: 2, isBoss: false },
-            { name: t.minion[0], emoji: t.minion[1], hp: tierHp, maxHp: tierHp, atk: 1, armor: 1, x: 6, y: 4, isBoss: false }
-          ],
-          intro: `Deeper inside, a sturdy ${t.tough[0]} rallies a ${t.minion[0]} right in front of the locked chamber door!`,
-          choices: ["Work as a team!", "Try a clever Skill Check", "Heal up and press on"]
-        },
-        {
-          name: `${ep.title} — Boss Lair`, cols: 8, rows: 6,
-          walls: [[2,0],[2,5],[5,0],[5,5]], obstacles: [[4,1],[4,4]],
-          heroSpawns: [[0,1],[0,2],[0,3],[0,4]],
-          monsters: [
-            { name: `${t.boss[0]} (Boss)`, emoji: t.boss[1], hp: bossHp, maxHp: bossHp, atk: epIdx >= 10 ? 3 : 2, armor: 2, x: 6, y: 2, isBoss: true },
-            { name: t.minion[0], emoji: t.minion[1], hp: tierHp, maxHp: tierHp, atk: 1, armor: 1, x: 5, y: 4, isBoss: false }
-          ],
-          intro: `At last! ${t.boss[0]} rises up to face your family in a dramatic showdown!`,
-          choices: ["Unleash our Cool Powers!", "Protect each other!", "Go for the big finish!"]
-        }
+        room(0, 'Entrance', [minion, minion],
+          `Your family steps into the entrance of ${ep.title}! ${t.minion[0]}s pop out to block your path.`,
+          ["Charge in together!", "Scout for mysterious pawprints", "Sneak past the walls"]),
+        room(1, 'Inner Chamber', [tough, minion],
+          `Deeper inside, a sturdy ${t.tough[0]} rallies its friends right in front of the locked chamber door!`,
+          ["Protect the team!", "Make a silly noise to distract them", "Search for a hidden treasure"]),
+        room(2, 'Boss Lair', [boss, minion],
+          `At last! ${t.boss[0]} rises up to face your family in a dramatic showdown! ${tips}`.trim(),
+          ["Cheer everybody on!", "Protect each other!", "Trick the boss into looking away"])
       ];
 
       // SECRET REAL FINAL BOSS IN EPISODE 14: DONUT (WHO WAS CONTROLLING THE DRAGON THE WHOLE TIME!)
@@ -2524,6 +2626,9 @@
       selectedMember: 'Jack',
       selectedClass: 'warrior',
       pickPreview: null,
+      bench: {},              // heroes taken out of the party, so their upgrades are not lost
+      victory: null,          // the finished episode whose trophy every screen is showing
+      roomFlags: {},          // things that can happen once per room
 
       episodeIndex: 0,
       encounterIndex: 0,
@@ -3892,46 +3997,84 @@
       }
     };
 
-    window.addSelectedHeroToParty = () => {
-      const cls = CLASSES.find(c => c.id === state.selectedClass);
-      const existing = state.party.findIndex(h => h.memberId === state.selectedMember);
-      if (existing < 0 && state.party.length >= 4) { showToast('Party is full (max 4 heroes)!'); return; }
-      const heroObj = {
-        id: 'hero-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        memberId: state.selectedMember, name: state.selectedMember,
-        classId: cls.id, className: cls.name, icon: cls.icon, statType: cls.statType,
-        dice: cls.dice, armor: cls.armor, hp: 3, maxHp: 3,
-        potions: cls.potions, maxPotions: cls.potions, range: cls.range,
-        attackName: cls.attackName, powerName: cls.powerName, powerDesc: cls.powerDesc,
-        skill: cls.skill, pet: null, bonusNextRoll: 0, movedThisTurn: false, actedThisTurn: false, x: 0, y: 1
+    // What a hero has earned on top of their class. Games saved before this was recorded: work it out.
+    function upgradesOf(h) {
+      if (h.upgrades) return h.upgrades;
+      const cls = CLASSES.find(c => c.id === h.classId) || CLASSES[0];
+      return {
+        attack: Math.max(0, h.dice - cls.dice), armor: Math.max(0, h.armor - cls.armor),
+        heart: Math.max(0, h.maxHp - 3), potion: Math.max(0, h.maxPotions - cls.potions)
       };
-      if (existing >= 0) { state.party[existing] = heroObj; showToast(`Updated ${heroObj.name} to ${heroObj.className}!`); }
-      else { state.party.push(heroObj); showToast(`Added ${heroObj.name} the ${heroObj.className}!`); }
+    }
+    const MAX_STAT = 4;
+    function applyStats(h) {
+      const cls = CLASSES.find(c => c.id === h.classId) || CLASSES[0], up = h.upgrades;
+      h.dice = Math.min(MAX_STAT, cls.dice + up.attack);
+      h.armor = Math.min(MAX_STAT, cls.armor + up.armor);
+      h.maxHp = Math.min(MAX_STAT, 3 + up.heart);
+      h.maxPotions = cls.potions + up.potion;
+      return h;
+    }
+
+    // Builds a hero of this class. Somebody who has played before keeps their upgrades, pet and place.
+    function makeHero(memberId, classId) {
+      const cls = CLASSES.find(c => c.id === classId);
+      const inParty = state.party.find(h => h.memberId === memberId);
+      const before = inParty || state.bench[memberId];
+      const hero = applyStats({
+        id: before?.id || 'hero-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        memberId, name: memberId,
+        classId: cls.id, className: cls.name, icon: cls.icon, statType: cls.statType, range: cls.range,
+        attackName: cls.attackName, powerName: cls.powerName, powerDesc: cls.powerDesc, skill: cls.skill,
+        upgrades: before ? { ...upgradesOf(before) } : { attack: 0, armor: 0, heart: 0, potion: 0 },
+        pet: before?.pet || null, petUsed: !!before?.petUsed,
+        upgradesOwed: before?.upgradesOwed || 0, lastUpgrade: before?.lastUpgrade || null,
+        bonusNextRoll: 0, movedThisTurn: !!inParty?.movedThisTurn, actedThisTurn: !!inParty?.actedThisTurn,
+        prevPos: null, x: inParty?.x ?? 0, y: inParty?.y ?? 1
+      });
+      const kept = (now, oldMax, newMax) => Math.max(0, Math.min(newMax, newMax - (oldMax - now)));
+      hero.hp = before ? kept(before.hp, before.maxHp, hero.maxHp) : hero.maxHp;
+      if (before && before.hp > 0) hero.hp = Math.max(1, hero.hp);
+      hero.potions = before ? Math.min(before.potions, hero.maxPotions) : hero.maxPotions;
+      if (!inParty && state.monsters.some(m => m.hp > 0)) {   // joining in the middle of a fight
+        for (let i = 0; i < state.gridCols * state.gridRows; i++) {
+          const x = Math.floor(i / state.gridRows), y = i % state.gridRows;
+          if (!isBlockedTerrain(x, y) && !isOccupied(x, y)) { hero.x = x; hero.y = y; break; }
+        }
+      }
+      return hero;
+    }
+
+    window.addSelectedHeroToParty = () => {
+      const memberId = state.selectedMember;
+      const existing = state.party.findIndex(h => h.memberId === memberId);
+      if (existing < 0 && state.party.length >= 4) { showToast('Party is full (max 4 heroes)!'); return; }
+      const hero = makeHero(memberId, state.selectedClass);
+      const kept = Object.values(hero.upgrades).some(n => n > 0) || hero.pet ? ' Upgrades kept!' : '';
+      if (existing >= 0) { state.party[existing] = hero; showToast(`Updated ${hero.name} to ${hero.className}!${kept}`); }
+      else { state.party.push(hero); showToast(`Added ${hero.name} the ${hero.className}!${kept}`); }
+      delete state.bench[memberId];
       state.pickPreview = null;
       renderSetup();
       saveToCloud();
     };
 
-    window.removeHero = (idx) => { state.party.splice(idx, 1); renderSetup(); saveToCloud(); };
+    window.removeHero = (idx) => {
+      const [hero] = state.party.splice(idx, 1);
+      if (hero) state.bench[hero.memberId] = { ...hero, upgrades: upgradesOf(hero) };
+      renderSetup();
+      saveToCloud();
+    };
 
+    // Before the story starts this sets up the usual party. Later it only adds whoever is missing.
     window.quickFillFamilyParty = () => {
-      const defaults = [
-        { memberId: 'Jack',  classId: 'brute' },
-        { memberId: 'Kate',  classId: 'mage' },
-        { memberId: 'Mommy', classId: 'healer' },
-        { memberId: 'Daddy', classId: 'paladin' }
-      ];
-      state.party = defaults.map((d, i) => {
-        const cls = CLASSES.find(c => c.id === d.classId);
-        return {
-          id: 'hero-q-' + i, memberId: d.memberId, name: d.memberId,
-          classId: cls.id, className: cls.name, icon: cls.icon, statType: cls.statType,
-          dice: cls.dice, armor: cls.armor, hp: 3, maxHp: 3,
-          potions: cls.potions, maxPotions: cls.potions, range: cls.range,
-          attackName: cls.attackName, powerName: cls.powerName, powerDesc: cls.powerDesc,
-          skill: cls.skill, pet: null, bonusNextRoll: 0, movedThisTurn: false, actedThisTurn: false, x: 0, y: i + 1
-        };
-      });
+      const usual = { Jack: 'brute', Kate: 'mage', Mommy: 'healer', Daddy: 'paladin' };
+      const underWay = state.started && state.party.length > 0;
+      const heroes = Object.entries(usual).map(([memberId, classId]) =>
+        (underWay && state.party.find(h => h.memberId === memberId)) || makeHero(memberId, state.bench[memberId]?.classId || classId));
+      if (!underWay) heroes.forEach((h, i) => { h.x = 0; h.y = i + 1; });
+      state.party = heroes;
+      state.bench = {};
       renderSetup();
       saveToCloud();
       showToast('Family Party Ready: Jack, Kate, Mommy & Daddy!');
@@ -5074,12 +5217,21 @@
       const ep = EPISODES[state.episodeIndex];
       const encs = buildEpisodeEncounters(state.episodeIndex);
       const enc = encs[state.encounterIndex] || encs[0];
+      if (isEpisodeStart) state.victory = null;
+      state.roomFlags = {};
 
       state.gridCols = enc.cols;
       state.gridRows = enc.rows;
       state.walls = enc.walls;
       state.obstacles = enc.obstacles;
-      state.monsters = enc.monsters.map((m, i) => ({ ...m, id: 'mon-' + Date.now() + '-' + i, stunned: false }));
+      // A big party meets one more monster, and a boss with a few more Hearts
+      const heroes = state.party.length;
+      const foes = enc.extra && heroes >= 4 ? [...enc.monsters, enc.extra] : enc.monsters;
+      const bossBonus = Math.max(0, heroes - 2);
+      state.monsters = foes.map((m, i) => {
+        const hp = m.hp + (m.isBoss && !m.isDonut ? bossBonus : 0);
+        return { ...m, hp, maxHp: hp, id: 'mon-' + Date.now() + '-' + i, stunned: false };
+      });
       state.turnPhase = 'hero';
       state.activeHeroIdx = 0;
       state.pendingDefense = null;
@@ -5092,6 +5244,8 @@
         h.prevPos = null;
         h.movedThisTurn = false;
         h.actedThisTurn = false;
+        h.slowed = h.hidden = h.petUsed = false;
+        h.braced = 0;
         if (isEpisodeStart) {
           h.hp = h.maxHp;
           h.potions = h.maxPotions;
@@ -5105,7 +5259,7 @@
     }
 
     function switchView(mode) {
-      if (mode !== state.viewMode) { stopReading(); lastSceneRead = ''; }
+      if (mode !== state.viewMode) { stopReading(); lastSceneRead = ''; window.scrollTo(0, 0); }
       state.viewMode = mode;
       document.getElementById('setupView').classList.toggle('hidden', mode !== 'setup');
       document.getElementById('mapView').classList.toggle('hidden', mode !== 'map');
@@ -5121,6 +5275,7 @@
       if (mode === 'ipad') renderIpadView();
       updateMusic();
       syncDiceModal();
+      syncVictoryModal();
     }
 
     // -----------------------------------------------------------------------
@@ -5177,6 +5332,8 @@
       document.getElementById('btnAttack').disabled = !canAct || hero.actedThisTurn;
       document.getElementById('btnPower').disabled = !canAct || hero.actedThisTurn;
       document.getElementById('btnPotion').disabled = !canAct || hero.actedThisTurn || hero.potions <= 0;
+      document.getElementById('btnSkill').disabled = aliveMonsters.length > 0 && (!canAct || hero.actedThisTurn);
+      document.getElementById('btnMove').textContent = `👣 Move (${heroSteps(hero)} sq)`;
       document.getElementById('btnPotion').textContent = `🧪 Potion (${hero.potions})`;
 
       const canUndo = canAct && hero.movedThisTurn && !hero.actedThisTurn && !!hero.prevPos;
@@ -5211,6 +5368,27 @@
              state.monsters.some(m => m.hp > 0 && m.x === x && m.y === y);
     }
 
+    // Every square that can be walked to in `max` steps, going around walls. Friends can be passed, not stood on.
+    function walkable(x0, y0, max, { flies = false, blockedBy = () => false } = {}) {
+      const steps = new Map([[`${x0},${y0}`, 0]]), queue = [[x0, y0]];
+      while (queue.length) {
+        const [x, y] = queue.shift(), n = steps.get(`${x},${y}`);
+        if (n >= max) continue;
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+          const nx = x + dx, ny = y + dy, key = `${nx},${ny}`;
+          if (steps.has(key) || nx < 0 || ny < 0 || nx >= state.gridCols || ny >= state.gridRows) continue;
+          if ((!flies && isBlockedTerrain(nx, ny)) || blockedBy(nx, ny)) continue;
+          steps.set(key, n + 1);
+          queue.push([nx, ny]);
+        }
+      }
+      return steps;
+    }
+    const monsterAt = (x, y) => state.monsters.some(m => m.hp > 0 && m.x === x && m.y === y);
+    const heroAt = (x, y) => state.party.some(h => h.x === x && h.y === y);
+    function heroSteps(hero) { return hero.slowed ? 2 : 4; }
+    function heroMoves(hero) { return walkable(hero.x, hero.y, heroSteps(hero), { blockedBy: monsterAt }); }
+
     // Smooth gliding: the board is rebuilt on every render, so remember where each
     // token was drawn and slide it from there to its new square.
     let lastBoardKey = '';
@@ -5219,7 +5397,7 @@
       const sameRoom = boardKey === lastBoardKey;
       lastBoardKey = boardKey;
       const positions = {};
-      if (!sameRoom) return positions;
+      if (!sameRoom) { window.scrollTo(0, 0); return positions; }   // a new room starts at the top, story first
       const g = grid.getBoundingClientRect();
       if (!g.width) return positions;
       grid.querySelectorAll('[data-token-id]').forEach(el => {
@@ -5250,13 +5428,18 @@
     function renderTacticalGrid() {
       const grid = document.getElementById('tacticalGrid');
       const before = captureTokenPositions(grid);
-      const art = mapArt(roomArtKey(state.episodeIndex, state.encounterIndex));
+      // A fight saved before its room was rebuilt keeps its old walls, and the painting would not match them
+      const enc = buildEpisodeEncounters(state.episodeIndex)[state.encounterIndex];
+      const squares = cells => cells.map(c => c.join()).sort().join(' ');
+      const sameWalls = squares([...enc.walls, ...enc.obstacles]) === squares([...state.walls, ...state.obstacles]);
+      const art = sameWalls ? mapArt(roomArtKey(state.episodeIndex, state.encounterIndex)) : '';
       mapArt(roomArtKey(state.episodeIndex, state.encounterIndex + 1));   // have the next room ready
       grid.classList.toggle('has-art', !!art);
       grid.style.backgroundImage = art ? `url("${art}")` : '';
       document.querySelectorAll('.plain-map-key').forEach(el => el.classList.toggle('hidden', !!art));
       grid.style.gridTemplateColumns = `repeat(${state.gridCols}, minmax(0, 1fr))`;
       const hero = state.party[state.activeHeroIdx];
+      const moves = state.pendingAction === 'move' ? heroMoves(hero) : null;
       let html = '';
 
       for (let y = 0; y < state.gridRows; y++) {
@@ -5274,12 +5457,15 @@
           else cls += ((x + y) % 2 === 0 ? 'bg-amber-50/90' : 'bg-amber-100/70');
 
           let clickAttr = '';
-          if (state.pendingAction === 'move' && !wall && !obs && !hHere && !mAlive && dist(hero.x, hero.y, x, y) <= 4) {
+          if (moves && !wall && !obs && !hHere && !mAlive && moves.has(`${x},${y}`)) {
             cls += ' cell-move-highlight';
             clickAttr = `onclick="executeMove(${x},${y})"`;
           } else if (state.pendingAction === 'pet' && mAlive && mHere.isDonut && dist(hero.x, hero.y, x, y) <= 1) {
             cls += ' cell-pet-highlight';
             clickAttr = `onclick="selectPetDonut('${mHere.id}')"`;
+          } else if (state.pendingAction === 'potion' && hHere && canDrink(hero, hHere)) {
+            cls += ' cell-heal-highlight';
+            clickAttr = `onclick="givePotion('${hHere.id}')"`;
           } else if (state.pendingAction === 'attack' && mAlive && dist(hero.x, hero.y, x, y) <= hero.range) {
             cls += ' cell-attack-highlight';
             clickAttr = `onclick="selectAttackTarget('${mHere.id}')"`;
@@ -5360,13 +5546,18 @@
           <div data-monster-card="${m.id}" class="relative overflow-visible bg-white rounded-xl border-2 ${m.isBoss ? 'border-rose-500 bg-rose-50/40' : 'border-amber-300'} p-2 flex items-center gap-2 ${dyingIds.has(m.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
             <span class="text-2xl">${m.emoji}</span>
             <div class="min-w-0 flex-1">
-              <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? '⚡' : ''}</div>
+              <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? (m.distracted ? '❓' : '⚡') : ''}</div>
               <div class="text-xs">${'❤️'.repeat(Math.max(0, m.hp))}${'🤍'.repeat(Math.max(0, m.maxHp - m.hp))}</div>
-              <div class="text-[10px] font-bold text-amber-800">Atk ${m.atk}d6 • 🛡️${m.armor}d6</div>
+              <div class="text-[10px] font-bold text-amber-800">Atk ${m.atk}d6 • 🛡️${monsterArmor(m)}d6</div>
+              ${(m.tricks || []).map(id => `<div class="text-[10px] font-bold text-purple-800 leading-tight">${TRICKS[id].icon} ${TRICKS[id].text}</div>`).join('')}
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function heroStatus(h) {
+      return [h.slowed && '🥶 Slow: 2 squares', h.hidden && '🫥 Hidden', h.braced && `🛡️ +${h.braced} Armor`].filter(Boolean);
     }
 
     function renderPartyStrip() {
@@ -5386,7 +5577,8 @@
               <div class="text-xs mt-0.5">${'❤️'.repeat(Math.max(0, h.hp))}${'🤍'.repeat(Math.max(0, h.maxHp - h.hp))}</div>
               <div class="text-[11px] font-bold text-amber-800">${h.statType.toUpperCase()} ${h.dice}d6 • 🛡️${h.armor}d6 • 🧪${h.potions}</div>
               ${h.bonusNextRoll ? `<div class="text-[10px] font-extrabold text-purple-700">🎵 +${h.bonusNextRoll}d6 Next Roll!</div>` : ''}
-              ${h.pet ? `<div class="text-[10px] font-bold text-emerald-700">🐾 Pet: ${h.pet}</div>` : ''}
+              ${heroStatus(h).map(t => `<div class="text-[10px] font-bold text-purple-800">${t}</div>`).join('')}
+              ${h.pet ? `<div class="text-[10px] font-bold ${h.petUsed ? 'text-stone-500' : 'text-emerald-700'}">🐾 ${h.pet}${h.petUsed ? ' (resting)' : ' is ready to help!'}</div>` : ''}
             </div>
           </div>
         `;
@@ -5435,7 +5627,7 @@
     window.beginMoveAction = () => {
       if (!actingHero()) return;
       state.pendingAction = 'move';
-      document.getElementById('gridHint').textContent = '🔵 Tap any highlighted blue square (up to 4 squares away) to move!';
+      document.getElementById('gridHint').textContent = '🔵 Tap any highlighted blue square to move!';
       renderGame();
     };
 
@@ -5445,7 +5637,7 @@
       state.pendingAction = null;
       act(() => {
         const hero = heroOnTurn(heroId);
-        if (!hero || hero.movedThisTurn || dist(hero.x, hero.y, x, y) > 4 || isBlockedTerrain(x, y) || isOccupied(x, y)) return false;
+        if (!hero || hero.movedThisTurn || !heroMoves(hero).has(`${x},${y}`) || isBlockedTerrain(x, y) || isOccupied(x, y)) return false;
         hero.prevPos = { x: hero.x, y: hero.y };
         hero.x = x; hero.y = y;
         hero.movedThisTurn = true;
@@ -5526,7 +5718,7 @@
         const allyNear = state.party.some(a => a.id !== hero.id && a.hp > 0 && dist(a.x, a.y, mon.x, mon.y) <= 1);
         if (allyNear) { diceCount += 1; bonusNotes.push('Sneak Attack +1d6'); }
       }
-      if (hero.bonusNextRoll) bonusNotes.push(`Heroic Song +${hero.bonusNextRoll}d6`);
+      if (hero.bonusNextRoll) bonusNotes.push(`Bonus +${hero.bonusNextRoll}d6`);
 
       openDiceModal({
         type: 'attack', heroId: hero.id, targetId: mon.id,
@@ -5608,26 +5800,185 @@
       openDiceModal({
         type: 'multi-attack', heroId: hero.id, targets,
         title: `${hero.name} uses ${hero.powerName}!`,
-        desc: `Roll 1 physical die for your multi-target strike and tap the number:`,
+        desc: hero.bonusNextRoll
+          ? `Roll ${1 + hero.bonusNextRoll} physical dice (bonus +${hero.bonusNextRoll}!) for your multi-target strike and tap your HIGHEST number:`
+          : `Roll 1 physical die for your multi-target strike and tap the number:`,
         allowCancel: true
       });
     };
 
+    // A potion costs the hero's action. It can go to the hero or to anyone right beside them, even
+    // a friend who is knocked out.
+    function canDrink(hero, who) { return who.hp < who.maxHp && dist(hero.x, hero.y, who.x, who.y) <= 1; }
+    function fightIsOn() { return state.started && !state.inStoryPrologue && state.monsters.some(m => m.hp > 0); }
+
     window.usePotionAction = () => {
+      const hero = actingHero();
+      if (!hero || hero.potions <= 0) return;
+      const thirsty = state.party.filter(h => canDrink(hero, h));
+      if (!thirsty.length) { showToast('Nobody here needs a potion yet. Save it for later!'); return; }
+      if (thirsty.length === 1) { givePotion(thirsty[0].id); return; }
+      state.pendingAction = 'potion';
+      document.getElementById('gridHint').textContent = '🟢 Tap the hero who should drink the potion!';
+      renderGame();
+    };
+
+    window.givePotion = (drinkerId) => {
       const heroId = actingHero()?.id;
       if (!heroId) return;
+      state.pendingAction = null;
       act(() => {
-        const hero = heroOnTurn(heroId);
-        if (!hero || hero.actedThisTurn || hero.potions <= 0) return false;
-        hero.potions -= 1;
-        hero.hp = hero.maxHp;
-        hero.actedThisTurn = true;
-        pushStory('gm', `🧪 ${hero.name} drinks one of Apothecary Susan's Healing Potions and pops right back to full Hearts!`);
-        showEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
+        const hero = heroOnTurn(heroId), who = state.party.find(h => h.id === drinkerId);
+        if (!hero || hero.actedThisTurn || hero.potions <= 0 || !who || !canDrink(hero, who)) return false;
+        hero.actedThisTurn = fightIsOn();
+        drinkPotion(hero, who);
       });
     };
 
+    // Used inside act()
+    function drinkPotion(giver, who) {
+      const wasDown = who.hp <= 0;
+      giver.potions -= 1;
+      who.hp = who.maxHp;
+      pushStory('gm', giver.id === who.id
+        ? `🧪 ${giver.name} drinks one of Apothecary Susan's Healing Potions and pops right back to full Hearts!`
+        : `🧪 ${giver.name} shares a Healing Potion with ${who.name}, who ${wasDown ? 'hops back up' : 'pops right back'} to full Hearts!`);
+      showEffect({ targetId: who.id, targetMemberId: who.memberId, x: who.x, y: who.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
+    }
+
+    // -----------------------------------------------------------------------
+    // 8B. CLEVER IDEAS: what the kids say, or their hero's skill, changes the fight.
+    //     It uses the hero's action. 4 or 5 works, a 6 works even better, and a
+    //     low roll still gives +1 die next time, so no turn is ever wasted.
+    // -----------------------------------------------------------------------
+    const IDEAS = {
+      find:     { goal: 'find something useful',                         words: /look for|search|check|find|shel(f|ves)|snack|print|treasure|explore|inspect|scout|whisker/ },
+      cheer:    { goal: 'get extra dice for the next roll',              words: /encourag|cheer|charge|challenge/ },
+      protect:  { goal: 'give everyone +1 Armor die until your next round', words: /protect|guard|defend|shield|block|each other|barricade/ },
+      hide:     { goal: 'slip out of sight, so monsters cannot find you this round', words: /sneak|hide|behind|shortcut|climb|swing|crawl|invisible|tiptoe|disguise/ },
+      distract: { goal: 'distract a monster, so it misses its next turn', words: /distract|trick|toss|throw|cheese|joke|sing|dance|noise|box|feed|food|treat|tickle|scare|roar|shout|yell|talk|ask|friend|pretend|look away|net|trap|rope/ }
+    };
+    const SKILL_IDEAS = {
+      Athletics: 'cheer', Persuasion: 'distract', Stealth: 'hide', Tracking: 'find', Knowledge: 'find',
+      Insight: 'protect', Crafting: 'find', Acrobatics: 'hide', Perception: 'find'
+    };
+    function ideaFor(text) {
+      const t = text.toLowerCase();
+      return Object.keys(IDEAS).find(k => IDEAS[k].words.test(t)) || 'cheer';
+    }
+
+    function openIdeaModal(hero, idea, text) {
+      const knack = SKILL_IDEAS[hero.skill] === idea;
+      const dice = 2 + (knack ? 1 : 0) + (hero.bonusNextRoll || 0);
+      openDiceModal({
+        type: 'idea', heroId: hero.id, idea, text,
+        title: text ? `${hero.name}: "${text}"` : `${hero.name} uses ${hero.skill}!`,
+        desc: `Goal: ${IDEAS[idea].goal}. Roll ${dice} physical dice${knack ? ` (+1 for ${hero.skill}!)` : ''} and tap your HIGHEST number. 4 or more works, and a 6 is amazing!`,
+        allowCancel: true
+      });
+    }
+
+    // Anything said to the Game Master: typed, spoken, or tapped. Returns false if it has to wait.
+    function sayToGm(text) {
+      const t = text.toLowerCase();
+      if (!fightIsOn()) {
+        const hero = state.party.find(h => h.memberId === state.ipadPlayerName) || state.party[state.activeHeroIdx];
+        if (state.started && !state.inStoryPrologue && hero && ideaFor(text) === 'find' && !state.roomFlags.found) {
+          act(() => { pushStory('player', `💬 ${text}`); return findSomething(hero, false); });
+          if (state.voiceMode === 'auto') readLatestAloud();
+        } else askAiGm(text);
+        return true;
+      }
+      const donut = state.monsters.some(m => m.hp > 0 && m.isDonut);
+      if (/^gasp/.test(t)) { askAiGm(text); return true; }
+      const hero = state.party[state.activeHeroIdx];
+      if (state.turnPhase !== 'hero') { showToast('The monsters are moving. Hold that idea!'); return false; }
+      if (!canControlHero(hero)) { showToast(`Great idea! Save it for your turn. It's ${hero.name}'s turn now.`); return false; }
+      if (hero.actedThisTurn) { showToast(`${hero.name} already did something this turn. Save that idea for the next one!`); return false; }
+      if (donut && /\b(pet|pat|stroke)\b/.test(t)) beginPetDonutAction();
+      else if (/skill check/.test(t)) openSkillCheckModal();
+      else if (/cool power/.test(t)) beginPowerAction();
+      else if (/heal|potion/.test(t)) usePotionAction();
+      else if (/blast|attack|\bhit\b|fight/.test(t) && !/distract/.test(t)) beginAttackAction();
+      else openIdeaModal(hero, ideaFor(text), text);
+      return true;
+    }
+
+    // Used inside act(): one hidden treasure per room.
+    function findSomething(hero, great) {
+      state.roomFlags = { ...state.roomFlags, found: true };
+      hero.potions += 1;
+      if (great) state.party.forEach(h => { if (h.hp > 0) h.hp = Math.min(h.maxHp, h.hp + 1); });
+      pushStory('gm', `🔎 ${hero.name} looks around and finds a Healing Potion tucked away!${great ? ' There are cookies too, so everybody gets 1 Heart back!' : ''}`);
+      showEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: '+1 🧪', kind: 'spec', sfx: 'heal' });
+    }
+
+    function finishIdea(ctx, val) {
+      const hero = heroOnTurn(ctx.heroId);
+      if (!hero || hero.actedThisTurn) return false;
+      hero.actedThisTurn = true;
+      hero.bonusNextRoll = 0;
+      pushStory('player', `💬 ${hero.name}: ${ctx.text || `I use my ${hero.skill}!`}`);
+      const spot = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'song', kind: 'spec', sfx: 'song' };
+      if (val < 4) {
+        hero.bonusNextRoll = 1;
+        pushStory('gm', `🎲 ${hero.name} rolled a ${val}. So close! Now you know what to do better: +1 die on your next roll.`);
+        showEffect({ ...spot, label: '+1 🎲 next!' });
+        return;
+      }
+      const great = val === 6, wow = great ? 'WOW, a 6!' : `A ${val} works!`;
+      const idea = ctx.idea === 'find' && state.roomFlags.found ? 'cheer' : ctx.idea;   // the treasure is gone already
+      if (idea === 'find') { findSomething(hero, great); return; }
+      if (idea === 'distract') {
+        const awake = state.monsters.filter(m => m.hp > 0 && !m.stunned)
+          .sort((a, b) => dist(hero.x, hero.y, a.x, a.y) - dist(hero.x, hero.y, b.x, b.y)).slice(0, great ? 2 : 1);
+        awake.forEach(m => {
+          m.stunned = true; m.distracted = true;
+          showEffect({ targetId: m.id, x: m.x, y: m.y, style: 'song', label: '❓', kind: 'spec', sfx: 'song' });
+        });
+        pushStory('gm', awake.length
+          ? `🎲 ${wow} ${awake.map(plainName).join(' and ')} ${awake.length > 1 ? 'turn' : 'turns'} to look, and will miss the next turn!`
+          : `🎲 ${wow} But every monster is already looking the other way!`);
+        return;
+      }
+      if (idea === 'hide') {
+        hero.hidden = true;
+        if (great) hero.bonusNextRoll = 2;
+        pushStory('gm', `🎲 ${wow} ${hero.name} slips out of sight. Monsters will look for somebody else this round${great ? ', and the surprise gives +2 dice on the next roll' : ''}!`);
+        showEffect({ ...spot, label: 'HIDDEN! 🫥' });
+        return;
+      }
+      if (idea === 'protect') {
+        state.party.forEach(h => { h.braced = Math.max(h.braced || 0, great ? 2 : 1); });
+        pushStory('gm', `🎲 ${wow} The family stands together! Everyone gets +${great ? 2 : 1} Armor ${great ? 'dice' : 'die'} until the monsters have had their turn!`);
+        showEffect({ ...spot, style: 'block', label: `🛡️ +${great ? 2 : 1}!` });
+        return;
+      }
+      hero.bonusNextRoll = 2;
+      if (great) state.party.forEach(h => { if (h.id !== hero.id) h.bonusNextRoll = (h.bonusNextRoll || 0) + 1; });
+      pushStory('gm', `🎲 ${wow} ${hero.name} is fired up: +2 dice on the next roll${great ? ', and everyone else gets +1' : ''}!`);
+      showEffect({ ...spot, label: '+2 🎲!' });
+    }
+
+    // With a Gemini key the Game Master also tells the idea as a little story.
+    async function narrateIdea(text) {
+      const result = [...state.storyLog].reverse().find(e => e.who === 'gm')?.text;
+      const mons = state.monsters.filter(m => m.hp > 0).map(m => m.name).join(', ');
+      const reply = await callGemini(
+        'You are the warm, playful Game Master of a Hero Kids game for young children. Describe what just happened in 1 or 2 short, funny, exciting sentences. Do not change the result, invent new effects, or start with a name.',
+        `Monsters: ${mons}. The hero's idea: "${text}". The result: ${result}`);
+      if (reply) act(() => pushStory('gm', `🧙‍♂️ ${reply}`));
+    }
+
     window.openSkillCheckModal = () => {
+      if (fightIsOn()) {   // in a fight the skill does something
+        const acting = actingHero();
+        const mine = !acting || (state.viewMode === 'ipad' && acting.memberId !== shownMemberId()) ? null : acting;
+        if (!mine) { if (acting) showToast(`It's ${acting.name}'s turn right now!`); return; }
+        if (mine.actedThisTurn) { showToast(`${mine.name} already did something this turn!`); return; }
+        openIdeaModal(mine, SKILL_IDEAS[mine.skill] || 'cheer', '');
+        return;
+      }
       const hero = state.viewMode === 'ipad' || isKidDevice()
         ? state.party.find(h => h.memberId === shownMemberId())
         : (state.party[state.activeHeroIdx] || state.party[0]);
@@ -5636,7 +5987,7 @@
       openDiceModal({
         type: 'skill', heroId: hero.id,
         title: `${hero.name}'s Skill Check (${hero.skill})`,
-        desc: `Roll ${1 + hero.dice + bonus} physical dice${bonus ? ` (includes Heroic Song +${bonus}d6!)` : ''} and tap your HIGHEST number (4=Easy, 5=Med, 6=Hard):`,
+        desc: `Roll ${1 + hero.dice + bonus} physical dice${bonus ? ` (includes bonus +${bonus}!)` : ''} and tap your HIGHEST number (4=Easy, 5=Med, 6=Hard):`,
         allowCancel: true
       });
     };
@@ -5690,7 +6041,7 @@
       openDiceModal({
         type: 'defense', defenseId: d.id, heroId: hero.id,
         title: mon.isDonut ? `Donut does a grumpy paw-bap at ${hero.name}!` : `${mon.name} attacks ${hero.name}!`,
-        desc: `GM rolled ${d.monsterRoll}! ${hero.name}, roll ${d.armorDice} Armor dice${d.knightGuard ? ' (Knight Guard +1!)' : ''} and tap your HIGHEST number:`,
+        desc: `GM rolled ${d.monsterRoll}! ${hero.name}, roll ${d.armorDice} Armor dice${d.knightGuard ? ' (Knight Guard +1!)' : ''}${d.braced ? ` (standing together +${d.braced}!)` : ''} and tap your HIGHEST number:`,
         allowCancel: false
       });
     }
@@ -5734,12 +6085,50 @@
     window.submitPhysicalRoll = (val) => {
       const ctx = currentDiceContext;
       if (!ctx) return;
-      const resolve = { skill: finishSkillCheck, attack: finishAttack, 'multi-attack': finishMultiAttack, defense: finishDefense }[ctx.type];
+      const resolve = { skill: finishSkillCheck, attack: finishAttack, 'multi-attack': finishMultiAttack, defense: finishDefense, idea: finishIdea }[ctx.type];
       // Save first, then close: closing may bring up the next block
       currentDiceContext = null;
-      act(() => resolve(ctx, val));
+      const counted = act(() => resolve(ctx, val));
       closeDiceModal();
+      if (ctx.type === 'idea' && counted) {
+        if (state.voiceMode === 'auto') readLatestAloud();
+        if (ctx.text) narrateIdea(ctx.text);
+      }
     };
+
+    // Used inside act(): takes 1 Heart off a monster and plays out whatever that sets off.
+    // Returns what to add to the story.
+    function hurtMonster(mon) {
+      mon.hp = Math.max(0, mon.hp - 1);
+      if (mon.hp === 0) { knockOut(mon); return ''; }
+      let extra = '';
+      if (has(mon, 'calls') && !mon.called && mon.hp <= Math.ceil(mon.maxHp / 2)) {
+        const spot = freeSquares().sort((a, b) => dist(...a, mon.x, mon.y) - dist(...b, mon.x, mon.y))[0];
+        mon.called = true;
+        if (spot) {
+          state.monsters.push({ ...mon.helper, x: spot[0], y: spot[1], id: `${mon.id}-help`, stunned: false });
+          extra += ` 📣 "Help!" ${plainName(mon)} calls, and a ${mon.helper.name} comes running!`;
+        }
+      }
+      if (has(mon, 'blinks')) {
+        // Never so far that the heroes cannot reach it on their next move
+        const away = ([x, y]) => Math.min(...state.party.filter(h => h.hp > 0).map(h => dist(x, y, h.x, h.y)));
+        const spots = freeSquares().filter(p => away(p) >= 2 && away(p) <= 4);
+        if (spots.length) {
+          [mon.x, mon.y] = spots[Math.floor(rememberedRandom() * spots.length)];
+          extra += ` ✨ Pop! ${plainName(mon)} vanishes and appears somewhere else!`;
+        }
+      }
+      return extra;
+    }
+    const plainName = mon => mon.name.replace(' (Boss)', '');
+    function freeSquares() {
+      const out = [];
+      for (let x = 0; x < state.gridCols; x++) for (let y = 0; y < state.gridRows; y++) {
+        if (!isBlockedTerrain(x, y) && !isOccupied(x, y)) out.push([x, y]);
+      }
+      return out;
+    }
 
     // Each finish* function runs inside act() and returns false if the roll no longer counts.
     function finishSkillCheck(ctx, val) {
@@ -5748,7 +6137,7 @@
       const hadSong = roller.bonusNextRoll > 0;
       roller.bonusNextRoll = 0;
       const msg = val >= 5
-        ? `🎲 ${roller.name} rolled a ${val}${hadSong ? ' (with Heroic Song!)' : ''}! Great success!`
+        ? `🎲 ${roller.name} rolled a ${val}${hadSong ? ' (with a bonus!)' : ''}! Great success!`
         : (val === 4 ? `🎲 ${roller.name} rolled a 4! Easy check passed!` : `🎲 ${roller.name} rolled a ${val}—close try! Tell the GM what happens next.`);
       pushStory('gm', msg);
       if (state.viewMode === 'ipad') showToast(msg);
@@ -5760,7 +6149,7 @@
       if (!hero || hero.actedThisTurn || !mon) return false;
       hero.actedThisTurn = true;
       hero.bonusNextRoll = 0;
-      const def = rollDicePool(mon.armor);
+      const def = rollDicePool(monsterArmor(mon));
       const pet = ctx.isPower ? getRangerPet(hero.memberId, hero.classId) : null;
       const attacker = pet ? pet.name : hero.name;
       const hitDelay = pet ? PET_LEAP_MS : 0;   // the hit lands when the animal does
@@ -5768,11 +6157,14 @@
       const fxStyle = mon.isDonut ? 'purr' : getClassEffectStyle(hero.classId, !!ctx.isPower);
       const hitSfx = mon.isDonut ? 'purr' : (fxStyle === 'lightning' ? 'lightning' : (fxStyle === 'fire' || fxStyle === 'smoke' ? 'fire' : (fxStyle === 'heavy-cleave' ? 'heavy' : (fxStyle === 'song' ? 'song' : 'slash'))));
 
-      if (val >= def.best) {
-        mon.hp = Math.max(0, mon.hp - 1);
+      // An adopted pet turns one blocked attack per room into a hit
+      const petHelp = val < def.best && hero.pet && !hero.petUsed && !mon.isDonut;
+      if (petHelp) hero.petUsed = true;
+      if (val >= def.best || petHelp) {
+        const hitX = mon.x, hitY = mon.y;
+        const surprise = hurtMonster(mon);
         const isKo = mon.hp === 0;
-        if (isKo) knockOut(mon);
-        let extra = '';
+        let extra = petHelp ? ` 🐾 ${hero.name}'s ${hero.pet} jumped in to help!` : '';
         let specLabel = mon.isDonut ? (isKo ? 'PURRRR! 😻' : 'HISS! -1 😾') : (isKo ? 'KO! 💥' : '-1 ❤️');
         let healedAlly = null;
 
@@ -5786,7 +6178,7 @@
         if (!mon.isDonut && hero.classId === 'brawler' && mon.hp > 0) {
           const dx = Math.sign(mon.x - hero.x), dy = Math.sign(mon.y - hero.y);
           const nx = mon.x + dx, ny = mon.y + dy;
-          if (nx >= 0 && nx < state.gridCols && ny >= 0 && ny < state.gridRows && !isBlockedTerrain(nx, ny) && !isOccupied(nx, ny)) {
+          if (mon.x === hitX && mon.y === hitY && nx >= 0 && nx < state.gridCols && ny >= 0 && ny < state.gridRows && !isBlockedTerrain(nx, ny) && !isOccupied(nx, ny)) {
             mon.x = nx; mon.y = ny; extra += ` 🐉 Knockback pushed ${mon.name} back!`; specLabel = 'PUSH! -1 ❤️';
           }
         }
@@ -5795,11 +6187,11 @@
             ? `😻 ${attacker} gently boops Donut (rolled ${val})—and Donut gives up acting tough, curling up into a purring tortoiseshell ball!`
             : `😾 ${attacker} distracts Donut (rolled ${val} vs ${def.best})! Donut hisses: "Ha! Fighting won't work—and definitely do NOT pet my chin!" (${mon.hp} Grumpiness left)`);
         } else {
-          pushStory('gm', `${pet ? `${pet.emoji} CHOMP! ${attacker} bites ${mon.name}! ${hero.name} rolled ${val} vs Armor ${def.best}!` : `💥 HIT! ${hero.name} rolled ${val} vs ${mon.name}'s Armor ${def.best}!`} ${isKo ? `${mon.name} is KO'd!` : `${mon.name} has ${mon.hp} ❤️ left.`}${extra}`);
+          pushStory('gm', `${pet ? `${pet.emoji} CHOMP! ${attacker} bites ${mon.name}! ${hero.name} rolled ${val} vs Armor ${def.best}!` : `💥 HIT! ${hero.name} rolled ${val} vs ${mon.name}'s Armor ${def.best}!`}${petHelp ? extra : ''} ${isKo ? `${mon.name} is KO'd!` : `${mon.name} has ${mon.hp} ❤️ left.`}${petHelp ? '' : extra}${surprise}`);
         }
         showEffect({
-          targetId: mon.id, x: mon.x, y: mon.y,
-          style: fxStyle, label: specLabel, kind: mon.isDonut ? 'heal' : (isKo || val === 6 ? 'spec' : 'hit'),
+          targetId: mon.id, x: hitX, y: hitY,
+          style: fxStyle, label: petHelp ? `${hero.pet}! -1 ❤️` : specLabel, kind: mon.isDonut ? 'heal' : (isKo || val === 6 ? 'spec' : 'hit'),
           sfx: isKo ? (mon.isDonut ? 'purr' : 'ko') : hitSfx,
           isKo, gridShake: !!(mon.isBoss && !mon.isDonut || val === 6 || hero.classId === 'brute')
         }, hitDelay);
@@ -5827,13 +6219,13 @@
       ctx.targets.forEach((tid, idx) => {
         const mon = state.monsters.find(m => m.id === tid);
         if (!mon || mon.hp <= 0) return;
-        const def = rollDicePool(mon.armor);
+        const def = rollDicePool(monsterArmor(mon));
         if (val >= def.best) {
-          mon.hp = Math.max(0, mon.hp - 1);
+          const hitX = mon.x, hitY = mon.y;
+          const surprise = hurtMonster(mon);
           const isKo = mon.hp === 0;
-          if (isKo) knockOut(mon);
-          results.push(`${mon.name} HIT!`);
-          showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: mon.isDonut ? 'purr' : fxStyle, label: isKo ? 'KO! 💥' : '-1 ❤️', kind: isKo ? 'spec' : 'hit', sfx: isKo ? 'ko' : hitSfx, isKo, gridShake: !!(mon.isBoss || val === 6) }, idx * 180);
+          results.push(`${mon.name} HIT!${surprise}`);
+          showEffect({ targetId: mon.id, x: hitX, y: hitY, style: mon.isDonut ? 'purr' : fxStyle, label: isKo ? 'KO! 💥' : '-1 ❤️', kind: isKo ? 'spec' : 'hit', sfx: isKo ? 'ko' : hitSfx, isKo, gridShake: !!(mon.isBoss || val === 6) }, idx * 180);
         } else {
           results.push(`${mon.name} blocked (${def.best})`);
           showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' }, idx * 180);
@@ -5856,7 +6248,7 @@
         }
         const hitText = mon.isDonut
           ? `😾 Bap-bap! Tiny Donut swats ${hero.name}'s boot with her velvet paw (${d.monsterRoll} vs ${val})! "No pets!" ${hero.name} has ${hero.hp} ❤️ left.${extra}`
-          : `😬 Ouch! ${mon.name} rolled ${d.monsterRoll} vs ${hero.name}'s Armor ${val}! ${hero.name} has ${hero.hp} ❤️ left.${extra}`;
+          : `😬 Ouch! ${mon.name} rolled ${d.monsterRoll} vs ${hero.name}'s Armor ${val}! ${hero.name} has ${hero.hp} ❤️ left.${extra}${hitTrick(mon, hero)}`;
         pushStory('gm', hitText);
         checkSecondWind();
         defFx = {
@@ -5869,7 +6261,39 @@
         defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' };
       }
       showEffect(defFx);
+      const also = (d.also || []).filter(id => state.party.some(h => h.id === id && h.hp > 0));
+      if (also.length) { startAttack(mon, state.party.find(h => h.id === also[0]), d.queue, also.slice(1)); return; }
+      if (has(mon, 'overheat')) { mon.hot = true; pushStory('gm', `♨️ Hisss! ${plainName(mon)} overheats. Its armor is down, so hit it now!`); }
       runMonsterTurn(d.queue);
+    }
+
+    // Used inside act(): what else happens to a hero when this monster's attack lands.
+    function hitTrick(mon, hero) {
+      let extra = '';
+      if (hero.hp <= 0) return extra;
+      if (has(mon, 'freezes') || has(mon, 'sticky') || has(mon, 'vines')) {
+        hero.slowed = true;
+        extra += has(mon, 'freezes') ? ` 🥶 Brrr! ${hero.name} can only move 2 squares next turn!` : ` 🌿 ${hero.name} is all tangled up and can only move 2 squares next turn!`;
+      }
+      if (has(mon, 'pushes') || has(mon, 'charges')) {
+        const nx = hero.x + Math.sign(hero.x - mon.x), ny = hero.y + Math.sign(hero.y - mon.y);
+        if (nx >= 0 && ny >= 0 && nx < state.gridCols && ny < state.gridRows && !isBlockedTerrain(nx, ny) && !isOccupied(nx, ny)) {
+          hero.x = nx; hero.y = ny;
+          extra += ` 💫 Whoosh! ${hero.name} slides back 1 square!`;
+        }
+      }
+      return extra;
+    }
+
+    // Used inside act(): leaves the attack waiting for this hero's armor roll.
+    function startAttack(mon, target, queue, also = []) {
+      const knightGuard = state.party.some(a => a.id !== target.id && a.hp > 0 && a.classId === 'knight' && dist(a.x, a.y, target.x, target.y) <= 1);
+      const braced = target.braced || 0;
+      state.pendingDefense = {
+        id: `block-${rememberedRandom()}`, heroId: target.id, monsterId: mon.id,
+        monsterRoll: rollDicePool(mon.atk).best,
+        armorDice: target.armor + (knightGuard ? 1 : 0) + braced, knightGuard, braced, queue, also
+      };
     }
 
     function checkSecondWind() {
@@ -5890,6 +6314,7 @@
         const awake = state.monsters.filter(m => m.hp > 0);
         if (!hero || awake.length === 0) return false;
         hero.prevPos = null;
+        hero.slowed = false;
         const next = state.party.findIndex((h, i) => i > state.activeHeroIdx && h.hp > 0);
         if (next >= 0) { state.activeHeroIdx = next; return true; }
         state.turnPhase = 'monster';
@@ -5908,41 +6333,69 @@
         const mon = state.monsters.find(m => m.id === queue[0] && m.hp > 0);
         queue.shift();
         if (!mon) continue;
-        if (mon.stunned) { mon.stunned = false; pushStory('gm', `⚡ ${mon.name} is still zapped and skips its turn!`); continue; }
+        mon.hot = false;
+        if (mon.stunned) {
+          pushStory('gm', mon.distracted ? `❓ ${plainName(mon)} is still distracted and misses its turn!` : `⚡ ${mon.name} is still zapped and skips its turn!`);
+          mon.stunned = mon.distracted = false;
+          continue;
+        }
+        if (has(mon, 'windsup')) {
+          mon.resting = !mon.resting;
+          if (!mon.resting) { pushStory('gm', `🔧 Click, click, click. ${plainName(mon)} stops to wind itself up!`); continue; }
+        }
+        if (has(mon, 'regrows') && !mon.regrew && mon.hp < mon.maxHp) {
+          mon.regrew = true; mon.hp += 1;
+          pushStory('gm', `🌱 ${plainName(mon)} sprouts fresh green moss and heals 1 Heart!`);
+        }
 
-        const target = state.party.filter(h => h.hp > 0)
-          .sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y))[0];
-        if (!target) break;
-        walkMonsterToward(mon, target);
+        const standing = state.party.filter(h => h.hp > 0);
+        const seen = standing.filter(h => !h.hidden);
+        const targets = seen.length ? seen : standing;   // if everyone hides, somebody gets found
+        const nearest = () => [...targets].sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y))[0];
+        if (!targets.length) break;
+        if (has(mon, 'scared') && !mon.fled && mon.hp === 1 && mon.maxHp > 1) {
+          mon.fled = true;
+          runAway(mon, standing);
+          pushStory('gm', `😱 "Eeek!" ${plainName(mon)} runs away to catch its breath!`);
+          continue;
+        }
+        walkMonsterToward(mon, nearest());
 
-        if (dist(mon.x, mon.y, target.x, target.y) <= 1) {
-          const knightGuard = state.party.some(a => a.id !== target.id && a.hp > 0 && a.classId === 'knight' && dist(a.x, a.y, target.x, target.y) <= 1);
-          state.pendingDefense = {
-            id: `block-${rememberedRandom()}`, heroId: target.id, monsterId: mon.id,
-            monsterRoll: rollDicePool(mon.atk).best,
-            armorDice: target.armor + (knightGuard ? 1 : 0), knightGuard, queue
-          };
+        const reach = monsterReach(mon);
+        const inReach = targets.filter(h => dist(mon.x, mon.y, h.x, h.y) <= reach)
+          .sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y));
+        if (inReach.length) {
+          const hits = has(mon, 'breath') || has(mon, 'stomps') ? 2 : 1;
+          startAttack(mon, inReach[0], queue, inReach.slice(1, hits).map(h => h.id));
           return;
         }
-        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${target.name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${target.name}!`);
+        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${nearest().name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${nearest().name}!`);
       }
       state.turnPhase = 'hero';
-      state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; });
+      state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; h.hidden = false; h.braced = 0; });
       state.activeHeroIdx = Math.max(0, state.party.findIndex(h => h.hp > 0));
     }
 
+    // Where a monster could stop this turn, and how many steps away each square is.
+    function monsterStops(mon) {
+      const steps = walkable(mon.x, mon.y, monsterSteps(mon), { flies: has(mon, 'flies'), blockedBy: heroAt });
+      return [...steps].map(([key, n]) => ({ x: +key.split(',')[0], y: +key.split(',')[1], n }))
+        .filter(p => p.n === 0 || (!isBlockedTerrain(p.x, p.y) && !isOccupied(p.x, p.y)));
+    }
+
     function walkMonsterToward(mon, target) {
-      for (let step = 0; step < 3; step++) {
-        if (dist(mon.x, mon.y, target.x, target.y) <= 1) break;
-        const dx = Math.sign(target.x - mon.x), dy = Math.sign(target.y - mon.y);
-        let moved = false;
-        for (const [nx, ny] of [[mon.x + dx, mon.y + dy], [mon.x + dx, mon.y], [mon.x, mon.y + dy]]) {
-          if (nx === mon.x && ny === mon.y) continue;
-          if (nx < 0 || nx >= state.gridCols || ny < 0 || ny >= state.gridRows) continue;
-          if (!isBlockedTerrain(nx, ny) && !isOccupied(nx, ny)) { mon.x = nx; mon.y = ny; moved = true; break; }
-        }
-        if (!moved) break;
-      }
+      const reach = monsterReach(mon);
+      if (dist(mon.x, mon.y, target.x, target.y) <= reach) return;
+      const toTarget = walkable(target.x, target.y, 99, { flies: has(mon, 'flies') });
+      const cost = p => dist(p.x, p.y, target.x, target.y) <= reach ? 0 : (toTarget.get(`${p.x},${p.y}`) ?? 99);
+      const best = monsterStops(mon).sort((a, b) => cost(a) - cost(b) || a.n - b.n)[0];
+      mon.x = best.x; mon.y = best.y;
+    }
+
+    function runAway(mon, heroes) {
+      const safety = p => Math.min(...heroes.map(h => dist(p.x, p.y, h.x, h.y)));
+      const best = monsterStops(mon).sort((a, b) => safety(b) - safety(a) || a.n - b.n)[0];
+      mon.x = best.x; mon.y = best.y;
     }
 
     // -----------------------------------------------------------------------
@@ -6064,6 +6517,19 @@
     // -----------------------------------------------------------------------
     // 10. AI GAME MASTER (GEMINI 3 FLASH) + VOICE NARRATION & MIC
     // -----------------------------------------------------------------------
+    // Without a Gemini key, between fights
+    function offlineGmReply(text) {
+      if (/^gasp/i.test(text)) return 'Everybody gasps at once! A tiny tail swishes proudly. Mrow!';
+      const replies = {
+        find: 'You look high and low, but this room has no more secrets. Maybe the next one does!',
+        hide: 'You tiptoe around like shadows. The coast is clear, so the next room is waiting!',
+        protect: 'You stand back to back, shields up. Nothing would dare to come near you now!',
+        distract: 'Your voice echoes down the hall, and far away something giggles.',
+        cheer: 'The whole family cheers so loudly that dust falls from the ceiling. On to the next room!'
+      };
+      return replies[ideaFor(text)];
+    }
+
     async function askAiGm(playerMessage) {
       act(() => pushStory('player', `💬 ${playerMessage}`));
       const ep = EPISODES[state.episodeIndex];
@@ -6074,7 +6540,7 @@
       const userPrompt = `Current Episode: ${ep.num} (${ep.title}). Party: ${partySummary}. Monsters in room: ${monSummary}. Player says: "${playerMessage}". Narrate what happens next!`;
 
       const reply = await callGemini(systemPrompt, userPrompt);
-      act(() => pushStory('gm', `🧙‍♂️ ${reply || 'Brilliant idea! Roll your physical dice to see how epic that turns out!'}`));
+      act(() => pushStory('gm', `🧙‍♂️ ${reply || offlineGmReply(playerMessage)}`));
       if (state.voiceMode === 'auto') readLatestAloud();
     }
 
@@ -6084,10 +6550,10 @@
       const txt = inp.value.trim();
       if (!txt) return;
       inp.value = '';
-      askAiGm(txt);
+      if (!sayToGm(txt)) inp.value = txt;   // keep the idea until it is their turn
     };
 
-    window.sendQuickChoice = (txt) => askAiGm(txt);
+    window.sendQuickChoice = (txt) => { sayToGm(txt); };
 
     window.cycleVoiceMode = () => {
       const order = ['silent', 'button', 'auto'];
@@ -6113,7 +6579,7 @@
         const spoken = ev.results[0][0].transcript;
         const rollMatch = spoken.match(/\b([1-6])\b/);
         if (currentDiceContext && rollMatch) submitPhysicalRoll(parseInt(rollMatch[1], 10));
-        else askAiGm(spoken);
+        else if (!sayToGm(spoken)) document.getElementById('creativeInput').value = spoken;
       };
       rec.start();
     };
@@ -6198,7 +6664,9 @@
             <h3 class="text-2xl font-bold text-amber-950">${hero.name} the ${hero.className}</h3>
             <div class="text-xl">${'❤️'.repeat(Math.max(0, hero.hp))}${'🤍'.repeat(Math.max(0, hero.maxHp - hero.hp))}</div>
             <p class="text-sm font-bold text-amber-900">${hero.statType.toUpperCase()} ${hero.dice}d6 • 🛡️ Armor ${hero.armor}d6 • 🧪 ${hero.potions} Potions</p>
-            ${hero.bonusNextRoll ? `<p class="text-xs font-extrabold text-purple-700">🎵 Heroic Song Active: +${hero.bonusNextRoll}d6 on your next roll!</p>` : ''}
+            ${hero.bonusNextRoll ? `<p class="text-xs font-extrabold text-purple-700">🎵 Bonus: +${hero.bonusNextRoll} dice on your next roll!</p>` : ''}
+            ${heroStatus(hero).map(t => `<p class="text-xs font-extrabold text-purple-700">${t}</p>`).join('')}
+            ${hero.pet ? `<p class="text-xs font-bold text-emerald-700">🐾 ${hero.pet}: turns 1 blocked attack per room into a hit${hero.petUsed ? ' (resting now)' : ''}</p>` : ''}
             <p class="text-xs text-amber-900"><strong>Power:</strong> ${hero.powerName} — ${describePower(hero.memberId, hero)}</p>
           </div>
         </div>
@@ -6210,17 +6678,27 @@
       `;
     }
 
+    // Same rule as on the board: in a fight it is the hero's action, on their own turn.
+    function ipadPotionProblem(hero) {
+      if (!hero || hero.potions <= 0) return 'No potions left!';
+      if (hero.hp <= 0 && fightIsOn()) return 'Ask a friend beside you to share a potion!';
+      if (hero.hp >= hero.maxHp) return 'Your Hearts are already full. Save it for later!';
+      if (fightIsOn() && heroOnTurn(hero.id) !== hero) return 'You can drink it on your turn!';
+      if (fightIsOn() && hero.actedThisTurn) return 'You already did something this turn!';
+      return '';
+    }
     let lastIpadPotionAt = 0;
     window.ipadDrinkPotion = () => {
       if (Date.now() - lastIpadPotionAt < 700) return;   // one tap, one potion
       lastIpadPotionAt = Date.now();
       const heroId = state.party.find(h => h.memberId === shownMemberId())?.id;
+      const problem = ipadPotionProblem(state.party.find(h => h.id === heroId));
+      if (problem) { showToast(problem); return; }
       act(() => {
         const hero = state.party.find(h => h.id === heroId);
-        if (!hero || hero.potions <= 0) return false;
-        hero.potions -= 1; hero.hp = hero.maxHp;
-        pushStory('gm', `🧪 ${hero.name} drinks a Healing Potion on their iPad and heals to full Hearts!`);
-        showEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
+        if (ipadPotionProblem(hero)) return false;
+        hero.actedThisTurn = hero.actedThisTurn || fightIsOn();
+        drinkPotion(hero, hero);
       });
     };
 
@@ -6446,6 +6924,9 @@
       state.storyLog = [];
       state.storybook = [];
       state.pendingDefense = null;
+      state.bench = {};
+      state.victory = null;
+      state.roomFlags = {};
       state.storyReached = 0;
       state.currentRegionId = 'rivenshore';
       state.currentTownSpotId = 'inn';
