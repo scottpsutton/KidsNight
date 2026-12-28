@@ -983,10 +983,16 @@
     // -----------------------------------------------------------------------
     // 1. CLOUD SYNC (FIREBASE FIRESTORE WITH LOCALSTORAGE FALLBACK)
     // -----------------------------------------------------------------------
-    // 👉 TO SYNC EVERY iPAD AUTOMATICALLY: replace null below with your Firebase config, e.g.
-    //    const FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
-    //    (A Firebase web config is meant to be public. Your Firestore rules do the protecting.)
-    const FIREBASE_CONFIG = null;
+    // The family's Firebase project (kidsnight-4mtixk). A web config is meant to be public;
+    // the project's Firestore rules do the protecting.
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAwilWeNh0cESXu9OOycGLVljJNVZG5Vzo",
+      authDomain: "kidsnight-4mtixk.firebaseapp.com",
+      projectId: "kidsnight-4mtixk",
+      storageBucket: "kidsnight-4mtixk.firebasestorage.app",
+      messagingSenderId: "115960704697",
+      appId: "1:115960704697:web:3f9e2730424c398cdc3568"
+    };
 
     const FIREBASE_CDN = 'https://www.gstatic.com/firebasejs/11.6.1';
     let fs = null;               // Firestore functions, loaded only when a config exists
