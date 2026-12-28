@@ -160,6 +160,13 @@
       78%  { opacity: 1; transform: translate(-50%, -16px) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -28px) scale(0.9); }
     }
+    .pet-leap { position: fixed; z-index: 45; pointer-events: none; text-align: center; }
+    .pet-leap img { width: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(58, 38, 24, 0.45)); }
+    .pet-leap-emoji { font-size: 44px; line-height: 1.2; }
+    .pet-leap span {
+      display: inline-block; margin-top: -6px; padding: 1px 9px; border-radius: 999px; white-space: nowrap;
+      background: #3a2618; color: #fde68a; font: 700 13px 'Fredoka', sans-serif;
+    }
     .ff6-popup {
       position: absolute;
       left: 50%;
@@ -828,6 +835,7 @@
   <div id="diceModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
     <div class="parchment-card rounded-3xl max-w-md w-full p-5 text-center space-y-4 border-4 border-amber-600">
       <div>
+        <img id="diceModalPet" alt="" class="hidden w-28 h-28 mx-auto mb-2 object-contain" />
         <span id="diceModalBadge" class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-amber-200 text-amber-950">Roll Physical Dice!</span>
         <h3 id="diceModalTitle" class="text-2xl font-bold text-amber-950 mt-2">Jack Attacks Giant Rat!</h3>
         <p id="diceModalDesc" class="text-sm font-semibold text-amber-900 mt-1">Roll 2 physical dice on the table, then tap your HIGHEST number:</p>
@@ -1410,9 +1418,23 @@
       { id: 'brawler',   name: 'Brawler',   origin: 'New',      icon: '🐉', statType: 'melee',  dice: 3, armor: 1, potions: 1, range: 1, attackName: 'Dragon Claws',  powerName: 'Knockback',      powerDesc: 'On a hit, push enemy 1 sq back.',                      skill: 'Athletics',  primary: '#9a3412', secondary: '#c2410c', trim: '#fdba74' },
       { id: 'acrobat',   name: 'Acrobat',   origin: 'New',      icon: '🪶', statType: 'ranged', dice: 2, armor: 1, potions: 1, range: 6, attackName: 'Acorn Sling',   powerName: 'Scamper',        powerDesc: 'When hit, flip 2 sq away.',                            skill: 'Acrobatics', primary: '#4d7c0f', secondary: '#92400e', trim: '#fef08a' },
       { id: 'mage',      name: 'Mage',      origin: 'New',      icon: '⚡', statType: 'magic',  dice: 2, armor: 1, potions: 1, range: 4, attackName: 'Lightning Bolt', powerName: 'Zap!',          powerDesc: 'On a 6, enemy skips next move.',                       skill: 'Perception', primary: '#6d28d9', secondary: '#eab308', trim: '#fde047' },
-      { id: 'ranger',    name: 'Ranger',    origin: 'New',      icon: '🦡', statType: 'melee',  dice: 2, armor: 2, potions: 1, range: 1, attackName: 'Spear',         powerName: "Sic 'Em!",       powerDesc: 'Animal buddy bites enemy up to 4 sq away.',            skill: 'Tracking',   primary: '#4d7c4f', secondary: '#78350f', trim: '#d6c29f' },
+      { id: 'ranger',    name: 'Ranger',    origin: 'New',      icon: '🐾', statType: 'melee',  dice: 2, armor: 2, potions: 1, range: 1, attackName: 'Spear',         powerName: "Sic 'Em!",       powerDesc: 'Animal buddy bites enemy up to 4 sq away.',            skill: 'Tracking',   primary: '#4d7c4f', secondary: '#78350f', trim: '#d6c29f' },
       { id: 'bard',      name: 'Bard',      origin: 'New',      icon: '🪕', statType: 'magic',  dice: 1, armor: 2, potions: 1, range: 4, attackName: 'Lute Blast',    powerName: 'Heroic Song',    powerDesc: 'Give an ally +2 dice on their next roll.',             skill: 'Persuasion', primary: '#0f766e', secondary: '#9f1239', trim: '#fde68a' }
     ];
+
+    // Each Ranger's own animal, as drawn on their card (pictures: cards/pets/).
+    const RANGER_PETS = {
+      Jack:  { name: 'Bagel',        animal: 'cat',   emoji: '🐱', art: 'bagel' },
+      Kate:  { name: "Kate's Fox",   animal: 'fox',   emoji: '🦊', art: 'fox' },
+      Mommy: { name: "Mommy's Wolf", animal: 'wolf',  emoji: '🐺', art: 'wolf' },
+      Daddy: { name: 'Legs',         animal: 'snake', emoji: '🐍', art: 'legs' }
+    };
+    function getRangerPet(memberId, classId) { return classId === 'ranger' ? RANGER_PETS[memberId] || null : null; }
+    function petArtUrl(pet) { return `cards/pets/${pet.art}.webp`; }
+    function describePower(memberId, cls) {
+      const pet = getRangerPet(memberId, cls.classId || cls.id);
+      return pet ? `${pet.name}${pet.name.endsWith(pet.animal.slice(1)) ? '' : ` the ${pet.animal}`} bites an enemy up to 4 sq away.` : cls.powerDesc;
+    }
 
     const RIVENSHORE_NPCS = [
       { avatarType: 'ron',     name: 'Sheriff Ron',      role: 'Rivenshore Sheriff • Married to Apothecary Susan 💍', bio: 'Warm-hearted protector of Rivenshore who lives above the Apothecary with his wife Susan. Always ready with a town map, a lantern, and a cheering smile.', boon: "Sheriff's Pep Talk — Gives a hero +1 extra die on a big roll." },
@@ -3424,6 +3446,7 @@
       s.gridCols = clampInt(s.gridCols, 1, 20, 8);
       s.gridRows = clampInt(s.gridRows, 1, 20, 6);
       s.party.forEach(h => {
+        if (h.icon === '🦡') h.icon = '🐾';   // Rangers saved before each had their own animal
         h.maxHp = clampInt(h.maxHp, 1, 10, 3);
         h.hp = clampInt(h.hp, 0, h.maxHp, h.maxHp);
         h.potions = clampInt(h.potions, 0, 99);
@@ -3581,15 +3604,18 @@
     function knockOut(mon) { mon.hp = 0; actionFx.kos.push(mon.id); }
 
     // Keeps a monster that was just knocked out on the board until its animation is over.
+    const PET_LEAP_MS = 420;
+    let koDelayMs = 0;
     function markFreshKos() {
       const fx = state.lastEffect;
       if (!fx || !fx.ts || fx.ts <= lastPlayedEffectTs) return;
+      koDelayMs = (fx.list || []).some(one => one.petOf) ? PET_LEAP_MS : 0;
       (fx.kos || []).filter(id => !dyingIds.has(id)).forEach(id => {
         dyingIds.add(id);
         setTimeout(() => {
           dyingIds.delete(id);
           if (state.viewMode === 'game') renderGame();
-        }, 690);
+        }, 690 + koDelayMs);
       });
     }
 
@@ -3605,8 +3631,46 @@
       });
     }
 
+    // The Ranger's own animal springs from its hero to the monster, bites, and hops off.
+    function playPetLeap(fx) {
+      const pet = RANGER_PETS[fx.petOf];
+      const cellAt = (x, y) => document.querySelector(`[data-cell="${x},${y}"]`);
+      const from = cellAt(fx.fromX, fx.fromY)?.getBoundingClientRect(), to = cellAt(fx.toX, fx.toY)?.getBoundingClientRect();
+      if (!pet || !from || !from.width || !to) return;
+      const size = Math.max(64, from.width * 1.35);
+      const el = document.createElement('div');
+      el.className = 'pet-leap';
+      el.dataset.pet = pet.art;
+      el.style.cssText = `left:${from.left + from.width / 2 - size / 2}px;top:${from.top + from.height / 2 - size * 0.6}px;width:${size}px;`;
+      const img = new Image();
+      img.alt = pet.name;
+      img.onerror = () => { img.replaceWith(Object.assign(document.createElement('div'), { textContent: pet.emoji, className: 'pet-leap-emoji' })); };
+      img.src = petArtUrl(pet);
+      const tag = Object.assign(document.createElement('span'), { textContent: `${pet.name}!` });
+      el.append(img, tag);
+      document.body.appendChild(el);
+      const side = to.left < from.left ? 1 : -1;   // land next to the monster, so the hit can be seen
+      const dx = to.left - from.left + side * to.width * 0.75, dy = to.top - from.top, at = (x, y, extra = '') => `translate(${x}px, ${y}px) ${extra}`;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const total = PET_LEAP_MS + 900, land = PET_LEAP_MS / total;
+      const anim = el.animate(calm
+        ? [{ transform: at(dx, dy), opacity: 1 }, { transform: at(dx, dy), opacity: 1, offset: 0.85 }, { transform: at(dx, dy), opacity: 0 }]
+        : [
+          { transform: at(0, 0, 'scale(0.4)'), opacity: 0 },
+          { transform: at(0, -8, 'scale(1)'), opacity: 1, offset: land * 0.3 },
+          { transform: at(dx / 2, dy / 2 - 46, 'scale(1.15) rotate(-8deg)'), opacity: 1, offset: land * 0.7 },
+          { transform: at(dx, dy, 'scale(1.1) rotate(10deg)'), opacity: 1, offset: land },
+          { transform: at(dx, dy - 10, 'scale(1) rotate(-6deg)'), opacity: 1, offset: land + 0.1 },
+          { transform: at(dx, dy, 'scale(1.05) rotate(4deg)'), opacity: 1, offset: land + 0.2 },
+          { transform: at(dx, dy, 'scale(1)'), opacity: 1, offset: 0.85 },
+          { transform: at(dx, dy - 24, 'scale(0.7)'), opacity: 0 }
+        ], { duration: total, easing: 'ease-out', fill: 'forwards' });
+      anim.onfinish = anim.oncancel = () => el.remove();
+    }
+
     function playBattleAnimation(fx) {
       if (!fx) return;
+      if (fx.petOf) { playPetLeap(fx); return; }
       if (fx.sfx) playRetroSfx(fx.sfx);
       if (fx.gridShake) pulseAnimClass(document.getElementById('tacticalGrid'), 'ff6-grid-shake', 260);
       const animClass = fx.kind === 'heal' || fx.kind === 'spec' ? 'ff6-heal-glow' : (fx.kind === 'block' ? 'ff6-block-flash' : 'ff6-hit-shake');
@@ -3676,7 +3740,7 @@
       const statLabel = cls.statType.charAt(0).toUpperCase() + cls.statType.slice(1);
       document.getElementById('previewStats').textContent = `${cls.icon} ${statLabel} ${cls.dice}d6 • 🛡️ Armor ${cls.armor}d6 • ❤️❤️❤️ • 🧪 ${cls.potions}`;
       document.getElementById('previewAttack').innerHTML = `<strong>Attack:</strong> ${cls.attackName} (${cls.range} sq)`;
-      document.getElementById('previewPower').innerHTML = `<strong>One Cool Power:</strong> ${cls.powerName} — ${cls.powerDesc}`;
+      document.getElementById('previewPower').innerHTML = `<strong>One Cool Power:</strong> ${cls.powerName} — ${describePower(state.selectedMember, cls)}`;
       document.getElementById('previewSkill').innerHTML = `<strong>Skill:</strong> ${cls.skill}`;
       document.getElementById('addHeroBtn').textContent = `➕ Add ${state.selectedMember} as ${cls.name}`;
 
@@ -5017,7 +5081,7 @@
       document.getElementById('activeHeroBarTitle').textContent = `${hero.name} the ${hero.className}`;
       document.getElementById('activeHeroBarSub').textContent =
         kid && !myTurn ? 'Watch the board. The buttons light up when it is your turn!' :
-        `${hero.attackName} (${hero.range} sq) • Power: ${hero.powerName} — ${hero.powerDesc}`;
+        `${hero.attackName} (${hero.range} sq) • Power: ${hero.powerName} — ${describePower(hero.memberId, hero)}`;
 
       const canAct = myTurn && hero.hp > 0;
       if (!canAct && state.pendingAction) {   // the turn moved on while a square was being picked
@@ -5165,7 +5229,7 @@
               `;
             } else {
               inner = `
-                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-ko-dissolve' : ''}">
+                <div data-token-id="${mHere.id}" class="flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
                   <div class="text-xl sm:text-2xl leading-none ${mHere.stunned ? 'opacity-60' : ''}">${mHere.emoji}</div>
                   <div class="text-[9px] leading-none font-bold text-rose-700">${mHere.hp > 0 ? '❤️'.repeat(mHere.hp) : '💥'}</div>
                 </div>
@@ -5203,7 +5267,7 @@
           `;
         }
         return `
-          <div data-monster-card="${m.id}" class="relative overflow-visible bg-white rounded-xl border-2 ${m.isBoss ? 'border-rose-500 bg-rose-50/40' : 'border-amber-300'} p-2 flex items-center gap-2 ${dyingIds.has(m.id) ? 'ff6-ko-dissolve' : ''}">
+          <div data-monster-card="${m.id}" class="relative overflow-visible bg-white rounded-xl border-2 ${m.isBoss ? 'border-rose-500 bg-rose-50/40' : 'border-amber-300'} p-2 flex items-center gap-2 ${dyingIds.has(m.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
             <span class="text-2xl">${m.emoji}</span>
             <div class="min-w-0 flex-1">
               <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? '⚡' : ''}</div>
@@ -5395,7 +5459,7 @@
       if (isHealPower(hero.classId)) {
         document.getElementById('gridHint').textContent = `🟢 Tap a highlighted hero to use ${hero.powerName}!`;
       } else if (hero.classId === 'ranger') {
-        document.getElementById('gridHint').textContent = `🔴 Tap any monster up to 4 sq away for your badger's Sic 'Em! bite!`;
+        document.getElementById('gridHint').textContent = `🔴 Tap any monster up to 4 sq away and ${getRangerPet(hero.memberId, hero.classId)?.name || 'your buddy'} will bite it!`;
       } else {
         document.getElementById('gridHint').textContent = `🔴 Tap up to 2 highlighted monsters for ${hero.powerName}!`;
       }
@@ -5433,8 +5497,9 @@
         state.pendingAction = null;
         openDiceModal({
           type: 'attack', isPower: true, heroId: hero.id, targetId: mon.id,
-          title: `${hero.name}'s Badger uses Sic 'Em!`,
-          desc: `Roll ${hero.dice + (hero.bonusNextRoll || 0)} physical dice and tap your HIGHEST number:`,
+          pet: getRangerPet(hero.memberId, hero.classId),
+          title: `Sic 'Em, ${(getRangerPet(hero.memberId, hero.classId)?.name || 'buddy').replace(/^.*'s /, '')}!`,
+          desc: `${hero.name}, roll ${hero.dice + (hero.bonusNextRoll || 0)} physical dice and tap your HIGHEST number:`,
           allowCancel: true
         });
         return;
@@ -5504,6 +5569,9 @@
 
     function openDiceModal(ctx) {
       currentDiceContext = ctx;
+      const petImg = document.getElementById('diceModalPet');
+      petImg.classList.toggle('hidden', !ctx.pet);
+      if (ctx.pet) { petImg.src = petArtUrl(ctx.pet); petImg.alt = ctx.pet.name; }
       document.getElementById('diceModalTitle').textContent = ctx.title;
       document.getElementById('diceModalDesc').textContent = ctx.desc;
       document.getElementById('diceCancelBtn').classList.toggle('hidden', !ctx.allowCancel);
@@ -5603,6 +5671,10 @@
       hero.actedThisTurn = true;
       hero.bonusNextRoll = 0;
       const def = rollDicePool(mon.armor);
+      const pet = ctx.isPower ? getRangerPet(hero.memberId, hero.classId) : null;
+      const attacker = pet ? pet.name : hero.name;
+      const hitDelay = pet ? PET_LEAP_MS : 0;   // the hit lands when the animal does
+      if (pet) showEffect({ petOf: hero.memberId, fromX: hero.x, fromY: hero.y, toX: mon.x, toY: mon.y });
       const fxStyle = mon.isDonut ? 'purr' : getClassEffectStyle(hero.classId, !!ctx.isPower);
       const hitSfx = mon.isDonut ? 'purr' : (fxStyle === 'lightning' ? 'lightning' : (fxStyle === 'fire' || fxStyle === 'smoke' ? 'fire' : (fxStyle === 'heavy-cleave' ? 'heavy' : (fxStyle === 'song' ? 'song' : 'slash'))));
 
@@ -5630,25 +5702,27 @@
         }
         if (mon.isDonut) {
           pushStory('gm', isKo
-            ? `😻 ${hero.name} gently boops Donut (rolled ${val})—and Donut gives up acting tough, curling up into a purring tortoiseshell ball!`
-            : `😾 ${hero.name} distracts Donut (rolled ${val} vs ${def.best})! Donut hisses: "Ha! Fighting won't work—and definitely do NOT pet my chin!" (${mon.hp} Grumpiness left)`);
+            ? `😻 ${attacker} gently boops Donut (rolled ${val})—and Donut gives up acting tough, curling up into a purring tortoiseshell ball!`
+            : `😾 ${attacker} distracts Donut (rolled ${val} vs ${def.best})! Donut hisses: "Ha! Fighting won't work—and definitely do NOT pet my chin!" (${mon.hp} Grumpiness left)`);
         } else {
-          pushStory('gm', `💥 HIT! ${hero.name} rolled ${val} vs ${mon.name}'s Armor ${def.best}! ${isKo ? `${mon.name} is KO'd!` : `${mon.name} has ${mon.hp} ❤️ left.`}${extra}`);
+          pushStory('gm', `${pet ? `${pet.emoji} CHOMP! ${attacker} bites ${mon.name}! ${hero.name} rolled ${val} vs Armor ${def.best}!` : `💥 HIT! ${hero.name} rolled ${val} vs ${mon.name}'s Armor ${def.best}!`} ${isKo ? `${mon.name} is KO'd!` : `${mon.name} has ${mon.hp} ❤️ left.`}${extra}`);
         }
         showEffect({
           targetId: mon.id, x: mon.x, y: mon.y,
           style: fxStyle, label: specLabel, kind: mon.isDonut ? 'heal' : (isKo || val === 6 ? 'spec' : 'hit'),
           sfx: isKo ? (mon.isDonut ? 'purr' : 'ko') : hitSfx,
           isKo, gridShake: !!(mon.isBoss && !mon.isDonut || val === 6 || hero.classId === 'brute')
-        });
+        }, hitDelay);
         if (healedAlly) {
           showEffect({ targetId: healedAlly.id, targetMemberId: healedAlly.memberId, x: healedAlly.x, y: healedAlly.y, style: 'heal', label: '+1 ❤️', kind: 'heal', sfx: 'heal' }, 260);
         }
       } else {
         pushStory('gm', mon.isDonut
-          ? `😾 Donut gracefully dodges ${hero.name} (${val} vs ${def.best})! "Too slow! Just try petting me—WAIT, NO, DON'T!"`
-          : `🛡️ Clank! ${hero.name} rolled ${val}, blocked by ${mon.name}'s Armor ${def.best}!`);
-        showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' });
+          ? `😾 Donut gracefully dodges ${attacker} (${val} vs ${def.best})! "Too slow! Just try petting me—WAIT, NO, DON'T!"`
+          : (pet
+            ? `${pet.emoji} ${attacker} snaps at ${mon.name}, but its Armor ${def.best} blocks ${hero.name}'s ${val}!`
+            : `🛡️ Clank! ${hero.name} rolled ${val}, blocked by ${mon.name}'s Armor ${def.best}!`));
+        showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' }, hitDelay);
       }
     }
 
@@ -6009,7 +6083,7 @@
           <div class="text-center space-y-3">
             <div class="w-36 h-56 mx-auto rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50">${renderFullHeroSvg(memberId, cls.id)}</div>
             <h3 class="text-2xl font-bold text-amber-950">${memberId} the ${cls.name}?</h3>
-            <p class="text-sm font-bold text-amber-900">${cls.icon} ${cls.powerName}: ${cls.powerDesc}</p>
+            <p class="text-sm font-bold text-amber-900">${cls.icon} ${cls.powerName}: ${describePower(memberId, cls)}</p>
             <p class="text-xs font-bold text-amber-800">Trying this one on! Tap Add on the main screen to make it official.</p>
           </div>`;
         return;
@@ -6035,7 +6109,7 @@
             <div class="text-xl">${'❤️'.repeat(Math.max(0, hero.hp))}${'🤍'.repeat(Math.max(0, hero.maxHp - hero.hp))}</div>
             <p class="text-sm font-bold text-amber-900">${hero.statType.toUpperCase()} ${hero.dice}d6 • 🛡️ Armor ${hero.armor}d6 • 🧪 ${hero.potions} Potions</p>
             ${hero.bonusNextRoll ? `<p class="text-xs font-extrabold text-purple-700">🎵 Heroic Song Active: +${hero.bonusNextRoll}d6 on your next roll!</p>` : ''}
-            <p class="text-xs text-amber-900"><strong>Power:</strong> ${hero.powerName} — ${hero.powerDesc}</p>
+            <p class="text-xs text-amber-900"><strong>Power:</strong> ${hero.powerName} — ${describePower(hero.memberId, hero)}</p>
           </div>
         </div>
         ${heroCardMainButton(hero, isMyTurn)}
@@ -6431,6 +6505,10 @@
         ];
         return cases.map(([a, b]) => [speakableText(a), b]).filter(([a, b]) => a !== b).map(([a]) => `"${a}"`).join(', ');
       });
+      check('Every family member has their own Ranger animal', () => {
+        const pets = FAMILY_MEMBERS.map(m => getRangerPet(m.id, 'ranger'));
+        return pets.every(Boolean) && new Set(pets.map(p => p.art)).size === 4 ? '' : 'an animal is missing';
+      });
       check('Saves are safe for Firebase (no lists inside lists)', () => {
         const nested = (v, inList) => Array.isArray(v) ? inList || v.some(x => nested(x, true)) : (v && typeof v === 'object' ? Object.values(v).some(x => nested(x, false)) : false);
         const sample = buildSavePayload({ ...state, walls: [[1, 2]], obstacles: [[3, 4]] });
@@ -6483,7 +6561,10 @@
     renderSetup();
     discoverGithubArt();
     // Connect first; then fetch the small card pictures quietly in the background
-    initCloudSync().finally(() => setTimeout(() => Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k))), 1500));
+    initCloudSync().finally(() => setTimeout(() => {
+      Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
+      Object.values(RANGER_PETS).forEach(pet => { new Image().src = petArtUrl(pet); });
+    }, 1500));
   </script>
 </body>
 </html>
