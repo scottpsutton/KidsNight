@@ -2383,23 +2383,20 @@
       `;
     }
 
+    // Ron and Susan have their own pictures, without the lettering of their cards.
     function renderNpcSvg(type) {
       if (type === 'donut') return renderDonutCatSvg();
       if (type === 'ron' || type === 'susan') {
-        const info = getCardSheetInfo(type, 'ally');
-        const xShift = info.side === 'left' ? '-24.2%' : '-74.8%';
         const label = type === 'ron' ? 'Sheriff Ron — Hero Ally' : 'Apothecary Susan — Hero Ally';
         const fallback = type === 'ron'
           ? `<svg viewBox="0 0 140 160" class="card-art-fallback hidden w-full h-full"><rect width="140" height="160" fill="#fbf3df"/><text x="70" y="95" text-anchor="middle" font-size="56">⭐</text></svg>`
           : `<svg viewBox="0 0 140 160" class="card-art-fallback hidden w-full h-full"><rect width="140" height="160" fill="#fbf3df"/><text x="70" y="95" text-anchor="middle" font-size="56">🧪</text></svg>`;
         return `
           <div onclick="openCardViewer('${type}', 'ally', '${label}')" title="Tap to view full Ally Card"
-            class="card-art-wrap card-art-fade w-full h-full cursor-pointer">
+            class="card-art-wrap w-full h-full cursor-pointer">
             ${fallback}
-            <img src="${info.url}" data-alt-url="${info.fallbackUrl}" onload="handleCardArtLoad(this)" onerror="handleCardArtError(this)"
-              alt="${label}"
-              class="card-art-img"
-              style="${loadedArtUrls.has(info.url) ? "opacity: 1; transition: none; " : ""}height: 158%; top: 50%; left: 50%; transform: translate(${xShift}, -59.5%);" />
+            <img src="cards/portraits/${type}.webp" onerror="this.previousElementSibling.classList.remove('hidden'); this.remove()"
+              alt="${label}" class="absolute inset-0 w-full h-full object-cover object-top" />
           </div>
         `;
       }
@@ -6563,6 +6560,7 @@
     // Connect first; then fetch the small card pictures quietly in the background
     initCloudSync().finally(() => setTimeout(() => {
       Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
+      ['ron', 'susan'].forEach(who => { new Image().src = `cards/portraits/${who}.webp`; });
       Object.values(RANGER_PETS).forEach(pet => { new Image().src = petArtUrl(pet); });
     }, 1500));
   </script>
