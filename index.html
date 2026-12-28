@@ -7,6 +7,11 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js" />
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js" />
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js" />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -1137,6 +1142,7 @@
       state.episodeIndex = data.episodeIndex || 0;
       state.encounterIndex = data.encounterIndex || 0;
       state.party = Array.isArray(data.party) ? data.party : [];
+      state.pickPreview = data.pickPreview || null;
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
       state.gridRows = data.gridRows || 6;
@@ -1203,6 +1209,7 @@
         episodeIndex: s.episodeIndex,
         encounterIndex: s.encounterIndex,
         party: s.party,
+        pickPreview: s.pickPreview || null,
         monsters: s.monsters.map(({ dying, ...m }) => m),
         gridCols: s.gridCols,
         gridRows: s.gridRows,
@@ -1947,8 +1954,6 @@
     // 3. GITHUB CARD ART LOADER + INSTANT SVG FALLBACKS (INCLUDING DONUT!)
     // -----------------------------------------------------------------------
     const GITHUB_REPO = 'scottpsutton/KidsNight';
-    const GITHUB_RAW_BASE = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/`;
-    const GITHUB_CDN_BASE = `https://cdn.jsdelivr.net/gh/${GITHUB_REPO}@main/`;
     const CLASS_FILE_SLUGS = {
       warrior:   ['warrior'],
       brute:     ['barbarian', 'brute'],
@@ -1966,7 +1971,26 @@
       bard:      ['bard', 'lute']
     };
 
-    const discoveredArtMap = {};
+    // Small copies of the card art (about 100 KB instead of 2.6 MB each), so cards appear
+    // quickly on iPads. The code after each name is the start of the original picture's Git id:
+    // if you upload a new picture, it no longer matches and the new original is used instead.
+    const SMALL_CARDS = {
+      'ron-susan': 'edd2eadc', 'parents-acrobat': 'c8c4ccfa', 'parents-alchemist': 'b3c5833e', 'parents-brute': 'ebdec7b0',
+      'parents-bard': 'c0bc1b94', 'parents-hunter': 'e20ae2d4', 'parents-knight': 'b80de6d7', 'parents-mage': '795836f6',
+      'parents-brawler': 'cbd6600f', 'parents-paladin': '914f5bc0', 'parents-healer': '72564264', 'parents-ranger': '96138cc8',
+      'parents-rogue': 'ece4c325', 'parents-warlock': '04bac7ea', 'parents-warrior': 'a08e954f', 'kids-acrobat': '7a8e34eb',
+      'kids-alchemist': '4c5fc794', 'kids-brute': 'dceb7379', 'kids-bard': '935fe864', 'kids-hunter': 'cbd6f626',
+      'kids-knight': 'd651c3d6', 'kids-mage': '743a78ae', 'kids-brawler': 'f3ed6e6b', 'kids-paladin': '96851d5e',
+      'kids-healer': 'fac5147c', 'kids-ranger': 'df15d226', 'kids-rogue': 'c149ca08', 'kids-warlock': '6b200571',
+      'kids-warrior': '3ece2c5a'
+    };
+    const smallCardUrl = key => `cards/${key}-${SMALL_CARDS[key]}.webp`;
+    const loadedArtUrls = new Set();   // already shown once, so don't fade them in again
+
+    const discoveredArtMap = {};       // originals, or anything newer than the small copies
+    const originalArtMap = {};
+    const artKeysFound = new Set();
+    let smallCardsMissing = false;     // e.g. this file was opened without its cards folder
     const preloadedArtUrls = new Set();
     let githubArtDiag = { status: 'loading', matched: 0, totalImages: 0, sampleFiles: [], unmatchedFiles: [], error: '' };
 
@@ -1982,15 +2006,23 @@
       img.src = url;
     }
 
-    function registerDiscoveredFile(filePath, downloadUrl) {
+    function useDiscoveredArt(key, downloadUrl, gitId) {
+      artKeysFound.add(key);
+      originalArtMap[key] = downloadUrl;
+      if (gitId && SMALL_CARDS[key] && gitId.startsWith(SMALL_CARDS[key])) return;   // the small copy is current
+      discoveredArtMap[key] = downloadUrl;
+      preloadArtUrl(downloadUrl);
+    }
+
+    function registerDiscoveredFile(filePath, downloadUrl, gitId = '') {
+      if (filePath.startsWith('cards/')) return false;
       const lower = filePath.toLowerCase();
       if (!/\.(jpe?g|png|webp)$/.test(lower)) return false;
       githubArtDiag.totalImages++;
       if (githubArtDiag.sampleFiles.length < 6) githubArtDiag.sampleFiles.push(filePath);
 
       if (hasWordAlias(lower, 'ron') || hasWordAlias(lower, 'susan') || hasWordAlias(lower, 'ally') || hasWordAlias(lower, 'allies')) {
-        discoveredArtMap['ron-susan'] = downloadUrl;
-        preloadArtUrl(downloadUrl);
+        useDiscoveredArt('ron-susan', downloadUrl, gitId);
         return true;
       }
       const isKids = lower.includes('kid') || hasWordAlias(lower, 'jack') || hasWordAlias(lower, 'kate') || lower.includes('child');
@@ -2004,8 +2036,7 @@
       let matched = false;
       Object.entries(CLASS_FILE_SLUGS).forEach(([classId, aliases]) => {
         if (aliases.some(a => hasWordAlias(lower, a))) {
-          discoveredArtMap[`${prefix}-${classId}`] = downloadUrl;
-          preloadArtUrl(downloadUrl);
+          useDiscoveredArt(`${prefix}-${classId}`, downloadUrl, gitId);
           matched = true;
         }
       });
@@ -2026,7 +2057,7 @@
             if (item.type !== 'blob' || !item.path) return;
             const encodedPath = item.path.split('/').map(encodeURIComponent).join('/');
             const url = `https://raw.githubusercontent.com/${GITHUB_REPO}/${refSha}/${encodedPath}`;
-            if (registerDiscoveredFile(item.path, url)) foundAny = true;
+            if (registerDiscoveredFile(item.path, url, item.sha)) foundAny = true;
           });
         } else {
           const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents`);
@@ -2034,15 +2065,15 @@
           const files = await res.json();
           if (Array.isArray(files)) {
             files.forEach(f => {
-              if (f.name && f.download_url && registerDiscoveredFile(f.name, f.download_url)) foundAny = true;
+              if (f.name && f.download_url && registerDiscoveredFile(f.name, f.download_url, f.sha)) foundAny = true;
             });
           }
         }
 
-        githubArtDiag.matched = Object.keys(discoveredArtMap).length;
+        githubArtDiag.matched = artKeysFound.size;
         githubArtDiag.status = 'ready';
 
-        if (foundAny) {
+        if (foundAny && (smallCardsMissing || Object.keys(discoveredArtMap).length)) {   // redraw only if needed
           if (state.viewMode === 'setup') renderSetup();
           if (state.viewMode === 'story') renderStoryPrologue();
           if (state.viewMode === 'game') renderGame();
@@ -2056,31 +2087,32 @@
 
     function getCardSheetInfo(memberId, classId) {
       if (memberId === 'ron' || memberId === 'susan') {
-        const url = discoveredArtMap['ron-susan'] || `${GITHUB_RAW_BASE}ron-susan.jpeg`;
-        const fallbackUrl = url.endsWith('.jpeg') ? url.replace(/\.jpeg$/, '.jpg') : '';
+        const url = discoveredArtMap['ron-susan'] || smallCardUrl('ron-susan');
+        const fallbackUrl = originalArtMap['ron-susan'] || '';
         return { url, fallbackUrl, side: memberId === 'ron' ? 'left' : 'right' };
       }
       const isKid = memberId === 'Jack' || memberId === 'Kate';
       const prefix = isKid ? 'kids' : 'parents';
       const key = `${prefix}-${classId || 'warrior'}`;
-      const primarySlug = (CLASS_FILE_SLUGS[classId] || ['warrior'])[0];
-      const url = discoveredArtMap[key] || `${GITHUB_RAW_BASE}${prefix}-${primarySlug}.jpeg`;
-      const fallbackUrl = url.endsWith('.jpeg') ? url.replace(/\.jpeg$/, '.jpg') : '';
+      const url = discoveredArtMap[key] || smallCardUrl(key);
+      const fallbackUrl = originalArtMap[key] || '';
       const side = (memberId === 'Jack' || memberId === 'Daddy') ? 'left' : 'right';
       return { url, fallbackUrl, side };
     }
 
-    window.handleCardArtLoad = (imgEl) => { imgEl.style.opacity = '1'; };
+    window.handleCardArtLoad = (imgEl) => { imgEl.style.opacity = '1'; loadedArtUrls.add(imgEl.getAttribute('src')); };
 
     window.handleCardArtError = (imgEl) => {
+      if ((imgEl.getAttribute('src') || '').startsWith('cards/')) smallCardsMissing = true;
       const alt = imgEl.getAttribute('data-alt-url');
       if (alt && imgEl.src !== alt) {
         imgEl.removeAttribute('data-alt-url');
         imgEl.src = alt;
         return;
       }
-      if (imgEl.src.includes('raw.githubusercontent.com')) {
-        imgEl.src = imgEl.src.replace(GITHUB_RAW_BASE, GITHUB_CDN_BASE);
+      const raw = imgEl.src.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\/(.+)$/);
+      if (raw) {
+        imgEl.src = `https://cdn.jsdelivr.net/gh/${raw[1]}@${raw[2]}/${raw[3]}`;
         return;
       }
       imgEl.style.display = 'none';
@@ -2095,7 +2127,7 @@
       document.getElementById('cardViewerFrame').innerHTML = `
         <img src="${info.url}" data-alt-url="${info.fallbackUrl}" onload="handleCardArtLoad(this)" onerror="handleCardArtError(this)"
           class="card-art-img"
-          style="height: 104%; top: 50%; left: 50%; transform: translate(${xShift}, -50%);" />
+          style="${loadedArtUrls.has(info.url) ? "opacity: 1; transition: none; " : ""}height: 104%; top: 50%; left: 50%; transform: translate(${xShift}, -50%);" />
       `;
       const m = document.getElementById('cardViewerModal');
       m.classList.remove('hidden');
@@ -2181,7 +2213,7 @@
           <img src="${info.url}" data-alt-url="${info.fallbackUrl}" onload="handleCardArtLoad(this)" onerror="handleCardArtError(this)"
             alt="${memberId}"
             class="card-art-img"
-            style="height: 415%; top: 50%; left: 50%; transform: translate(${xShift}, ${yShift});" />
+            style="${loadedArtUrls.has(info.url) ? "opacity: 1; transition: none; " : ""}height: 415%; top: 50%; left: 50%; transform: translate(${xShift}, ${yShift});" />
         </div>
       `;
     }
@@ -2205,7 +2237,7 @@
           <img src="${info.url}" data-alt-url="${info.fallbackUrl}" onload="handleCardArtLoad(this)" onerror="handleCardArtError(this)"
             alt="${memberId} the ${cls.name}"
             class="card-art-img"
-            style="height: 158%; top: 50%; left: 50%; transform: translate(${xShift}, -59.5%);" />
+            style="${loadedArtUrls.has(info.url) ? "opacity: 1; transition: none; " : ""}height: 158%; top: 50%; left: 50%; transform: translate(${xShift}, -59.5%);" />
         </div>
       `;
     }
@@ -2226,7 +2258,7 @@
             <img src="${info.url}" data-alt-url="${info.fallbackUrl}" onload="handleCardArtLoad(this)" onerror="handleCardArtError(this)"
               alt="${label}"
               class="card-art-img"
-              style="height: 158%; top: 50%; left: 50%; transform: translate(${xShift}, -59.5%);" />
+              style="${loadedArtUrls.has(info.url) ? "opacity: 1; transition: none; " : ""}height: 158%; top: 50%; left: 50%; transform: translate(${xShift}, -59.5%);" />
           </div>
         `;
       }
@@ -2257,6 +2289,7 @@
       lastEffect: null,
       selectedMember: 'Jack',
       selectedClass: 'warrior',
+      pickPreview: null,
 
       episodeIndex: 0,
       encounterIndex: 0,
@@ -2964,13 +2997,27 @@
       }
     }
 
-    window.selectFamilyMember = (id) => { state.selectedMember = id; renderSetup(); };
-    window.selectClass = (id) => { state.selectedClass = id; renderSetup(); };
+    window.selectFamilyMember = (id) => {
+      state.selectedMember = id;
+      const hero = state.party.find(h => h.memberId === id);
+      if (hero) state.selectedClass = hero.classId;   // start from the class they already have
+      renderSetup();
+    };
+    window.selectClass = (id) => {
+      state.selectedClass = id;
+      const inParty = state.party.some(h => h.memberId === state.selectedMember);
+      if (inParty && !state.started) { addSelectedHeroToParty(); return; }   // before the story starts, switch right away
+      renderSetup();
+      if (!inParty) {
+        state.pickPreview = { memberId: state.selectedMember, classId: id };   // shows on that player's iPad
+        saveToCloud();
+      }
+    };
 
     window.addSelectedHeroToParty = () => {
-      if (state.party.length >= 4) { showToast('Party is full (max 4 heroes)!'); return; }
       const cls = CLASSES.find(c => c.id === state.selectedClass);
       const existing = state.party.findIndex(h => h.memberId === state.selectedMember);
+      if (existing < 0 && state.party.length >= 4) { showToast('Party is full (max 4 heroes)!'); return; }
       const heroObj = {
         id: 'hero-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         memberId: state.selectedMember, name: state.selectedMember,
@@ -2982,6 +3029,7 @@
       };
       if (existing >= 0) { state.party[existing] = heroObj; showToast(`Updated ${heroObj.name} to ${heroObj.className}!`); }
       else { state.party.push(heroObj); showToast(`Added ${heroObj.name} the ${heroObj.className}!`); }
+      state.pickPreview = null;
       renderSetup();
       saveToCloud();
     };
@@ -4937,6 +4985,17 @@
       document.getElementById('ipadEpisodeTitle').textContent = `Episode ${ep.num}: ${ep.title}`;
       const hero = state.party.find(h => h.memberId === state.ipadPlayerName);
       const box = document.getElementById('ipadHeroCard');
+      if (!hero && state.pickPreview?.memberId === state.ipadPlayerName && CLASSES.some(c => c.id === state.pickPreview.classId)) {
+        const cls = CLASSES.find(c => c.id === state.pickPreview.classId);
+        box.innerHTML = `
+          <div class="text-center space-y-3">
+            <div class="w-36 h-56 mx-auto rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50">${renderFullHeroSvg(state.ipadPlayerName, cls.id)}</div>
+            <h3 class="text-2xl font-bold text-amber-950">${state.ipadPlayerName} the ${cls.name}?</h3>
+            <p class="text-sm font-bold text-amber-900">${cls.icon} ${cls.powerName}: ${cls.powerDesc}</p>
+            <p class="text-xs font-bold text-amber-800">Trying this one on! Tap Add on the main screen to make it official.</p>
+          </div>`;
+        return;
+      }
       if (!hero) {
         box.innerHTML = `<div class="text-center py-8 space-y-2"><p class="text-lg font-bold text-amber-950">Waiting for ${state.ipadPlayerName} to be added on Daddy's laptop...</p><p class="text-xs text-amber-800">Room Code: <strong>${state.roomCode}</strong></p></div>`;
         return;
@@ -5351,7 +5410,8 @@
     refreshMusicButton();
     renderSetup();
     discoverGithubArt();
-    initCloudSync();
+    // Connect first; then fetch the small card pictures quietly in the background
+    initCloudSync().finally(() => setTimeout(() => Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k))), 1500));
   </script>
 </body>
 </html>
