@@ -254,16 +254,20 @@
     }
 
     /* Interactive Brecken Vale World & Rivenshore Town Maps */
-    .map-hotspot {
-      cursor: pointer;
+    /* The outer <g> holds each pin's position; only the inner <g> scales on hover. */
+    .map-hotspot { cursor: pointer; }
+    .map-hotspot-inner {
       transition: transform 0.18s ease, filter 0.18s ease;
       transform-box: fill-box;
       transform-origin: center;
     }
-    .map-hotspot:hover {
-      transform: scale(1.1);
-      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95));
+    @media (hover: hover) {
+      .map-hotspot:hover .map-hotspot-inner {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.95));
+      }
     }
+    .map-hotspot:active .map-hotspot-inner { transform: scale(0.95); }
     @keyframes map-pulse-ring {
       0%   { transform: scale(0.9); opacity: 0.9; }
       70%  { transform: scale(1.55); opacity: 0; }
@@ -277,6 +281,25 @@
     .map-party-mover {
       transition: transform 0.65s cubic-bezier(0.34, 1.36, 0.64, 1);
       pointer-events: none;
+    }
+
+    /* iPad Safari: no double-tap zoom, no grey tap flash, no zoom-in on text boxes */
+    button, select, summary, .grid-cell, .die-btn, .map-hotspot {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (pointer: coarse) {
+      input, textarea, select { font-size: 16px !important; }
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    @keyframes end-turn-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+      50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.15), 0 0 16px rgba(245, 158, 11, 0.8); }
+    }
+    .end-turn-ready { animation: end-turn-glow 1.5s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .end-turn-ready { animation: none; box-shadow: 0 0 0 4px #f59e0b; }
     }
 
     @media print {
@@ -320,6 +343,11 @@
         <button onclick="toggleSfx()" id="sfxModeBtn"
           class="px-2.5 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 border border-amber-600 text-xs font-bold">
           🎵 SFX: On
+        </button>
+
+        <button onclick="toggleMusic()" id="musicModeBtn"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 border border-amber-600 text-xs font-bold">
+          🎼 Music: On
         </button>
 
         <button onclick="openWorldMap('overworld')" id="worldMapNavBtn"
@@ -493,6 +521,7 @@
               <button onclick="readMapLogAloud()" class="px-2 py-0.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-[11px] font-bold text-amber-950">🔊 Read</button>
             </div>
             <div id="mapExploreLog" class="flex-1 overflow-y-auto max-h-48 space-y-2 pr-1 text-xs"></div>
+            <div id="npcPromptButtons" class="hidden flex-wrap gap-1.5"></div>
             <form onsubmit="submitMapChat(event)" class="flex gap-1.5 pt-1">
               <input id="mapChatInput" type="text" placeholder="Talk to locals or inspect this place..."
                 class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-amber-700" />
@@ -603,7 +632,8 @@
           <span id="epBadge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-800 text-amber-100">Episode 1</span>
           <h2 id="encounterTitle" class="text-lg sm:text-xl font-bold text-amber-950 inline ml-2">Basement Full-O' Rats</h2>
         </div>
-        <div class="flex items-center gap-2 text-xs font-bold">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span id="musicMoodBadge" class="hidden"></span>
           <span id="turnBanner" class="px-3 py-1 rounded-full bg-amber-200 border border-amber-500 text-amber-950">Hero Turn</span>
           <button onclick="saveStoryMoment()" class="px-3 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-400 text-rose-900">
             📸 Save Moment
@@ -694,6 +724,9 @@
           <div class="flex flex-wrap gap-1.5">
             <button onclick="beginMoveAction()" id="btnMove" class="btn-blue text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
               👣 Move (4 sq)
+            </button>
+            <button onclick="undoMove()" id="btnUndoMove" class="hidden px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-500 font-bold text-xs sm:text-sm text-sky-950">
+              ↩️ Undo Move
             </button>
             <button onclick="beginAttackAction()" id="btnAttack" class="btn-wood text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
               ⚔️ Attack
@@ -802,6 +835,7 @@
           <button onclick="applyRoomCode()" class="btn-wood text-white font-bold px-4 py-2 rounded-xl text-sm">Connect</button>
         </div>
       </div>
+      <p id="syncStatusText" class="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-2"></p>
       <div class="space-y-2 pt-2 border-t border-amber-300">
         <p class="text-xs font-extrabold uppercase text-amber-800">Join as Personal iPad Player:</p>
         <div class="grid grid-cols-2 gap-2">
@@ -890,6 +924,10 @@
         <button onclick="gmReplayPrologue()" class="px-4 py-2.5 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-400 font-bold text-sm text-purple-950 text-left">
           📖 Re-read Episode Story Prologue
         </button>
+        <button onclick="runSelfTest()" class="px-4 py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 border border-indigo-400 font-bold text-sm text-indigo-950 text-left">
+          🧪 Run Automated Self-Test Suite
+        </button>
+        <div id="selfTestResults" class="hidden text-xs font-semibold text-amber-950 bg-white border border-indigo-300 rounded-xl p-3 space-y-1"></div>
         <button onclick="returnToSetup()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-400 font-bold text-sm text-stone-900 text-left">
           🛠️ Back to Party Setup
         </button>
@@ -912,8 +950,8 @@
             </div>
           </div>
           <div class="space-y-1">
-            <label for="firebaseCfgInput" class="font-bold text-amber-900 block">Firebase Config JSON (for multi-iPad cloud sync)</label>
-            <textarea id="firebaseCfgInput" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
+            <label for="firebaseCfgInput" class="font-bold text-amber-900 block">Firebase Config (for multi-iPad cloud sync)</label>
+            <textarea id="firebaseCfgInput" rows="3" placeholder='Paste the whole firebaseConfig = { ... } snippet here'
               class="w-full rounded-lg border border-amber-400 bg-white p-2 text-[11px] font-mono"></textarea>
             <div class="flex items-center justify-between gap-2">
               <span id="standaloneStatus" class="text-[11px] font-semibold text-amber-800">Saved locally on this device.</span>
@@ -942,15 +980,19 @@
   <!-- MAIN APPLICATION SCRIPT + FIREBASE CLOUD SYNC                         -->
   <!-- ===================================================================== -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
     // -----------------------------------------------------------------------
     // 1. CLOUD SYNC (FIREBASE FIRESTORE WITH LOCALSTORAGE FALLBACK)
     // -----------------------------------------------------------------------
+    // 👉 TO SYNC EVERY iPAD AUTOMATICALLY: replace null below with your Firebase config, e.g.
+    //    const FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
+    //    (A Firebase web config is meant to be public. Your Firestore rules do the protecting.)
+    const FIREBASE_CONFIG = null;
+
+    const FIREBASE_CDN = 'https://www.gstatic.com/firebasejs/11.6.1';
+    let fs = null;               // Firestore functions, loaded only when a config exists
     let db = null;
     let unsubRoom = null;
+    let firebaseStarted = false;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'hero-kids-family-vale';
 
     function setCloudStatus(online, label) {
@@ -960,46 +1002,86 @@
       if (lbl && label) lbl.textContent = label;
     }
 
+    function setSyncNote(text) {
+      ['syncStatusText', 'standaloneStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+    }
+
+    function explainCloudError(err) {
+      const code = String(err?.code || err?.message || '');
+      if (/operation-not-allowed|configuration-not-found|admin-restricted/.test(code)) return '⚠️ Almost there: turn on Anonymous sign-in in Firebase (Authentication → Sign-in method).';
+      if (/api-key/.test(code)) return '⚠️ Firebase does not recognize that apiKey. Copy the config again.';
+      if (/permission-denied/.test(code)) return '⚠️ Firebase blocked the room. Check that the Firestore rules were published.';
+      return '⚠️ Could not reach Firebase, so this device is playing on its own for now.';
+    }
+
+    function reportCloudError(err) {
+      console.warn('Cloud sync problem:', err);
+      setCloudStatus(false);
+      setSyncNote(explainCloudError(err));
+    }
+
+    // Accepts real JSON or the "const firebaseConfig = {...}" snippet Firebase shows.
+    function parseFirebaseConfig(text) {
+      const cfg = {};
+      const re = /["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId|databaseURL)["']?\s*:\s*["']([^"']+)["']/g;
+      let m;
+      while ((m = re.exec(text))) cfg[m[1]] = m[2];
+      if (!cfg.apiKey || !cfg.projectId) throw new Error('Missing apiKey or projectId');
+      return cfg;
+    }
+
     function getStoredFirebaseConfig() {
       try {
         const raw = localStorage.getItem('herokids_firebase_cfg');
-        return raw ? JSON.parse(raw) : null;
+        return raw ? parseFirebaseConfig(raw) : null;
       } catch (e) {
         return null;
       }
     }
 
     async function initCloudSync() {
+      setCloudStatus(false, `Room: ${state.roomCode}`);
+      loadFromLocal();
       try {
         let cfg = null;
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
         } else {
-          cfg = getStoredFirebaseConfig();
+          cfg = getStoredFirebaseConfig() || FIREBASE_CONFIG;
         }
-
-        if (cfg && cfg.apiKey && cfg.projectId) {
-          const app = getApps().length ? getApps()[0] : initializeApp(cfg);
-          const auth = getAuth(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else if (!auth.currentUser) {
-            await signInAnonymously(auth);
-          }
-          db = getFirestore(app);
-          setCloudStatus(true, `Room: ${state.roomCode}`);
-          subscribeToRoom(state.roomCode);
+        if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          setSyncNote('📴 iPad sync is not set up yet. This device plays on its own and saves here.');
           return;
         }
+
+        setSyncNote('⏳ Connecting to Firebase...');
+        firebaseStarted = true;
+        // Loaded on demand so the game still runs with no internet
+        const [appMod, authMod, storeMod] = await Promise.all([
+          import(`${FIREBASE_CDN}/firebase-app.js`),
+          import(`${FIREBASE_CDN}/firebase-auth.js`),
+          import(`${FIREBASE_CDN}/firebase-firestore.js`)
+        ]);
+        const app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(cfg);
+        const auth = authMod.getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await authMod.signInWithCustomToken(auth, __initial_auth_token);
+        } else if (!auth.currentUser) {
+          await authMod.signInAnonymously(auth);
+        }
+        fs = storeMod;
+        db = fs.getFirestore(app);
+        subscribeToRoom(state.roomCode);
       } catch (err) {
-        console.warn('Cloud sync falling back to local save:', err);
+        reportCloudError(err);
       }
-      setCloudStatus(false, `Room: ${state.roomCode}`);
-      loadFromLocal();
     }
 
-    function applyIncomingState(data) {
-      if (!data || !data.updatedAt || data.updatedAt <= state.updatedAt) return;
+    function applyIncomingState(data, force = false) {
+      if (!data || !data.updatedAt || (!force && data.updatedAt <= state.updatedAt)) return;
       state.updatedAt = data.updatedAt;
       state.started = !!data.started;
       state.inStoryPrologue = !!data.inStoryPrologue;
@@ -1022,12 +1104,15 @@
       state.quickChoices = Array.isArray(data.quickChoices) ? data.quickChoices : [];
       state.storybook = Array.isArray(data.storybook) ? data.storybook : [];
       state.lastEffect = data.lastEffect || null;
+      if (!hasLoadedOnce && state.lastEffect) lastPlayedEffectTs = state.lastEffect.ts || 0;   // don't replay an old hit on page load
+      hasLoadedOnce = true;
       if (data.currentRegionId) state.currentRegionId = data.currentRegionId;
       if (data.currentTownSpotId) state.currentTownSpotId = data.currentTownSpotId;
       if (Array.isArray(data.visitedPlaces)) state.visitedPlaces = data.visitedPlaces;
 
       if (state.viewMode === 'setup') {
         renderSetup();
+        syncEpisodeSelect();
         if (state.started && state.party.length > 0) showResumeBanner();
       } else if (state.viewMode === 'map') {
         renderWorldMap();
@@ -1046,47 +1131,76 @@
     function subscribeToRoom(roomCode) {
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (!db) { loadFromLocal(); return; }
-      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
-      unsubRoom = onSnapshot(ref, (snap) => {
+      const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
+      unsubRoom = fs.onSnapshot(ref, (snap) => {
+        if (!snap.metadata.fromCache) {
+          setCloudStatus(true, `Room: ${state.roomCode}`);
+          setSyncNote(`✅ iPad sync is on. Every device in Room ${state.roomCode} updates together.`);
+        }
         if (snap.exists()) applyIncomingState(snap.data());
-      }, (err) => {
-        console.warn('Room listener warning:', err);
-      });
+        else if (!snap.metadata.fromCache && state.party.length && state.viewMode !== 'ipad') saveToCloud();
+      }, reportCloudError);
+    }
+
+    // Firestore rejects lists inside lists, so walls and obstacles are saved as { x, y }.
+    function buildSavePayload(s = state) {
+      const toXY = p => Array.isArray(p) ? { x: p[0], y: p[1] } : p;
+      return JSON.parse(JSON.stringify({
+        updatedAt: s.updatedAt,
+        started: s.started,
+        inStoryPrologue: s.inStoryPrologue,
+        storyBeatIdx: s.storyBeatIdx,
+        episodeIndex: s.episodeIndex,
+        encounterIndex: s.encounterIndex,
+        party: s.party,
+        monsters: s.monsters.map(({ dying, ...m }) => m),
+        gridCols: s.gridCols,
+        gridRows: s.gridRows,
+        walls: (s.walls || []).map(toXY),
+        obstacles: (s.obstacles || []).map(toXY),
+        turnPhase: s.turnPhase,
+        activeHeroIdx: s.activeHeroIdx,
+        storyLog: s.storyLog.slice(-30),
+        quickChoices: s.quickChoices,
+        storybook: s.storybook,
+        lastEffect: s.lastEffect || null,
+        currentRegionId: s.currentRegionId,
+        currentTownSpotId: s.currentTownSpotId,
+        visitedPlaces: s.visitedPlaces
+      }));
     }
 
     function saveToCloud() {
-      state.updatedAt = Date.now();
-      const safeWalls = (state.walls || []).map(w => Array.isArray(w) ? { x: w[0], y: w[1] } : w);
-      const safeObstacles = (state.obstacles || []).map(o => Array.isArray(o) ? { x: o[0], y: o[1] } : o);
-      const payload = JSON.parse(JSON.stringify({
-        updatedAt: state.updatedAt,
-        started: state.started,
-        inStoryPrologue: state.inStoryPrologue,
-        storyBeatIdx: state.storyBeatIdx,
-        episodeIndex: state.episodeIndex,
-        encounterIndex: state.encounterIndex,
-        party: state.party,
-        monsters: state.monsters,
-        gridCols: state.gridCols,
-        gridRows: state.gridRows,
-        walls: safeWalls,
-        obstacles: safeObstacles,
-        turnPhase: state.turnPhase,
-        activeHeroIdx: state.activeHeroIdx,
-        storyLog: state.storyLog.slice(-30),
-        quickChoices: state.quickChoices,
-        storybook: state.storybook,
-        lastEffect: state.lastEffect || null,
-        currentRegionId: state.currentRegionId,
-        currentTownSpotId: state.currentTownSpotId,
-        visitedPlaces: state.visitedPlaces
-      }));
+      validateGameState();
+      // Always newer than what we last saw, even if this iPad's clock runs slow
+      state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
+      const payload = buildSavePayload();
       try {
         localStorage.setItem(`herokids_${state.roomCode}`, JSON.stringify(payload));
       } catch (e) {}
       if (db) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
-        setDoc(ref, payload, { merge: true }).catch(err => console.warn('Cloud save error:', err));
+        const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+        fs.setDoc(ref, payload, { merge: true }).catch(reportCloudError);
+      }
+    }
+
+    // iPad taps are applied on top of the newest shared board, so a tap made at the same
+    // moment as a move on the laptop can never undo that move.
+    async function savePlayerAction(change) {
+      if (!db) { change(); saveToCloud(); return; }
+      const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+      try {
+        await fs.runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (snap.exists()) applyIncomingState(snap.data(), true);
+          change();
+          validateGameState();
+          state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
+          tx.set(ref, buildSavePayload());
+        });
+      } catch (err) {
+        reportCloudError(err);
+        showToast('That did not go through. Check the Wi-Fi and tap again!');
       }
     }
 
@@ -2116,6 +2230,8 @@
     let currentDiceContext = null;
     let resetTapArmed = false;
     let lastPlayedEffectTs = 0;
+    let hasLoadedOnce = false;
+    let monsterQueueActive = false;   // true while THIS device is running the monsters' turn
     let retroAudioCtx = null;
 
     // -----------------------------------------------------------------------
@@ -2133,7 +2249,7 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) retroAudioCtx = new AC();
       }
-      if (retroAudioCtx && retroAudioCtx.state === 'suspended') {
+      if (retroAudioCtx && retroAudioCtx.state !== 'running') {   // 'suspended', or 'interrupted' on iPad
         retroAudioCtx.resume().catch(() => {});
       }
       return retroAudioCtx;
@@ -2219,6 +2335,324 @@
           osc.stop(now + 0.48);
         }
       } catch (err) {}
+    }
+
+    // -----------------------------------------------------------------------
+    // 4C. ADAPTIVE BATTLE MUSIC (4 MOODS, ORIGINAL TUNES, NO AUDIO FILES)
+    // Notes are "pitch/length" in 16th notes; every bar adds up to 16.
+    // -----------------------------------------------------------------------
+    const MUSIC_TRACKS = {
+      normal: {
+        label: '⚔️ Battle Theme', badge: 'bg-sky-100 border-sky-400 text-sky-950', bpm: 138, loop: true,
+        chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'F G', 'C'],
+        lead: [
+          'G4/2 C5/2 E5/2 G5/4 E5/2 C5/2 D5/2',
+          'D5/4 B4/2 G4/2 B4/2 D5/2 G5/4',
+          'E5/3 D5/1 C5/2 A4/2 C5/2 E5/2 A5/4',
+          'G5/2 F5/2 E5/2 F5/2 A4/2 C5/2 F5/4',
+          'E5/2 G5/2 C6/4 B5/2 G5/2 E5/4',
+          'D5/2 G5/2 B5/4 A5/2 G5/2 D5/4',
+          'F5/2 A5/2 C6/2 A5/2 G5/2 B5/2 D6/4',
+          'C6/6 G5/2 E5/2 D5/2 C5/4'
+        ],
+        bass: '1...5...8...5...', arp: '..x...x...x...x.',
+        kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.'
+      },
+      boss: {
+        label: '🔥 Boss Showdown!', badge: 'bg-rose-100 border-rose-500 text-rose-950', bpm: 152, loop: true,
+        chords: ['Em', 'Em', 'C', 'D', 'Em', 'Am', 'F', 'B'],
+        lead: [
+          'E5/3 E5/1 G5/2 F#5/2 E5/4 B4/4',
+          'E5/3 E5/1 G5/2 A5/2 B5/8',
+          'C6/4 B5/2 A5/2 G5/4 E5/4',
+          'F#5/4 A5/2 F#5/2 D5/4 F#5/4',
+          'E5/2 B5/2 A5/2 G5/2 F#5/2 G5/2 E5/4',
+          'C6/2 B5/2 A5/2 E5/2 A5/4 C6/4',
+          'A5/2 G5/2 F5/2 C5/2 F5/4 A5/4',
+          'B5/4 A5/2 F#5/2 D#5/4 B4/2 D#5/2'
+        ],
+        bass: '1.111.111.118.5.', arp: 'x..x..x.x..x..x.',
+        kick: 'x.x...x.x.x...x.', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.'
+      },
+      peril: {
+        label: "💓 We're Losing!", badge: 'bg-orange-100 border-orange-500 text-orange-950 animate-pulse', bpm: 178, loop: true,
+        chords: ['Dm', 'Dm', 'Bb', 'A', 'Gm', 'Dm', 'Eb', 'A'],
+        lead: [
+          'D5/1 -/1 D5/1 -/1 F5/2 E5/2 D5/1 -/1 D5/1 -/1 A5/2 G#5/2',
+          'A5/2 G#5/2 A5/2 G#5/2 F5/2 E5/2 D5/2 C#5/2',
+          'D5/1 -/1 D5/1 -/1 F5/2 D5/2 Bb5/4 A5/4',
+          'C#5/2 E5/2 G5/2 E5/2 A5/2 G5/2 E5/2 C#5/2',
+          'G5/2 F#5/2 G5/2 Bb5/2 A5/2 G5/2 F5/2 E5/2',
+          'F5/2 E5/2 F5/2 A5/2 D6/4 A5/4',
+          'Eb5/2 G5/2 Bb5/2 G5/2 Eb6/4 D6/4',
+          'C#6/2 A5/2 G5/2 E5/2 C#5/2 E5/2 A5/4'
+        ],
+        bass: '1.1.1.1.1.1.1.8.', arp: 'x.x.x.x.x.x.x.x.',
+        kick: 'x..x....x..x....', snare: '......x.......x.', hat: 'xxxxxxxxxxxxxxxx'
+      },
+      victory: {
+        label: '🎺 Victory Fanfare!', badge: 'bg-emerald-100 border-emerald-500 text-emerald-950', bpm: 144, loop: false,
+        chords: ['C', 'F G', 'C'],
+        lead: [
+          'G4/2 G4/1 C5/1 E5/4 C5/2 E5/2 G5/4',
+          'A5/3 G5/1 F5/2 A5/2 G5/2 B5/2 D6/4',
+          'C6/16'
+        ],
+        bass: '1...1...1...1...', arp: 'x...x...x...x...',
+        kick: 'x.......x.......', snare: '....x.......x.xx', hat: 'x.x.x.x.x.x.x.x.'
+      }
+    };
+
+    const NOTE_SEMITONES = { C: 0, 'C#': 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, Bb: 10, B: 11 };
+    const compiledTracks = {};
+    let musicEnabled = true;
+    try { musicEnabled = localStorage.getItem('herokids_music') !== 'off'; } catch (e) {}
+    let musicTimer = null;
+    let musicVoice = null;       // { mood, bus, step, nextTime }
+    let musicMaster = null;
+    let musicNoiseBuf = null;
+    let musicPulseWave = null;
+    let lastFanfareKey = null;   // so the fanfare plays once per cleared room
+
+    function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    function noteToMidi(name) {
+      const m = /^([A-G](?:#|b)?)(\d)$/.exec(name);
+      return m ? NOTE_SEMITONES[m[1]] + 12 * (parseInt(m[2], 10) + 1) : null;
+    }
+
+    function compileTrack(mood) {
+      if (compiledTracks[mood]) return compiledTracks[mood];
+      const t = MUSIC_TRACKS[mood];
+      const lead = {};
+      t.lead.forEach((bar, b) => {
+        let pos = b * 16;
+        bar.split(' ').forEach(tok => {
+          const [pitch, len] = tok.split('/');
+          const midi = noteToMidi(pitch);
+          if (midi !== null) lead[pos] = { midi, len: +len };
+          pos += +len;
+        });
+      });
+      const chordAt = t.chords.map(c => {
+        const parts = c.split(' ').map(name => {
+          const minor = name.endsWith('m');
+          const root = NOTE_SEMITONES[minor ? name.slice(0, -1) : name];
+          return { root, tones: [0, minor ? 3 : 4, 7] };
+        });
+        return [parts[0], parts[1] || parts[0]];
+      });
+      compiledTracks[mood] = { ...t, leadMap: lead, chordAt, steps: t.lead.length * 16, stepSec: 60 / t.bpm / 4 };
+      return compiledTracks[mood];
+    }
+
+    // Pure function: decides the mood from the battlefield alone.
+    function evaluateBattleMusicTrack(monsters = state.monsters, party = state.party) {
+      const alive = monsters.filter(m => m.hp > 0);
+      if (monsters.length > 0 && alive.length === 0) return 'victory';
+      const weak = party.filter(h => h.hp <= 1).length;
+      if (party.length > 0 && (party.some(h => h.hp <= 0) || weak * 2 >= party.length)) return 'peril';
+      if (alive.some(m => m.isBoss || m.isDonut)) return 'boss';
+      return 'normal';
+    }
+
+    function playMusicTone(ctx, out, freq, at, dur, type, vol) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      if (type === 'pulse') osc.setPeriodicWave(musicPulseWave); else osc.type = type;
+      osc.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(vol, at + 0.008);
+      g.gain.setValueAtTime(vol, at + Math.max(0.01, dur * 0.6));
+      g.gain.linearRampToValueAtTime(0.0001, at + dur);
+      osc.connect(g).connect(out);
+      osc.start(at);
+      osc.stop(at + dur + 0.02);
+    }
+
+    function playMusicDrum(ctx, out, kind, at) {
+      const g = ctx.createGain();
+      g.connect(out);
+      if (kind === 'kick') {
+        const osc = ctx.createOscillator();
+        osc.frequency.setValueAtTime(150, at);
+        osc.frequency.exponentialRampToValueAtTime(45, at + 0.11);
+        g.gain.setValueAtTime(0.5, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+        osc.connect(g);
+        osc.start(at); osc.stop(at + 0.15);
+        return;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = musicNoiseBuf;
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'highpass';
+      filt.frequency.value = kind === 'hat' ? 7000 : 1500;
+      const len = kind === 'hat' ? 0.035 : 0.11;
+      g.gain.setValueAtTime(kind === 'hat' ? 0.07 : 0.2, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + len);
+      src.connect(filt).connect(g);
+      src.start(at); src.stop(at + len + 0.01);
+    }
+
+    function scheduleMusicStep(ctx, voice, t, step, at) {
+      const pos = step % 16;
+      const [firstHalf, secondHalf] = t.chordAt[Math.floor(step / 16)];
+      const chord = pos < 8 ? firstHalf : secondHalf;
+      const finalHold = !t.loop && step >= t.steps - 16;   // last bar of the fanfare rings out
+      const note = t.leadMap[step];
+      if (note) playMusicTone(ctx, voice.bus, midiToFreq(note.midi), at, note.len * t.stepSec * 0.92, 'pulse', 0.15);
+      if (finalHold) {
+        if (pos === 0) {
+          chord.tones.forEach(s => playMusicTone(ctx, voice.bus, midiToFreq(60 + chord.root + s), at, 15 * t.stepSec, 'triangle', 0.12));
+          playMusicTone(ctx, voice.bus, midiToFreq(36 + chord.root), at, 15 * t.stepSec, 'triangle', 0.3);
+          playMusicDrum(ctx, voice.bus, 'kick', at);
+        }
+        return;
+      }
+      const bassDegree = { '1': 0, '5': 7, '8': 12 }[t.bass[pos]];
+      if (bassDegree !== undefined) playMusicTone(ctx, voice.bus, midiToFreq(36 + chord.root + bassDegree), at, t.stepSec * 1.8, 'triangle', 0.34);
+      if (t.arp[pos] === 'x') playMusicTone(ctx, voice.bus, midiToFreq(60 + chord.root + chord.tones[Math.floor(step / 2) % 3]), at, t.stepSec * 1.4, 'square', 0.035);
+      if (t.kick[pos] === 'x') playMusicDrum(ctx, voice.bus, 'kick', at);
+      if (t.snare[pos] === 'x') playMusicDrum(ctx, voice.bus, 'snare', at);
+      if (t.hat[pos] === 'x') playMusicDrum(ctx, voice.bus, 'hat', at);
+    }
+
+    function musicTick() {
+      const ctx = retroAudioCtx;
+      if (!musicVoice || !ctx) return;
+      // Dip under the narrator's voice so kids can hear the story
+      const talking = 'speechSynthesis' in window && window.speechSynthesis.speaking;
+      musicMaster.gain.setTargetAtTime(talking ? 0.12 : 0.42, ctx.currentTime, 0.12);
+
+      const t = compileTrack(musicVoice.mood);
+      if (musicVoice.nextTime < ctx.currentTime) musicVoice.nextTime = ctx.currentTime + 0.05;
+      while (musicVoice.nextTime < ctx.currentTime + 0.22) {
+        if (musicVoice.step >= t.steps) {
+          if (!t.loop) { stopBattleMusic(1.2); return; }
+          musicVoice.step = 0;
+        }
+        scheduleMusicStep(ctx, musicVoice, t, musicVoice.step, musicVoice.nextTime);
+        musicVoice.step += 1;
+        musicVoice.nextTime += t.stepSec;
+      }
+    }
+
+    function stopBattleMusic(fadeSec = 0.3) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+      if (!musicVoice) return;
+      const { bus } = musicVoice;
+      musicVoice = null;
+      const now = retroAudioCtx.currentTime;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(0, now, fadeSec / 4);
+      setTimeout(() => bus.disconnect(), fadeSec * 1000 + 300);
+    }
+
+    function startBattleMusic(mood) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      stopBattleMusic(0.3);
+      if (!musicMaster) {
+        musicMaster = ctx.createGain();
+        musicMaster.gain.value = 0.42;
+        musicMaster.connect(ctx.destination);
+        musicNoiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.2), ctx.sampleRate);
+        const d = musicNoiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const real = new Float32Array(24), imag = new Float32Array(24);
+        for (let n = 1; n < 24; n++) real[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * 0.25);
+        musicPulseWave = ctx.createPeriodicWave(real, imag);
+      }
+      const bus = ctx.createGain();
+      bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+      bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.2);
+      bus.connect(musicMaster);
+      musicVoice = { mood, bus, step: 0, nextTime: ctx.currentTime + 0.06 };
+      musicTimer = setInterval(musicTick, 50);
+      musicTick();
+    }
+
+    // Called after every board render and view change, so the mood follows the battle.
+    function updateBattleMusic() {
+      const inBattle = state.viewMode === 'game' && state.monsters.length > 0 && state.party.length > 0;
+      const mood = inBattle ? evaluateBattleMusicTrack() : null;
+      const badge = document.getElementById('musicMoodBadge');
+      if (badge) {
+        badge.classList.toggle('hidden', !mood);
+        if (mood) {
+          badge.textContent = MUSIC_TRACKS[mood].label;
+          badge.className = `px-3 py-1 rounded-full border ${MUSIC_TRACKS[mood].badge}`;
+        }
+      }
+      if (!musicEnabled || !mood || document.hidden) { stopBattleMusic(0.25); return; }
+      if (mood === 'victory') {
+        const key = state.monsters.map(m => m.id).join('|');
+        if (lastFanfareKey === key) return;
+        lastFanfareKey = key;
+      }
+      if (musicVoice && musicVoice.mood === mood) return;
+      startBattleMusic(mood);
+    }
+
+    function refreshMusicButton() {
+      const btn = document.getElementById('musicModeBtn');
+      if (btn) btn.textContent = musicEnabled ? '🎼 Music: On' : '🔇 Music: Off';
+    }
+
+    window.toggleMusic = () => {
+      musicEnabled = !musicEnabled;
+      try { localStorage.setItem('herokids_music', musicEnabled ? 'on' : 'off'); } catch (e) {}
+      refreshMusicButton();
+      updateBattleMusic();
+    };
+
+    // iPad Safari keeps audio locked until a touch. It unlocks on touch *release*,
+    // so pointerdown alone is not enough there.
+    ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev =>
+      document.addEventListener(ev, () => {
+        if (retroAudioCtx ? retroAudioCtx.state !== 'running' : (musicEnabled || state.sfxEnabled)) getAudioCtx();
+      }, { capture: true, passive: true }));
+    document.addEventListener('visibilitychange', updateBattleMusic);
+
+    // -----------------------------------------------------------------------
+    // 4D. INVARIANT GUARDIAN: quietly repairs impossible values before every
+    //     board render and every save.
+    // -----------------------------------------------------------------------
+    function clampInt(v, min, max, fallback = min) {
+      const n = Math.round(Number(v));
+      return Math.min(max, Math.max(min, v === null || v === undefined || !Number.isFinite(n) ? fallback : n));
+    }
+
+    function validateGameState(s = state) {
+      s.episodeIndex = clampInt(s.episodeIndex, 0, EPISODES.length - 1);
+      s.encounterIndex = clampInt(s.encounterIndex, 0, buildEpisodeEncounters(s.episodeIndex).length - 1);
+      s.gridCols = clampInt(s.gridCols, 1, 20, 8);
+      s.gridRows = clampInt(s.gridRows, 1, 20, 6);
+      s.party.forEach(h => {
+        h.maxHp = clampInt(h.maxHp, 1, 10, 3);
+        h.hp = clampInt(h.hp, 0, h.maxHp, h.maxHp);
+        h.potions = clampInt(h.potions, 0, 99);
+        h.bonusNextRoll = clampInt(h.bonusNextRoll, 0, 20);
+        h.x = clampInt(h.x, 0, s.gridCols - 1);
+        h.y = clampInt(h.y, 0, s.gridRows - 1);
+      });
+      s.monsters.forEach(m => {
+        m.maxHp = clampInt(m.maxHp, 1, 50, 2);
+        m.hp = clampInt(m.hp, 0, m.maxHp, m.maxHp);
+        m.x = clampInt(m.x, 0, s.gridCols - 1);
+        m.y = clampInt(m.y, 0, s.gridRows - 1);
+      });
+      s.activeHeroIdx = clampInt(s.activeHeroIdx, 0, Math.max(0, s.party.length - 1));
+      if (s.turnPhase !== 'monster') {
+        s.turnPhase = 'hero';
+        if (s.party.length && s.party[s.activeHeroIdx].hp <= 0) {
+          const after = s.party.findIndex((h, i) => i > s.activeHeroIdx && h.hp > 0);
+          const next = after >= 0 ? after : s.party.findIndex(h => h.hp > 0);
+          if (next >= 0) s.activeHeroIdx = next;
+        }
+      }
+      return s;
     }
 
     function getClassEffectStyle(classId, isPower = false) {
@@ -2330,6 +2764,10 @@
       }
     }
 
+    function escapeHtml(text) {
+      return String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     function pulseAnimClass(el, cls, ms = 550) {
       if (!el) return;
       el.classList.remove(cls);
@@ -2339,7 +2777,7 @@
     }
 
     function triggerBattleEffect(effect) {
-      const payload = { ...effect, ts: Date.now() + Math.random() };
+      const payload = { ...effect, ts: Math.max(Date.now(), lastPlayedEffectTs) + Math.random() };
       state.lastEffect = payload;
       lastPlayedEffectTs = payload.ts;
       playBattleAnimation(payload);
@@ -2390,7 +2828,8 @@
     function scheduleMonsterKoCleanup(mon) {
       mon.dying = true;
       setTimeout(() => {
-        mon.dying = false;
+        // Look it up again: a sync from an iPad may have replaced the monster list
+        [mon, state.monsters.find(m => m.id === mon.id)].forEach(m => { if (m) m.dying = false; });
         renderGame();
       }, 690);
     }
@@ -2523,6 +2962,350 @@
     };
 
     // -----------------------------------------------------------------------
+    // 5B. OPTIONAL LIVE AI + HAND-WRITTEN OFFLINE DIALOGUE FOR ALL 18 NPCS
+    // -----------------------------------------------------------------------
+    const GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3-flash-preview'];
+
+    // Returns the AI's reply, or null when there is no key, no internet, or a slow answer.
+    async function callGemini(systemPrompt, userPrompt) {
+      let apiKey = '';
+      try { apiKey = localStorage.getItem('herokids_gemini_key') || ''; } catch (e) {}
+      if (!apiKey) return null;
+      for (const model of GEMINI_MODELS) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 12000);
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: userPrompt }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] }
+            })
+          });
+          if (res.status === 404) continue;   // model retired: try the next one
+          if (!res.ok) return null;
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+        } catch (e) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      return null;
+    }
+
+    // hello: greetings (rotated) • ask: tappable questions • misc: replies to anything typed
+    // {hero} becomes the name of someone in the party.
+    const NPC_DIALOGUE = {
+      ron: {
+        hello: [
+          "Well, if it isn't Rivenshore's finest! Come in, come in. Mind the corkboard string, it goes all the way to the coat rack now.",
+          "Evening, heroes! Susan packed me two sandwiches, which means one is for {hero}. Sheriff's orders."
+        ],
+        ask: [
+          { q: "What's on your clue board?", a: "One jingle-bell, one orange-and-black whisker, and a LOT of pawprints about the size of a grape. My theory was 'very small bear.' Susan says keep thinking." },
+          { q: "How did you meet Susan?", a: "I walked into her shop with a sneeze and walked out with a tonic, a scarf and a dinner invitation. Bravest thing I ever did was say yes. Best thing, too!" },
+          { q: "Any advice for our next adventure?", a: "Stick together, share your potions, and if something tiny tells you NOT to do something... well, maybe wonder why it's so worried about it." }
+        ],
+        misc: [
+          "Hmm! I'm writing that on a card and pinning it to the board. With extra string.",
+          "Good thinking, {hero}. That's the kind of question that earns a shiny deputy badge!"
+        ]
+      },
+      susan: {
+        hello: [
+          "Oh, my favorite family! Sit, sit. The kettle's on and there are berry potions cooling by the window.",
+          "Hello, dears! {hero}, hold still, you've got a leaf in your hair. There. Now you look heroic AND tidy."
+        ],
+        ask: [
+          { q: "What's in your healing potions?", a: "Strawberries, honey, a pinch of moonmint, and one good joke whispered into the pot. Today's was: what do you call a bear with no teeth? A gummy bear!" },
+          { q: "Why are there bottles on the floor?", a: "Every morning, the same thing! Not one is broken. They've just been... pushed. Slowly. As if somebody looked me right in the eye while they did it." },
+          { q: "Is Sheriff Ron always this cheerful?", a: "Always! He sings to his lantern, you know. He thinks I can't hear it. Please don't tell him I love it." }
+        ],
+        misc: [
+          "What a lovely thing to say! Have a warm mug of honey tea while you think about it.",
+          "I'll tell Ron you said so, {hero}. He'll put it on that corkboard before supper."
+        ]
+      },
+      maeve: {
+        hello: [
+          "Welcome to the Block & Tackle! Boots on the mat, bottoms on the benches, biscuits coming right up.",
+          "There you are! I saved the cheesiest biscuit for {hero}. Don't tell my Roger."
+        ],
+        ask: [
+          { q: "Can we have cheesy biscuits?", a: "Can you! Three kinds of cheese, baked till they crackle. The fourth kind keeps vanishing off the windowsill, and the thief leaves the crumbs in a very neat pile." },
+          { q: "Is the cellar safe now?", a: "Mostly! King Rat sends thank-you notes. He says his gang only moved in because somebody small and very bossy took over their alley." },
+          { q: "Who's your strangest guest?", a: "Somebody books the sunny window seat every single afternoon. I never see them. I just find a warm, round dent in the cushion." }
+        ],
+        misc: [
+          "Ha! I like you. Have a biscuit. Have two. Growing heroes need two.",
+          "Tell me more after you've eaten, {hero}. Nobody ever solved a mystery on an empty tummy."
+        ]
+      },
+      roger: {
+        hello: [
+          "HI! I'm not stuck in anything this time! Well, my foot's in a bucket, but that's on PURPOSE.",
+          "{hero}! {hero}! Guess what I found! Okay, I lost it again. But it was REALLY good!"
+        ],
+        ask: [
+          { q: "What did you see in the cellar?", a: "Rats in little helmets! And two shiny green eyes on the top shelf that blinked reeeally slowly at me. I blinked back. I think we're friends now?" },
+          { q: "Want to be a hero someday?", a: "YES! I've got a spoon-sword, a pot-hat, and a battle cry. It's 'EXCUSE ME!' Mom says heroes should be polite." },
+          { q: "Any new clues, Roger?", a: "I followed some teeny pawprints all around the inn and they went under a box. A cardboard one. And the box went 'mrrp' and I ran away super bravely." }
+        ],
+        misc: [
+          "Whoa. I'm gonna think about that ALL day. Or till snack time.",
+          "Can I come with you? Mom says no. But can I? She's still saying no."
+        ]
+      },
+      jenkins: {
+        hello: [
+          "Eh? Who's there? Oh, sun-people! Come in, watch the third floorboard. It squeaks in B-flat.",
+          "Been underground nineteen years, {hero}. Or since Tuesday. Hard to tell without a window."
+        ],
+        ask: [
+          { q: "Know any secret passages?", a: "Forty-two! Forty-one go to the pantry. The other one goes to the pantry too, but it's scenic." },
+          { q: "How did you get lost down there?", a: "I went to fetch a turnip. One turnip! Took a left at the barrels, and next thing I knew I had a beard." },
+          { q: "Hear anything odd at night?", a: "Jingle, jingle, jingle, right past my nose, every night at three. Then a terrible gallop from one end of the tunnel to the other. For no reason at all!" }
+        ],
+        misc: [
+          "That's just what the turnip said! Wise thing, that turnip.",
+          "Speak up, young'un! Or whisper. The rats are napping."
+        ]
+      },
+      bree: {
+        hello: [
+          "Hi! Stand back a teeny bit. Okay. Tiny spark... ta-da! It only singed ONE eyebrow this time!",
+          "{hero}, you're here! I've been practicing. I can do a spark shaped like a heart. Or a potato. It's usually a potato."
+        ],
+        ask: [
+          { q: "Show us your fire magic!", a: "Ready? *Fwip!* One perfectly toasted marshmallow! The trick is to think cozy thoughts, not explodey thoughts." },
+          { q: "Is it scary having magic?", a: "It was at first. Then Susan told me every big power starts out wobbly. So now I just say 'wobbly is okay' and try again." },
+          { q: "Has anyone been sneaking around?", a: "Something little curls up next to me when I practice, because it's warm. When I try to pet it, it says 'HMPH!' and scoots exactly one inch away." }
+        ],
+        misc: [
+          "Ooh! That gives me an idea. A SAFE idea! Mostly.",
+          "You're really nice, {hero}. Want the first marshmallow?"
+        ]
+      },
+      ragnar: {
+        hello: [
+          "HA-HAAA! HUNGRY HEROES! Ragnar has stew! Ragnar ALWAYS has stew!",
+          "WELCOME! {hero}, you look like you've only had ONE breakfast! Sit! We shall fix this!"
+        ],
+        ask: [
+          { q: "What's cooking today?", a: "Honey-glazed sausages, thunder-bread, and Ragnar's famous seven-carrot soup! It has eight carrots. Ragnar got excited." },
+          { q: "Is that spoon a weapon?", a: "This is LADLE-BREAKER! She has stirred a thousand soups and bonked one very rude goose. The goose says sorry now." },
+          { q: "Has any food gone missing?", a: "TUNA! Only the tuna! Ragnar set a trap: one fish and a big net. In the morning, no fish, and somebody was NAPPING in the net!" }
+        ],
+        misc: [
+          "BEAUTIFUL WORDS! Ragnar weeps into the soup! It needed salt anyway!",
+          "Yes! NO! Maybe! Ragnar thinks best while chewing. Here, chew with me!"
+        ]
+      },
+      titus: {
+        hello: [
+          "Step up, step up! Compasses, lanterns, tall tales! The tales are free, and worth every penny!",
+          "Ah, {hero}! A customer with excellent taste and, I hope, pockets."
+        ],
+        ask: [
+          { q: "What are you selling?", a: "A spyglass that sees yesterday, a sock with a pocket, and this genuine invisible hat! ...Oh dear. I've put it down somewhere." },
+          { q: "Tell us a tall tale!", a: "In Grivland I met a giant so tall he had to kneel down to scratch his own head! He paid me in clouds. They got away." },
+          { q: "Any gossip from the road?", a: "Somebody ordered fifty empty cardboard boxes. Not the goods, just the boxes! The note was signed with a pawprint and the words 'HURRY UP.'" }
+        ],
+        misc: [
+          "A fine point! I'd offer you a discount, but then I'd have to give it to everybody.",
+          "Remarkable! I'll be telling that one in Bayhaven, and by then it'll have a dragon in it."
+        ]
+      },
+      morten: {
+        hello: [
+          "Hail, noble heroes! *clank* Forgive me, I was bowing. The knee sticks. One moment. *clonk* There!",
+          "Well met, {hero}! I have polished my shield so thoroughly that I keep saying hello to myself."
+        ],
+        ask: [
+          { q: "What makes a good knight?", a: "Kindness first, courage second, and oil on your hinges third. Anyone can swing a sword. It takes a true knight to say 'after you.'" },
+          { q: "Have you ever been scared?", a: "Often! Being brave doesn't mean you aren't scared. It means you hold a friend's hand and go anyway. Also, I don't care for moths." },
+          { q: "What do you guard out here?", a: "The Crossroads! Nothing gets past me. Except one very small someone, who sat on my foot, told me I was 'adequate,' and strolled on by." }
+        ],
+        misc: [
+          "Spoken like a true champion of the Vale! I salute you! *clang* Ow.",
+          "Most wise, {hero}. I shall have that embroidered on a cushion."
+        ]
+      },
+      mortain: {
+        hello: [
+          "Ah, visitors! Or are you memories? The Raven says visitors. CAW! 'Obviously visitors,' he says.",
+          "Welcome, welcome! Don't touch the purple one. Or the humming one. {hero}, you may touch the sofa."
+        ],
+        ask: [
+          { q: "Raven, are you really in charge?", a: "CAW! Who found his glasses? Me. Who found them on his own FACE? Also me. I run this tower. He's just here to be tall." },
+          { q: "Teach us a magic word!", a: "Say 'Please!' Powerful stuff. Opens more doors than dynamite. For stubborn doors, try 'Please' with a biscuit." },
+          { q: "What does your crystal ball show?", a: "All I see is fluff! I polished it twice before I understood. Somebody is sitting ON it. CAW! 'She says it's warm,' says the Raven." }
+        ],
+        misc: [
+          "Fascinating! I'll write that down as soon as I find my... it's behind my ear, isn't it? CAW! 'Yes.'",
+          "CAW! The Raven likes you, {hero}. He's only insulted you once, and it was a small one."
+        ]
+      },
+      bern: {
+        hello: [
+          "Ahoy there, crew! Tide's in, breeze is up, and I've only fallen in the bay once today!",
+          "Ahoy, {hero}! You've got good sea legs. I can tell, because you've got two of 'em!"
+        ],
+        ask: [
+          { q: "Can you take us sailing?", a: "Any time! My boat's called the Soggy Biscuit. She leaks a little, she creaks a lot, and she's never once let me down. Down being the bad direction, on boats." },
+          { q: "What's the biggest fish you've caught?", a: "THIS big! No, bigger! I turned round to fetch my ruler, and when I looked back there was only a tail and the sound of somebody very small burping." },
+          { q: "Are ghost ships real?", a: "Aye, there's green lanterns out past Drageskygge! But the ghosts are softies. I heard one sobbing because somebody kept knocking things off his desk." }
+        ],
+        misc: [
+          "Well, shiver me sandwiches! I never thought of it that way.",
+          "Aye, {hero}, that's just what the gulls were saying. Ruder, though."
+        ]
+      },
+      alethia: {
+        hello: [
+          "Welcome, gentle hearts. The glade has been humming all morning. It knew you were on your way.",
+          "Step softly, {hero}. The bluebells are asleep, and they get terribly giggly when you wake them."
+        ],
+        ask: [
+          { q: "Is unicorn magic real?", a: "As real as kindness, and it works the same way. The more you give away, the more you have left." },
+          { q: "What are the animals saying?", a: "The rabbits say hello. The owls say hush. The squirrels say someone very small has declared herself queen of the sunniest log, and nobody dares to argue." },
+          { q: "How can we make a shy friend?", a: "Sit close by, and don't rush. Some creatures say 'go away' when they really mean 'stay, but let me decide.' Hold out a gentle hand and wait." }
+        ],
+        misc: [
+          "What a bright thought. The fireflies are glowing a little greener because of it.",
+          "I will tell that to the oldest oak, {hero}. It loves news, but it takes a year to laugh."
+        ]
+      },
+      aubrie: {
+        hello: [
+          "Greetings, young ones. The trees told me you were near. They also told me who has been humming off-key.",
+          "Be welcome beneath my branches, {hero}. Sit anywhere, except on that mushroom. He's a duke."
+        ],
+        ask: [
+          { q: "How old is this forest?", a: "Older than the mountains' first snow. I once asked the eldest tree its birthday. It's still thinking." },
+          { q: "How do we avoid getting lost?", a: "Follow the silver moss by night and the birdsong by day. And if you're lost anyway, share a snack. Someone always turns up when there are snacks." },
+          { q: "Has anyone upset the elves?", a: "A certain tiny guest unraveled my starlight cloak, chased the end of the string for an hour, and then acted as if it had been MY idea." }
+        ],
+        misc: [
+          "You speak with an old soul, and with a little jam on your chin.",
+          "The leaves are applauding you, {hero}. That, or it's windy. I choose applause."
+        ]
+      },
+      madge: {
+        hello: [
+          "Heh heh! Come in, duckies! Tea's hot, the cauldron's only soup, and the broom is housebroken.",
+          "I knew you'd come, {hero}! I saw it in the tea leaves. Also, you're quite loud."
+        ],
+        ask: [
+          { q: "Can you tell our fortune?", a: "Let me peek in the pot... I see a great victory, a big feast, and somebody forgetting to brush their teeth. Tsk! Not naming names." },
+          { q: "What's pinecone tea like?", a: "Crunchy! Good for coughs, hiccups and Mondays. It's terrible for the teeth, so mostly we sniff it." },
+          { q: "What keeps spooky shadows away?", a: "A lantern, a song and a friend. But there's one little shadow no lantern will chase off. She just curls up under it and tells you it isn't bright enough." }
+        ],
+        misc: [
+          "Heh! Clever duckling. I'd turn you into a frog, but you'd be a waste of a good hero.",
+          "Now that's a proper witchy thought, {hero}. Have a pinecone."
+        ]
+      },
+      brin: {
+        hello: [
+          "Hi! I'm Brin! That's Saffie! We saw you coming from WAY up there! 'You walk slow,' says Saffie.",
+          "Stop right there! State your name! Oh wait, it's {hero}! Saffie, it's {hero}! Act normal!"
+        ],
+        ask: [
+          { q: "What have you spotted today?", a: "Eleven crows, two carts, a cloud shaped like a cow, and a cow shaped like a cloud! 'And the pumpkin,' says Saffie. Oh yeah! A pumpkin rolled uphill. By itself!" },
+          { q: "What's it like on a farm?", a: "You get up before the sun and everything smells like hay! 'And goat,' says Saffie. And goat. The goat's called Kevin. He ate my hat." },
+          { q: "Did you see who took the yarn?", a: "It was THIS big and it went ZOOM! 'Smaller,' says Saffie. Okay, THIS big. It had the yarn in its teeth and it was growling at it, like the yarn started it!" }
+        ],
+        misc: [
+          "That's SO cool! 'It's pretty cool,' says Saffie. She never says that!",
+          "We're telling EVERYBODY you said that, {hero}! 'Kevin first,' says Saffie."
+        ]
+      },
+      odin: {
+        hello: [
+          "HO there, little sparks! Come close to the fire. The mountain is cold, but its stories are warm.",
+          "Ah, {hero}! I have you on my list. The good one. It was close, that week with the frosting, but you made it."
+        ],
+        ask: [
+          { q: "Are you the one who brings gifts?", a: "Ho ho! I only carry them. The real gift is somebody thinking of you. The wrapping is just so it doesn't fly away." },
+          { q: "What do the dragons do up here?", a: "They nap on gold and grumble about drafts. But lately one great dragon has been fetching. Pillows, tuna, a warmer rock. Now, who gives orders to a dragon?" },
+          { q: "What was the best gift ever?", a: "I once gave a marvelous golden music box to a very small someone. She pushed the music box off the sleigh and moved into the packaging." }
+        ],
+        misc: [
+          "Wise words! I'll carve them in ice, so that they last till at least Thursday.",
+          "Your heart burns bright, {hero}. Mine too. I may also have sat on a coal."
+        ]
+      },
+      silverbeard: {
+        hello: [
+          "ARRRGH! Fear me! I be the terrible ghost of... oh, it's YOU lot! Come in, come in! Mind the ectoplasm.",
+          "Booooo! Did I scare ye, {hero}? Even a wee bit? Say yes. It's been a long century."
+        ],
+        ask: [
+          { q: "Teach us to say Arrgh!", a: "Start low in yer boots, bring it up through yer belly, and close one eye. ARRRRGH! Beautiful! Now do it at bedtime. Yer parents'll love it." },
+          { q: "What happened to your pearls?", a: "I lined up all me singing pearls on the desk. One by one, tap... tap... PLIP! On the floor! And she looked right at me the whole time!" },
+          { q: "What's it like being a ghost?", a: "Free travel, no laundry! But I can't eat biscuits. They fall straight through, and then the parrot gets 'em. He's a very round ghost parrot." }
+        ],
+        misc: [
+          "Har har! Ye've got the heart of a pirate and the manners of a duchess!",
+          "I'd shake yer hand on it, {hero}, but mine goes right through. Air-shake! Arrgh!"
+        ]
+      },
+      lucien: {
+        hello: [
+          "Welcome, brave friends of Grivland! 'Lucien, your crown is on backwards,' says Queen Isabel. So it is! Thank you, dear.",
+          "Ah, {hero}! We've heard such stories! 'Good ones,' says Queen Isabel. 'Mostly.'"
+        ],
+        ask: [
+          { q: "Are you worried about Prince Elija?", a: "We are. He was the sweetest boy, and he shared his cake with the guards. 'He still is,' says Isabel. 'Something has gotten him all mixed up. Please be gentle with him.'" },
+          { q: "What do kings and queens do all day?", a: "Wave, mostly! And sign things. 'I sign things,' says Isabel. 'He draws ducks on them.' They're very royal ducks." },
+          { q: "Any mysteries in the palace?", a: "A tiny crown is missing from the dollhouse! And a note was left on my throne: 'THIS CHAIR IS MINE NOW. BRING TUNA.' 'The handwriting was awful,' says Isabel." }
+        ],
+        misc: [
+          "Splendid! I'd knight you this minute, but Isabel has hidden the sword. 'After the lamp incident,' she says.",
+          "We're proud to know you, {hero}. 'Do come for supper,' says Queen Isabel. 'There will be ducks. Drawn ones.'"
+        ]
+      }
+    };
+
+    const npcLineCounters = {};
+    function pickNpcLine(npcId, kind) {
+      const lines = NPC_DIALOGUE[npcId]?.[kind];
+      if (!lines) return null;
+      const key = `${npcId}-${kind}`;
+      const n = npcLineCounters[key] || 0;
+      npcLineCounters[key] = n + 1;
+      return fillHeroName(lines[n % lines.length]);
+    }
+    function fillHeroName(text) {
+      const names = state.party.length ? state.party.map(h => h.name) : FAMILY_MEMBERS.map(m => m.name);
+      const name = names[Math.floor(Math.random() * names.length)];
+      return text.replace(/\{hero\}/g, name);
+    }
+
+    // Finds the best hand-written reply to something the kids typed.
+    function getOfflineNpcReply(npcId, playerText) {
+      const bank = NPC_DIALOGUE[npcId];
+      if (!bank) return null;
+      const exact = bank.ask.find(p => p.q === playerText);
+      if (exact) return fillHeroName(exact.a);
+      if (/^\s*(hi|hello|hey|howdy|greetings|good (morning|evening|day))\b/i.test(playerText)) return pickNpcLine(npcId, 'hello');
+      const common = ['what', 'your', 'have', 'does', 'with', 'that', 'this', 'they', 'about', 'like', 'tell', 'teach', 'know', 'been', 'anyone', 'always', 'today'];
+      const words = t => (t.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !common.includes(w));
+      const said = words(playerText);
+      let best = null, bestScore = 0;
+      bank.ask.forEach(p => {
+        const score = words(p.q).filter(w => said.includes(w)).length;
+        if (score > bestScore) { bestScore = score; best = p; }
+      });
+      return best ? fillHeroName(best.a) : pickNpcLine(npcId, 'misc');
+    }
+
+    // -----------------------------------------------------------------------
     // 6. STORY PROLOGUE STAGE + STARTING EPISODES
     // -----------------------------------------------------------------------
     function openEpisodePrologue() {
@@ -2542,9 +3325,25 @@
       openEpisodePrologue();
     };
 
+    function syncEpisodeSelect() {
+      document.getElementById('episodeSelect').value = String(state.episodeIndex);
+    }
+
+    // Goes back to the story, the battle, or (if this episode hasn't begun) its prologue.
+    function returnToAdventure() {
+      if (!state.inStoryPrologue && state.monsters.length === 0) openEpisodePrologue();
+      else switchView(state.inStoryPrologue ? 'story' : 'game');
+    }
+
     window.exploreWorldFromSetup = () => {
       if (state.party.length === 0) return;
-      state.episodeIndex = parseInt(document.getElementById('episodeSelect').value, 10) || 0;
+      const chosenEp = parseInt(document.getElementById('episodeSelect').value, 10) || 0;
+      if (!state.started || chosenEp !== state.episodeIndex) {
+        state.episodeIndex = chosenEp;
+        state.encounterIndex = 0;
+        state.monsters = [];
+        state.inStoryPrologue = false;
+      }
       state.started = true;
       state.returnViewFromMap = 'setup';
       openWorldMap('overworld');
@@ -2558,6 +3357,7 @@
         state.returnViewFromMap = state.viewMode;
       }
       state.mapLayer = layer;
+      activeMapNpcId = null;
       if (state.mapLog.length === 0) {
         state.mapLog.push({ who: 'gm', text: '🗺️ Welcome to the Brecken Vale! Tap any glowing landmark on the map to travel there, meet the locals, and uncover clues!' });
       }
@@ -2566,12 +3366,13 @@
 
     window.setMapLayer = (layer) => {
       state.mapLayer = layer;
+      activeMapNpcId = null;
       renderWorldMap();
     };
 
     window.returnFromWorldMap = () => {
       if (state.started) {
-        switchView(state.inStoryPrologue ? 'story' : 'game');
+        returnToAdventure();
       } else {
         switchView('setup');
       }
@@ -2581,6 +3382,7 @@
       const reg = WORLD_REGIONS.find(r => r.id === regionId);
       if (!reg) return;
       state.currentRegionId = regionId;
+      activeMapNpcId = null;
       if (!state.visitedPlaces.includes(regionId)) state.visitedPlaces.push(regionId);
       playRetroSfx('heal');
       state.mapLog.push({ who: 'gm', text: `🧭 Your family travels to ${reg.name}! ${reg.exploreNote}` });
@@ -2592,6 +3394,7 @@
       const spot = RIVENSHORE_SPOTS.find(s => s.id === spotId);
       if (!spot) return;
       state.currentTownSpotId = spotId;
+      activeMapNpcId = null;
       if (!state.visitedPlaces.includes(spotId)) state.visitedPlaces.push(spotId);
       playRetroSfx('heal');
       state.mapLog.push({ who: 'gm', text: `🏘️ You stroll over to ${spot.name}. ${spot.exploreNote}` });
@@ -2622,45 +3425,51 @@
       openEpisodePrologue();
     };
 
+    let activeMapNpcId = null;   // who the kids are chatting with on the map
+
     window.chatWithMapNpc = (npcAvatarType) => {
       const npc = RIVENSHORE_NPCS.find(n => n.avatarType === npcAvatarType);
       if (!npc) return;
-      askMapGm(`Say hello to ${npc.name} and ask what's happening around here!`, npc);
+      activeMapNpcId = npcAvatarType;
+      askMapGm(`Hello, ${npc.name}!`, () => pickNpcLine(npcAvatarType, 'hello'));
     };
 
-    async function askMapGm(playerText, forcedNpc = null) {
+    window.askNpcPrompt = (idx) => {
+      const prompt = NPC_DIALOGUE[activeMapNpcId]?.ask[idx];
+      if (prompt) askMapGm(prompt.q);
+    };
+
+    function renderNpcPrompts() {
+      const box = document.getElementById('npcPromptButtons');
+      const prompts = NPC_DIALOGUE[activeMapNpcId]?.ask;
+      box.classList.toggle('hidden', !prompts);
+      box.classList.toggle('flex', !!prompts);
+      box.innerHTML = (prompts || []).map((p, i) => `
+        <button onclick="askNpcPrompt(${i})" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-400 text-xs font-bold text-sky-950 text-left">
+          💬 ${escapeHtml(p.q)}
+        </button>`).join('');
+    }
+
+    // Uses the live AI when a Gemini key is saved, otherwise the hand-written dialogue.
+    async function askMapGm(playerText, offlineReply = null) {
       const isTown = state.mapLayer === 'town';
       const loc = isTown
         ? (RIVENSHORE_SPOTS.find(s => s.id === state.currentTownSpotId) || RIVENSHORE_SPOTS[0])
         : (WORLD_REGIONS.find(r => r.id === state.currentRegionId) || WORLD_REGIONS[0]);
-      const npcList = (loc.npcs || []).map(id => RIVENSHORE_NPCS.find(n => n.avatarType === id)).filter(Boolean);
-      const speaker = forcedNpc || npcList[0] || { name: 'Brecken Vale Guide', role: loc.name };
+      if (!activeMapNpcId) activeMapNpcId = loc.npcs[0];
+      const npcId = activeMapNpcId;
+      const speaker = RIVENSHORE_NPCS.find(n => n.avatarType === npcId);
 
       state.mapLog.push({ who: 'player', text: `💬 ${playerText}` });
       renderMapExploreLog();
 
       const partyNames = state.party.length ? state.party.map(h => `${h.name} (${h.className})`).join(', ') : 'Jack, Kate, Mommy, and Daddy';
-      const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.`;
-
-      try {
-        let apiKey = "";
-        try { apiKey = localStorage.getItem('herokids_gemini_key') || ""; } catch (e) {}
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Location: ${loc.name} (${loc.desc}). The heroes say: "${playerText}". Reply in character!` }] }],
-            systemInstruction: { parts: [{ text: systemPrompt }] }
-          })
-        });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        state.mapLog.push({ who: 'gm', text: `🗣️ ${speaker.name}: ${reply || `"Welcome to ${loc.name}, heroes! Keep your eyes peeled for adventure!"`}` });
-      } catch (e) {
-        state.mapLog.push({ who: 'gm', text: `🗣️ ${speaker.name}: "Welcome to ${loc.name}, heroes! ${loc.exploreNote}"` });
-      }
+      const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. ${speaker.bio} The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.`;
+      const live = await callGemini(systemPrompt, `Location: ${loc.name} (${loc.desc}). The heroes say: "${playerText}". Reply in character!`);
+      const reply = live || (offlineReply ? offlineReply() : getOfflineNpcReply(npcId, playerText));
+      state.mapLog.push({ who: 'gm', text: `🗣️ ${speaker.name}: ${reply}` });
       renderMapExploreLog();
+      if (state.voiceMode === 'auto') readMapLogAloud();
     }
 
     window.submitMapChat = (e) => {
@@ -2689,9 +3498,10 @@
       if (!logEl) return;
       logEl.innerHTML = state.mapLog.slice(-12).map(m =>
         m.who === 'gm'
-          ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2 font-semibold text-amber-950 leading-snug">${m.text}</div>`
-          : `<div class="bg-sky-50 border border-sky-200 rounded-xl p-1.5 font-bold text-sky-950 text-right">${m.text}</div>`
+          ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2 font-semibold text-amber-950 leading-snug">${escapeHtml(m.text)}</div>`
+          : `<div class="bg-sky-50 border border-sky-200 rounded-xl p-1.5 font-bold text-sky-950 text-right">${escapeHtml(m.text)}</div>`
       ).join('');
+      renderNpcPrompts();
       logEl.scrollTop = logEl.scrollHeight;
     }
 
@@ -2704,12 +3514,14 @@
         const visited = state.visitedPlaces.includes(r.id);
         return `
           <g class="map-hotspot" onclick="travelToWorldRegion('${r.id}')" transform="translate(${r.x}, ${r.y})">
+            <g class="map-hotspot-inner">
             ${isActiveQuest ? `<circle cx="0" cy="0" r="24" fill="none" stroke="#facc15" stroke-width="4" class="map-quest-pulse"/>` : ''}
             <circle cx="0" cy="0" r="${r.isTownHub ? 23 : 19}" fill="${isHere ? '#fef08a' : '#fffbeb'}" stroke="${r.color}" stroke-width="${isHere ? 4 : 3}"/>
             <text x="0" y="7" text-anchor="middle" font-size="${r.isTownHub ? 21 : 18}">${r.icon}</text>
             ${isActiveQuest ? `<text x="16" y="-12" font-size="14">⭐</text>` : (visited ? `<text x="14" y="-12" font-size="11">✅</text>` : '')}
             <rect x="-56" y="22" width="112" height="19" rx="7" fill="rgba(58,38,24,0.88)"/>
             <text x="0" y="35" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="800" font-family="Nunito, sans-serif">${r.name.replace(' Farmlands','').replace(' & Drageskygge','')}</text>
+            </g>
           </g>
         `;
       }).join('');
@@ -2815,12 +3627,14 @@
         const visited = state.visitedPlaces.includes(s.id);
         return `
           <g class="map-hotspot" onclick="travelToTownSpot('${s.id}')" transform="translate(${s.x}, ${s.y})">
+            <g class="map-hotspot-inner">
             ${isActiveQuest ? `<circle cx="0" cy="0" r="28" fill="none" stroke="#facc15" stroke-width="4" class="map-quest-pulse"/>` : ''}
             <rect x="-24" y="-22" width="48" height="44" rx="12" fill="${isHere ? '#fef08a' : '#fffbeb'}" stroke="${s.color}" stroke-width="${isHere ? 4 : 3}"/>
             <text x="0" y="8" text-anchor="middle" font-size="22">${s.icon}</text>
             ${isActiveQuest ? `<text x="18" y="-14" font-size="14">⭐</text>` : (visited ? `<text x="16" y="-14" font-size="11">✅</text>` : '')}
-            <rect x="-64" y="25" width="128" height="19" rx="7" fill="rgba(58,38,24,0.9)"/>
+            <rect x="${-Math.max(64, s.name.length * 3.1)}" y="25" width="${Math.max(128, s.name.length * 6.2)}" height="19" rx="7" fill="rgba(58,38,24,0.9)"/>
             <text x="0" y="38" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="800" font-family="Nunito, sans-serif">${s.name}</text>
+            </g>
           </g>
         `;
       }).join('');
@@ -2993,8 +3807,8 @@
         chatBox.classList.remove('hidden');
         chatBox.innerHTML = state.prologueChatLog.map(m =>
           m.who === 'gm'
-            ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-sm font-semibold text-amber-950">${m.text}</div>`
-            : `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-xs font-bold text-sky-950 text-right">${m.text}</div>`
+            ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-sm font-semibold text-amber-950">${escapeHtml(m.text)}</div>`
+            : `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-xs font-bold text-sky-950 text-right">${escapeHtml(m.text)}</div>`
         ).join('');
         chatBox.scrollTop = chatBox.scrollHeight;
       } else {
@@ -3048,24 +3862,8 @@
       const beat = ep.prologue[state.storyBeatIdx] || ep.prologue[0];
       const partyNames = state.party.map(h => `${h.name} (${h.className})`).join(', ');
       const systemPrompt = `You are roleplaying as ${beat.name} (${beat.role}) in the cozy town of Rivenshore during Episode ${ep.num} (${ep.title}) of a family Hero Kids RPG starring ${partyNames}. Sheriff Ron and Apothecary Susan are happily married allies. Reply warmly in character in 2 short sentences!`;
-      try {
-        let apiKey = "";
-        try { apiKey = localStorage.getItem('herokids_gemini_key') || ""; } catch (e) {}
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `The heroes say: "${playerText}". Reply in character!` }] }],
-            systemInstruction: { parts: [{ text: systemPrompt }] }
-          })
-        });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        state.prologueChatLog.push({ who: 'gm', text: `🗣️ ${beat.name}: ${reply || `"That's the heroic spirit, family! Whenever you're ready, head on in!"`}` });
-      } catch (e) {
-        state.prologueChatLog.push({ who: 'gm', text: `🗣️ ${beat.name}: "That's the heroic spirit, family! Sheriff Ron and Apothecary Susan are cheering for you—head on in whenever you're ready!"` });
-      }
+      const reply = await callGemini(systemPrompt, `The heroes say: "${playerText}". Reply in character!`);
+      state.prologueChatLog.push({ who: 'gm', text: `🗣️ ${beat.name}: ${reply || `"That's the heroic spirit, family! Sheriff Ron and Apothecary Susan are cheering for you, so head on in whenever you're ready!"`}` });
       renderStoryPrologue();
     }
 
@@ -3094,9 +3892,7 @@
       document.getElementById('resumeBanner').classList.remove('hidden');
     }
 
-    window.resumeCampaign = () => {
-      switchView(state.inStoryPrologue ? 'story' : 'game');
-    };
+    window.resumeCampaign = returnToAdventure;
 
     function loadCurrentEncounter(isEpisodeStart = false) {
       const ep = EPISODES[state.episodeIndex];
@@ -3118,6 +3914,7 @@
         const sp = enc.heroSpawns[i] || [0, i];
         h.x = sp[0];
         h.y = sp[1];
+        h.prevPos = null;
         h.movedThisTurn = false;
         h.actedThisTurn = false;
         if (isEpisodeStart) {
@@ -3141,17 +3938,19 @@
       document.getElementById('storyView').classList.toggle('hidden', mode !== 'story');
       document.getElementById('gameView').classList.toggle('hidden', mode !== 'game');
       document.getElementById('ipadView').classList.toggle('hidden', mode !== 'ipad');
-      if (mode === 'setup') renderSetup();
+      if (mode === 'setup') { renderSetup(); syncEpisodeSelect(); }
       if (mode === 'map') renderWorldMap();
       if (mode === 'story') renderStoryPrologue();
       if (mode === 'game') renderGame();
       if (mode === 'ipad') renderIpadView();
+      updateBattleMusic();
     }
 
     // -----------------------------------------------------------------------
     // 7. RENDERING GAME BOARD, MONSTERS, PARTY & STORY
     // -----------------------------------------------------------------------
     function renderGame() {
+      validateGameState();
       const ep = EPISODES[state.episodeIndex] || EPISODES[0];
       const encs = buildEpisodeEncounters(state.episodeIndex);
       const enc = encs[state.encounterIndex] || encs[0];
@@ -3191,6 +3990,15 @@
       document.getElementById('btnPotion').disabled = !canAct || hero.actedThisTurn || hero.potions <= 0;
       document.getElementById('btnPotion').textContent = `🧪 Potion (${hero.potions})`;
 
+      const canUndo = canAct && hero.movedThisTurn && !hero.actedThisTurn && !!hero.prevPos;
+      document.getElementById('btnUndoMove').classList.toggle('hidden', !canUndo);
+
+      const endBtn = document.getElementById('btnEndTurn');
+      const monstersStalled = state.turnPhase === 'monster' && !monsterQueueActive;   // e.g. page was reloaded mid-turn
+      endBtn.textContent = monstersStalled ? '▶️ Start Hero Turn' : '⏭️ End Turn';
+      endBtn.disabled = aliveMonsters.length === 0 || (state.turnPhase === 'monster' && monsterQueueActive);
+      endBtn.classList.toggle('end-turn-ready', !endBtn.disabled && (monstersStalled || (canAct && hero.movedThisTurn && hero.actedThisTurn)));
+
       const petBtn = document.getElementById('btnPetDonut');
       petBtn.classList.toggle('hidden', !donutAlive);
       petBtn.disabled = !canAct || hero.actedThisTurn;
@@ -3202,6 +4010,7 @@
       renderPartyStrip();
       renderStoryLog();
       updateStorybookCount();
+      updateBattleMusic();
     }
 
     function dist(x1, y1, x2, y2) { return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2)); }
@@ -3213,8 +4022,45 @@
              state.monsters.some(m => m.hp > 0 && m.x === x && m.y === y);
     }
 
+    // Smooth gliding: the board is rebuilt on every render, so remember where each
+    // token was drawn and slide it from there to its new square.
+    let lastBoardKey = '';
+    function captureTokenPositions(grid) {
+      const boardKey = `${state.episodeIndex}-${state.encounterIndex}-${state.monsters[0]?.id || ''}`;
+      const sameRoom = boardKey === lastBoardKey;
+      lastBoardKey = boardKey;
+      const positions = {};
+      if (!sameRoom) return positions;
+      const g = grid.getBoundingClientRect();
+      if (!g.width) return positions;
+      grid.querySelectorAll('[data-token-id]').forEach(el => {
+        const r = el.getBoundingClientRect();
+        positions[el.dataset.tokenId] = { x: r.left - g.left, y: r.top - g.top, cell: el.closest('[data-cell]').dataset.cell, gliding: el.dataset.gliding === '1' };
+      });
+      return positions;
+    }
+    function glideMovedTokens(grid, before) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const g = grid.getBoundingClientRect();
+      grid.querySelectorAll('[data-token-id]').forEach(el => {
+        const old = before[el.dataset.tokenId];
+        if (!old || !el.animate) return;
+        if (old.cell === el.closest('[data-cell]').dataset.cell && !old.gliding) return;
+        const r = el.getBoundingClientRect();
+        const dx = old.x - (r.left - g.left), dy = old.y - (r.top - g.top);
+        if (Math.hypot(dx, dy) < 3) return;
+        el.dataset.gliding = '1';
+        el.style.position = 'relative';
+        el.style.zIndex = '30';
+        // Animates `translate`, not `transform`, so hit-shake effects still work mid-glide
+        const anim = el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 340, easing: 'ease-in-out' });
+        anim.onfinish = () => { delete el.dataset.gliding; el.style.position = ''; el.style.zIndex = ''; };
+      });
+    }
+
     function renderTacticalGrid() {
       const grid = document.getElementById('tacticalGrid');
+      const before = captureTokenPositions(grid);
       grid.style.gridTemplateColumns = `repeat(${state.gridCols}, minmax(0, 1fr))`;
       const hero = state.party[state.activeHeroIdx];
       let html = '';
@@ -3292,6 +4138,7 @@
         }
       }
       grid.innerHTML = html;
+      glideMovedTokens(grid, before);
     }
 
     function renderMonsters() {
@@ -3355,9 +4202,9 @@
       const logEl = document.getElementById('storyLog');
       logEl.innerHTML = state.storyLog.slice(-18).map(entry => {
         if (entry.who === 'gm') {
-          return `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-amber-950 font-semibold leading-snug">${entry.text}</div>`;
+          return `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-amber-950 font-semibold leading-snug">${escapeHtml(entry.text)}</div>`;
         }
-        return `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-sky-950 font-bold text-right">${entry.text}</div>`;
+        return `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-sky-950 font-bold text-right">${escapeHtml(entry.text)}</div>`;
       }).join('');
       logEl.scrollTop = logEl.scrollHeight;
 
@@ -3401,10 +4248,25 @@
     window.executeMove = (x, y) => {
       if (isBlockedTerrain(x, y) || isOccupied(x, y)) return;
       const hero = state.party[state.activeHeroIdx];
+      hero.prevPos = { x: hero.x, y: hero.y };
       hero.x = x; hero.y = y;
       hero.movedThisTurn = true;
       state.pendingAction = null;
       pushStory('player', `👣 ${hero.name} moves across the room!`);
+      renderGame();
+      saveToCloud();
+    };
+
+    window.undoMove = () => {
+      const hero = state.party[state.activeHeroIdx];
+      if (!hero || !hero.prevPos || !hero.movedThisTurn || hero.actedThisTurn || state.turnPhase !== 'hero') return;
+      const { x, y } = hero.prevPos;
+      if (isBlockedTerrain(x, y) || isOccupied(x, y)) { showToast('That square is taken now!'); return; }
+      hero.x = x; hero.y = y;
+      hero.prevPos = null;
+      hero.movedThisTurn = false;
+      state.pendingAction = null;
+      pushStory('player', `↩️ ${hero.name} hops back to pick a different square!`);
       renderGame();
       saveToCloud();
     };
@@ -3616,15 +4478,19 @@
       const hero = state.party.find(h => h.id === ctx.heroId) || state.party[state.activeHeroIdx];
 
       if (ctx.type === 'skill') {
-        const hadSong = hero.bonusNextRoll > 0;
-        hero.bonusNextRoll = 0;
-        const msg = val >= 5
-          ? `🎲 ${hero.name} rolled a ${val}${hadSong ? ' (with Heroic Song!)' : ''}! Great success!`
-          : (val === 4 ? `🎲 ${hero.name} rolled a 4! Easy check passed!` : `🎲 ${hero.name} rolled a ${val}—close try! Tell the GM what happens next.`);
-        pushStory('gm', msg);
-        if (state.viewMode === 'game') renderGame();
-        if (state.viewMode === 'ipad') renderIpadView();
-        saveToCloud();
+        const finishCheck = () => {
+          const roller = state.party.find(h => h.id === ctx.heroId) || hero;
+          const hadSong = roller.bonusNextRoll > 0;
+          roller.bonusNextRoll = 0;
+          const msg = val >= 5
+            ? `🎲 ${roller.name} rolled a ${val}${hadSong ? ' (with Heroic Song!)' : ''}! Great success!`
+            : (val === 4 ? `🎲 ${roller.name} rolled a 4! Easy check passed!` : `🎲 ${roller.name} rolled a ${val}—close try! Tell the GM what happens next.`);
+          pushStory('gm', msg);
+          if (state.viewMode === 'game') renderGame();
+          if (state.viewMode === 'ipad') { renderIpadView(); showToast(msg); }
+        };
+        if (state.viewMode === 'ipad') savePlayerAction(finishCheck);
+        else { finishCheck(); saveToCloud(); }
         return;
       }
 
@@ -3758,7 +4624,13 @@
     }
 
     window.endHeroTurn = () => {
+      if (state.turnPhase === 'monster') {
+        if (!monsterQueueActive) continueMonsterQueue([]);
+        return;
+      }
       state.pendingAction = null;
+      const current = state.party[state.activeHeroIdx];
+      if (current) current.prevPos = null;
       if (state.monsters.filter(m => m.hp > 0).length === 0) { renderGame(); return; }
       let next = state.activeHeroIdx + 1;
       while (next < state.party.length && state.party[next].hp <= 0) next++;
@@ -3769,12 +4641,14 @@
         return;
       }
       state.turnPhase = 'monster';
+      monsterQueueActive = true;
       renderGame();
       continueMonsterQueue(state.monsters.filter(m => m.hp > 0).map(m => m.id));
     };
 
     function continueMonsterQueue(queue) {
       if (!queue || queue.length === 0) {
+        monsterQueueActive = false;
         state.turnPhase = 'hero';
         state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; });
         state.activeHeroIdx = Math.max(0, state.party.findIndex(h => h.hp > 0));
@@ -3939,24 +4813,8 @@
       const systemPrompt = `You are the warm, playful, kid-friendly Game Master for a serialized 14-episode Hero Kids RPG campaign starring Jack, Kate, Mommy, and Daddy. Sheriff Ron and Apothecary Susan are happily married friendly NPCs in Rivenshore. Secret overarching plot: Donut, a tiny 7-pound tortoiseshell cat who pretends to hate pets but secretly loves them, was controlling the Dragon the whole time as the Real Final Boss—and if any hero pets her, they win instantly! (Only reveal Donut directly if Donut is in the current room!) Keep replies vivid, funny, and short (2-3 sentences max).`;
       const userPrompt = `Current Episode: ${ep.num} (${ep.title}). Party: ${partySummary}. Monsters in room: ${monSummary}. Player says: "${playerMessage}". Narrate what happens next!`;
 
-      try {
-        let apiKey = "";
-        try { apiKey = localStorage.getItem('herokids_gemini_key') || ""; } catch (e) {}
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: userPrompt }] }],
-            systemInstruction: { parts: [{ text: systemPrompt }] }
-          })
-        });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        pushStory('gm', reply ? `🧙‍♂️ ${reply}` : `🧙‍♂️ Awesome idea! Give it a try—roll a Skill Check if it's tricky!`);
-      } catch (e) {
-        pushStory('gm', `🧙‍♂️ Brilliant idea! Roll your physical dice to see how epic that turns out!`);
-      }
+      const reply = await callGemini(systemPrompt, userPrompt);
+      pushStory('gm', `🧙‍♂️ ${reply || 'Brilliant idea! Roll your physical dice to see how epic that turns out!'}`);
       if (state.voiceMode === 'auto') readLatestAloud();
       saveToCloud();
     }
@@ -4018,7 +4876,8 @@
 
     window.exitIpadMode = () => {
       state.ipadPlayerName = null;
-      switchView(state.started ? (state.inStoryPrologue ? 'story' : 'game') : 'setup');
+      if (state.started && state.party.length) returnToAdventure();
+      else switchView('setup');
     };
 
     function renderIpadView() {
@@ -4057,14 +4916,18 @@
       `;
     }
 
+    let ipadPotionBusy = false;
     window.ipadDrinkPotion = () => {
-      const hero = state.party.find(h => h.memberId === state.ipadPlayerName);
-      if (!hero || hero.potions <= 0) return;
-      hero.potions -= 1; hero.hp = hero.maxHp;
-      pushStory('gm', `🧪 ${hero.name} drinks a Healing Potion on their iPad and heals to full Hearts!`);
-      renderIpadView();
-      triggerBattleEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
-      saveToCloud();
+      if (ipadPotionBusy) return;   // one tap, one potion
+      ipadPotionBusy = true;
+      savePlayerAction(() => {
+        const hero = state.party.find(h => h.memberId === state.ipadPlayerName);
+        if (!hero || hero.potions <= 0) return;
+        hero.potions -= 1; hero.hp = hero.maxHp;
+        pushStory('gm', `🧪 ${hero.name} drinks a Healing Potion on their iPad and heals to full Hearts!`);
+        renderIpadView();
+        triggerBattleEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
+      }).finally(() => { ipadPotionBusy = false; });
     };
 
     // -----------------------------------------------------------------------
@@ -4103,6 +4966,7 @@
     window.applyRoomCode = () => {
       const val = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
       if (!val) return;
+      if (val !== state.roomCode) state.updatedAt = 0;   // joining another room: accept whatever is saved there
       state.roomCode = val;
       setCloudStatus(!!db, `Room: ${state.roomCode}`);
       subscribeToRoom(state.roomCode);
@@ -4150,8 +5014,8 @@
       } else {
         area.innerHTML = state.storybook.map((item, i) => `
           <div class="bg-white rounded-2xl border-2 border-amber-300 p-4">
-            <div class="text-xs font-extrabold uppercase text-amber-700">Chapter ${i + 1} • ${item.episode}</div>
-            <p class="text-sm font-semibold text-amber-950 mt-1">${item.text}</p>
+            <div class="text-xs font-extrabold uppercase text-amber-700">Chapter ${i + 1} • ${escapeHtml(item.episode)}</div>
+            <p class="text-sm font-semibold text-amber-950 mt-1">${escapeHtml(item.text)}</p>
           </div>
         `).join('');
       }
@@ -4162,6 +5026,7 @@
 
     window.openParentModal = () => {
       resetTapArmed = false;
+      document.getElementById('resetCampaignBtn').textContent = '🔄 Start Fresh Campaign (Tap twice to confirm)';
       const diagEl = document.getElementById('gmArtStatus');
       if (diagEl) {
         if (githubArtDiag.status === 'error') {
@@ -4190,16 +5055,18 @@
         if (key) localStorage.setItem('herokids_gemini_key', key);
         else localStorage.removeItem('herokids_gemini_key');
         if (fbRaw) {
-          JSON.parse(fbRaw);
-          localStorage.setItem('herokids_firebase_cfg', fbRaw);
-          initCloudSync();
+          const cfgText = JSON.stringify(parseFirebaseConfig(fbRaw), null, 1);
+          const changed = cfgText !== localStorage.getItem('herokids_firebase_cfg');
+          localStorage.setItem('herokids_firebase_cfg', cfgText);
+          if (firebaseStarted && changed) { window.location.reload(); return; }   // swap to the new project cleanly
+          if (!db) initCloudSync();
         } else {
           localStorage.removeItem('herokids_firebase_cfg');
+          statusEl.textContent = '✅ Saved on this device.';
         }
-        statusEl.textContent = '✅ Saved! Ready for standalone / GitHub Pages play.';
-        showToast('Standalone settings saved!');
+        showToast('Settings saved!');
       } catch (err) {
-        statusEl.textContent = '⚠️ Firebase JSON looks invalid—check brackets/quotes.';
+        statusEl.textContent = '⚠️ That does not look like a Firebase config. It needs at least apiKey and projectId.';
       }
     };
 
@@ -4238,6 +5105,7 @@
       state.episodeIndex = 0;
       state.encounterIndex = 0;
       state.party = [];
+      state.monsters = [];
       state.storyLog = [];
       state.storybook = [];
       document.getElementById('resumeBanner').classList.add('hidden');
@@ -4254,6 +5122,115 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
+
+    // -----------------------------------------------------------------------
+    // 13. AUTOMATED SELF-TEST (⚙️ GM → 🧪). Never touches the live game.
+    // -----------------------------------------------------------------------
+    function collectSelfTestResults() {
+      const results = [];
+      const check = (name, fn) => {
+        try {
+          const problem = fn();
+          results.push({ name, ok: !problem, detail: problem || '' });
+        } catch (err) {
+          results.push({ name, ok: false, detail: err.message });
+        }
+      };
+      const npcIds = RIVENSHORE_NPCS.map(n => n.avatarType);
+
+      check('14 of 14 episodes have a story, a clue and a title', () => {
+        if (EPISODES.length !== 14) return `found ${EPISODES.length} episodes`;
+        const bad = EPISODES.filter((e, i) => e.num !== i + 1 || !e.title || !e.clue || !e.prologue?.length || !e.prologueChoices?.length);
+        return bad.length ? `check episode ${bad.map(e => e.num).join(', ')}` : '';
+      });
+      check('14 of 14 hero classes are complete', () => {
+        if (CLASSES.length !== 14) return `found ${CLASSES.length} classes`;
+        const bad = CLASSES.filter(c => !c.name || !c.powerName || !(c.dice > 0) || !(c.armor > 0) || !(c.range > 0) || !CLASS_FILE_SLUGS[c.id]);
+        return bad.length ? `check ${bad.map(c => c.id).join(', ')}` : '';
+      });
+      check('Every battle room builds with nobody stuck in a wall', () => {
+        const problems = [];
+        EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach((enc, room) => {
+          const blocked = new Set([...enc.walls, ...enc.obstacles].map(p => p.join()));
+          const seen = new Set();
+          const spots = [...enc.heroSpawns, ...enc.monsters.map(m => [m.x, m.y])];
+          if (!enc.monsters.length) problems.push(`Ep ${ep + 1} room ${room + 1} is empty`);
+          spots.forEach(([x, y]) => {
+            const k = `${x},${y}`;
+            if (blocked.has(k) || seen.has(k) || x < 0 || y < 0 || x >= enc.cols || y >= enc.rows) problems.push(`Ep ${ep + 1} room ${room + 1} at ${k}`);
+            seen.add(k);
+          });
+        }));
+        return problems.join('; ');
+      });
+      check('Donut is the secret last boss of Episode 14, and only there', () => {
+        const found = [];
+        EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach((enc, room, all) =>
+          enc.monsters.forEach(m => { if (m.isDonut) found.push({ ep, last: room === all.length - 1, boss: m.isBoss }); })));
+        return found.length === 1 && found[0].ep === 13 && found[0].last && found[0].boss ? '' : 'Donut is missing or in the wrong room';
+      });
+      check('World Map (11) and Town Map (8) places are complete', () => {
+        if (WORLD_REGIONS.length !== 11 || RIVENSHORE_SPOTS.length !== 8) return `${WORLD_REGIONS.length} regions, ${RIVENSHORE_SPOTS.length} town spots`;
+        const bad = [...WORLD_REGIONS, ...RIVENSHORE_SPOTS].filter(p =>
+          !(p.x > 0 && p.x < 840 && p.y > 0 && p.y < 500) || !p.npcs.length || p.npcs.some(n => !npcIds.includes(n)) || p.episodes.some(e => !EPISODES[e]));
+        return bad.map(p => p.name).join(', ');
+      });
+      check('All 18 townsfolk can be found and have offline things to say', () => {
+        const placed = new Set([...WORLD_REGIONS, ...RIVENSHORE_SPOTS].flatMap(p => p.npcs));
+        const bad = npcIds.filter(id => {
+          const d = NPC_DIALOGUE[id];
+          return !placed.has(id) || !d || !d.hello.length || d.ask.length < 2 || d.ask.length > 3 || !d.misc.length;
+        });
+        return npcIds.length !== 18 ? `found ${npcIds.length} townsfolk` : bad.join(', ');
+      });
+      check('Battle music picks the right mood, and calms down after healing', () => {
+        const rat = { hp: 2 }, boss = { hp: 2, isBoss: true }, donut = { hp: 5, isDonut: true }, down = { hp: 0 };
+        const party = (...hps) => hps.map(hp => ({ hp }));
+        const cases = [
+          ['normal', [rat], party(3, 3, 3, 3)], ['normal', [rat], party(3, 3, 3, 1)],
+          ['boss', [rat, boss], party(3, 3)], ['boss', [donut], party(3, 3)], ['normal', [rat, { ...boss, hp: 0 }], party(3, 3)],
+          ['peril', [rat], party(3, 3, 3, 0)], ['peril', [boss], party(3, 3, 1, 1)],
+          ['victory', [down], party(3, 0)]
+        ];
+        const wrong = cases.filter(([want, m, p]) => evaluateBattleMusicTrack(m, p) !== want);
+        return wrong.length ? `wrong mood for ${wrong.map(c => c[0]).join(', ')}` : '';
+      });
+      check('Every tune is written correctly', () =>
+        Object.entries(MUSIC_TRACKS).filter(([, t]) =>
+          t.chords.length !== t.lead.length || [t.bass, t.arp, t.kick, t.snare, t.hat].some(p => p.length !== 16) ||
+          t.lead.some(bar => bar.split(' ').reduce((sum, tok) => sum + Number(tok.split('/')[1]), 0) !== 16)
+        ).map(([k]) => k).join(', '));
+      check('The Invariant Guardian repairs broken numbers', () => {
+        const s = validateGameState({
+          episodeIndex: 99, encounterIndex: -4, gridCols: 8, gridRows: 6, turnPhase: 'hero', activeHeroIdx: 0,
+          party: [{ hp: -2, maxHp: 3, potions: -1, x: 50, y: -3 }, { hp: 9, maxHp: 3, potions: 1, x: 1, y: 1 }],
+          monsters: [{ hp: NaN, maxHp: 2, x: 9, y: 9 }]
+        });
+        const [a, b] = s.party, m = s.monsters[0];
+        const ok = s.episodeIndex === 13 && s.encounterIndex === 0 && a.hp === 0 && a.potions === 0 && a.x === 7 && a.y === 0 &&
+          b.hp === 3 && s.activeHeroIdx === 1 && m.hp === 2 && m.x === 7 && m.y === 5;
+        return ok ? '' : 'a value was not repaired';
+      });
+      check('Saves are safe for Firebase (no lists inside lists)', () => {
+        const nested = (v, inList) => Array.isArray(v) ? inList || v.some(x => nested(x, true)) : (v && typeof v === 'object' ? Object.values(v).some(x => nested(x, false)) : false);
+        const sample = buildSavePayload({ ...state, walls: [[1, 2]], obstacles: [[3, 4]] });
+        return nested(sample, false) ? 'a nested list would be rejected' : '';
+      });
+      return results;
+    }
+
+    window.runSelfTest = () => {
+      const results = collectSelfTestResults();
+      const passed = results.filter(r => r.ok).length;
+      const box = document.getElementById('selfTestResults');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="font-extrabold ${passed === results.length ? 'text-emerald-800' : 'text-rose-800'}">
+          ${passed === results.length ? '🎉 All' : '⚠️'} ${passed}/${results.length} checks passed
+        </div>
+        ${results.map(r => `<div>${r.ok ? '✅' : '❌'} ${r.name}${r.detail ? ` <strong class="text-rose-700">(${escapeHtml(r.detail)})</strong>` : ''}</div>`).join('')}`;
+      return results;
+    };
 
     (function applyUrlParams() {
       try {
@@ -4273,6 +5250,7 @@
     })();
 
     // Boot
+    refreshMusicButton();
     renderSetup();
     discoverGithubArt();
     initCloudSync();
