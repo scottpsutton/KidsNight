@@ -1193,7 +1193,11 @@
       state.lastEffect = data.lastEffect || null;
       if (!hasLoadedOnce && state.lastEffect) lastPlayedEffectTs = state.lastEffect.ts || 0;   // don't replay an old hit on page load
       hasLoadedOnce = true;
-      if (data.currentRegionId) state.currentRegionId = data.currentRegionId;
+      if (data.currentRegionId) {
+        // The family moved from another device: this one hears the new place too
+        if (state.viewMode === 'map' && !kidMapSpot.region && data.currentRegionId !== state.currentRegionId) visitingRegionId = data.currentRegionId;
+        state.currentRegionId = data.currentRegionId;
+      }
       if (data.currentTownSpotId) state.currentTownSpotId = data.currentTownSpotId;
       if (Array.isArray(data.visitedPlaces)) state.visitedPlaces = data.visitedPlaces;
 
@@ -2609,80 +2613,457 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4C. ADAPTIVE BATTLE MUSIC (4 MOODS, ORIGINAL TUNES, NO AUDIO FILES)
-    // Notes are "pitch/length" in 16th notes; every bar adds up to 16.
+    // 4C. ADAPTIVE MUSIC (ORIGINAL TUNES, NO AUDIO FILES)
+    // The world map has its own loop, each place in WORLD_REGIONS has one theme that all of
+    // its buildings share, and fights have fast battle themes that follow how it's going.
+    //
+    // How a tune is written: a track is a list of parts, and a part has one entry per bar.
+    //   lead    "pitch/length" in 16th notes ("-" is a rest); a bar adds up to t.bar (16, or 12 for 3/4 and 6/8)
+    //   bass    1, 3, 5, 6, 8 are chord degrees and 7 is the seventh (the sixth on a major chord)
+    //   arp     0 1 2 are the chord's notes, 3 4 5 the same an octave up
+    //   drums   x = hit, o = soft hit
+    // A part can replace any of the track's patterns or instruments for its own bars.
     // -----------------------------------------------------------------------
+    const FIGHT_DRUMS = { kick: 'x.x...x.x.x...x.', snare: '....x..o....x.oo', hat: 'x.xxx.xxx.xxx.xx' };
     const MUSIC_TRACKS = {
+      // --- Fights ---
       normal: {
-        label: '⚔️ Battle Theme', badge: 'bg-sky-100 border-sky-400 text-sky-950', bpm: 138, loop: true,
-        chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'F G', 'C'],
-        lead: [
-          'G4/2 C5/2 E5/2 G5/4 E5/2 C5/2 D5/2',
-          'D5/4 B4/2 G4/2 B4/2 D5/2 G5/4',
-          'E5/3 D5/1 C5/2 A4/2 C5/2 E5/2 A5/4',
-          'G5/2 F5/2 E5/2 F5/2 A4/2 C5/2 F5/4',
-          'E5/2 G5/2 C6/4 B5/2 G5/2 E5/4',
-          'D5/2 G5/2 B5/4 A5/2 G5/2 D5/4',
-          'F5/2 A5/2 C6/2 A5/2 G5/2 B5/2 D6/4',
-          'C6/6 G5/2 E5/2 D5/2 C5/4'
-        ],
-        bass: '1...5...8...5...', arp: '..x...x...x...x.',
-        kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.'
+        label: '⚔️ Battle!', badge: 'bg-sky-100 border-sky-400 text-sky-950', bpm: 166, loop: true, loopFrom: 1, level: 1,
+        voice: 'brass', harmony: 0.5, bass: '1.813.187.185.7.', arpVoice: 'strings', drums: FIGHT_DRUMS,
+        parts: [
+          { // A racing bass line on its own, then brass stabs
+            crash: true, pad: false, harmony: 0.8,
+            chords: ['Dm', 'Dm', 'Bb', 'C'],
+            lead: ['-/16', '-/16', 'F5/1 F5/1 -/4 F5/2 -/8', 'G5/1 G5/1 -/4 G5/2 A5/2 G5/2 E5/2 C#5/2'],
+            drums: { kick: 'x.....x.x.....x.', snare: '............o.xx', hat: 'x.x.x.x.x.x.x.x.' }
+          },
+          { // Main tune
+            crash: true, arp: '0.1.2.1.0.1.2.1.',
+            chords: ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Dm', 'Gm', 'A'],
+            lead: [
+              'D5/3 A4/3 D5/2 E5/2 F5/4 E5/2',
+              'D5/3 C5/3 A4/6 C5/2 D5/2',
+              'F5/3 D5/3 F5/2 G5/2 F5/4 D5/2',
+              'E5/3 G5/3 E5/6 F5/2 E5/2',
+              'D5/3 A4/3 D5/2 F5/2 A5/4 G5/2',
+              'F5/3 E5/3 D5/6 E5/2 F5/2',
+              'G5/3 F5/3 G5/2 Bb5/4 A5/2 G5/2',
+              'A5/8 C#5/2 E5/2 A5/4'
+            ]
+          },
+          { // Soaring strings
+            crash: true, voice: 'strings', pad: true, arpVoice: 'pulse', arp: '0123012301230123', bass: '1.1181.11.1181.5',
+            chords: ['Bb', 'C', 'Am', 'Dm', 'Gm', 'C', 'F', 'A'],
+            lead: [
+              'Bb5/6 A5/2 G5/4 F5/4',
+              'G5/6 E5/2 C5/8',
+              'A5/6 G5/2 E5/4 C5/4',
+              'F5/4 E5/4 D5/8',
+              'G5/4 Bb5/4 D6/6 C6/2',
+              'C6/4 Bb5/4 G5/4 E5/4',
+              'F5/4 A5/4 C6/6 Bb5/2',
+              'A5/4 C#6/4 E6/4 C#6/4'
+            ]
+          },
+          { // The danger rises
+            crash: true, bass: '1.1.8.1.1.8.7.5.', arp: '..2...2...2...2.',
+            chords: ['Dm', 'Eb', 'Dm', 'Eb', 'Gm', 'A', 'Bb', 'C'],
+            lead: [
+              'D5/1 D5/1 -/2 D5/2 F5/2 A5/2 F5/2 D5/4',
+              'Eb5/1 Eb5/1 -/2 Eb5/2 G5/2 Bb5/2 G5/2 Eb5/4',
+              'D5/1 D5/1 -/2 D5/2 F5/2 A5/2 D6/2 A5/4',
+              'Eb6/4 D6/2 Bb5/2 G5/4 Eb5/4',
+              'D5/2 G5/2 Bb5/2 A5/2 G5/2 Bb5/2 D6/4',
+              'C#6/2 A5/2 E5/2 A5/2 C#6/2 E6/2 C#6/4',
+              'D6/6 Bb5/2 F5/4 Bb5/4',
+              'C6/4 E6/4 C6/2 Bb5/2 G5/2 E5/2'
+            ]
+          }
+        ]
       },
       boss: {
-        label: '🔥 Boss Showdown!', badge: 'bg-rose-100 border-rose-500 text-rose-950', bpm: 152, loop: true,
-        chords: ['Em', 'Em', 'C', 'D', 'Em', 'Am', 'F', 'B'],
-        lead: [
-          'E5/3 E5/1 G5/2 F#5/2 E5/4 B4/4',
-          'E5/3 E5/1 G5/2 A5/2 B5/8',
-          'C6/4 B5/2 A5/2 G5/4 E5/4',
-          'F#5/4 A5/2 F#5/2 D5/4 F#5/4',
-          'E5/2 B5/2 A5/2 G5/2 F#5/2 G5/2 E5/4',
-          'C6/2 B5/2 A5/2 E5/2 A5/4 C6/4',
-          'A5/2 G5/2 F5/2 C5/2 F5/4 A5/4',
-          'B5/4 A5/2 F#5/2 D#5/4 B4/2 D#5/2'
-        ],
-        bass: '1.111.111.118.5.', arp: 'x..x..x.x..x..x.',
-        kick: 'x.x...x.x.x...x.', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.'
+        label: '🔥 Boss Showdown!', badge: 'bg-rose-100 border-rose-500 text-rose-950', bpm: 158, loop: true, loopFrom: 1, level: 1,
+        voice: 'organ', harmony: 0.6, bass: '1.111.811.117.5.', arpVoice: 'strings', pad: true,
+        drums: { kick: 'x.xx..x.x.xx..x.', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.', tom: 'x.......x.....xx' },
+        parts: [
+          { // Tolling organ chords
+            crash: true, bass: '1.......1.......',
+            chords: ['Em', 'F', 'Em', 'B'],
+            lead: ['E5/12 B5/4', 'A5/8 F5/8', 'G5/12 E5/4', 'D#5/4 F#5/4 B5/8'],
+            drums: { kick: 'x.......x.......', tom: 'x...x...x.x.x.xx' }
+          },
+          {
+            crash: true, arp: '0.0.2.0.1.0.2.0.',
+            chords: ['Em', 'Em', 'C', 'Am', 'Em', 'F', 'B', 'B'],
+            lead: [
+              'E5/2 E5/2 G5/2 E5/2 B5/4 A5/4',
+              'G5/2 F#5/2 E5/8 B4/4',
+              'C5/2 C5/2 E5/2 G5/2 C6/4 B5/4',
+              'A5/2 G5/2 E5/8 C5/4',
+              'E5/2 E5/2 G5/2 B5/2 E6/4 D6/4',
+              'C6/2 A5/2 F5/8 A5/4',
+              'B5/3 A5/3 F#5/2 D#5/4 F#5/4',
+              'B5/8 A5/2 G5/2 F#5/2 D#5/2'
+            ]
+          },
+          {
+            crash: true, voice: 'brass', arpVoice: 'pulse', arp: '0123210101232101',
+            chords: ['Am', 'Em', 'F', 'C', 'Am', 'G', 'F', 'B'],
+            lead: [
+              'C6/8 B5/4 A5/4', 'B5/8 G5/4 E5/4', 'A5/8 G5/4 F5/4', 'G5/12 E5/4',
+              'C6/4 D6/4 E6/4 C6/4', 'D6/8 B5/4 G5/4', 'F5/4 A5/4 C6/4 F6/4', 'D#6/8 B5/8'
+            ]
+          },
+          {
+            crash: true, voice: 'strings', arp: '................', bass: '1.1.1.1.1.1.1.1.',
+            chords: ['Em', 'F', 'Em', 'F', 'B', 'B'],
+            lead: [
+              'E5/1 F#5/1 G5/1 A5/1 B5/2 G5/2 E5/2 G5/2 B5/4',
+              'F5/1 G5/1 A5/1 Bb5/1 C6/2 A5/2 F5/2 A5/2 C6/4',
+              'E5/1 F#5/1 G5/1 A5/1 B5/2 E6/2 D6/2 B5/2 G5/4',
+              'C6/2 A5/2 F5/2 C5/2 F5/4 A5/4',
+              'B5/4 D#6/4 F#6/4 D#6/4',
+              'B5/2 A5/2 F#5/2 D#5/2 B4/8'
+            ]
+          }
+        ]
       },
       peril: {
-        label: "💓 We're Losing!", badge: 'bg-orange-100 border-orange-500 text-orange-950 animate-pulse', bpm: 178, loop: true,
-        chords: ['Dm', 'Dm', 'Bb', 'A', 'Gm', 'Dm', 'Eb', 'A'],
-        lead: [
-          'D5/1 -/1 D5/1 -/1 F5/2 E5/2 D5/1 -/1 D5/1 -/1 A5/2 G#5/2',
-          'A5/2 G#5/2 A5/2 G#5/2 F5/2 E5/2 D5/2 C#5/2',
-          'D5/1 -/1 D5/1 -/1 F5/2 D5/2 Bb5/4 A5/4',
-          'C#5/2 E5/2 G5/2 E5/2 A5/2 G5/2 E5/2 C#5/2',
-          'G5/2 F#5/2 G5/2 Bb5/2 A5/2 G5/2 F5/2 E5/2',
-          'F5/2 E5/2 F5/2 A5/2 D6/4 A5/4',
-          'Eb5/2 G5/2 Bb5/2 G5/2 Eb6/4 D6/4',
-          'C#6/2 A5/2 G5/2 E5/2 C#5/2 E5/2 A5/4'
-        ],
-        bass: '1.1.1.1.1.1.1.8.', arp: 'x.x.x.x.x.x.x.x.',
-        kick: 'x..x....x..x....', snare: '......x.......x.', hat: 'xxxxxxxxxxxxxxxx'
+        label: "💓 We're Losing!", badge: 'bg-orange-100 border-orange-500 text-orange-950 animate-pulse', bpm: 178, loop: true, level: 1,
+        voice: 'strings', harmony: 0.45, bass: '1.1.1.8.1.1.8.5.', arpVoice: 'pulse', arp: '0.1.0.2.0.1.0.2.', pad: true,
+        drums: { kick: 'x..x....x..x....', snare: '......o.......x.', hat: 'xoxoxoxoxoxoxoxo' },
+        parts: [
+          {
+            crash: true,
+            chords: ['Am', 'Am', 'F', 'E', 'Dm', 'Am', 'Bb', 'E'],
+            lead: [
+              'A5/2 G#5/2 A5/2 E5/2 C5/2 E5/2 A5/4',
+              'C6/2 B5/2 C6/2 A5/2 E5/2 A5/2 C6/4',
+              'A5/2 G5/2 F5/2 C5/2 F5/4 A5/4',
+              'G#5/4 B5/4 E6/4 D6/4',
+              'F5/2 E5/2 F5/2 A5/2 D6/4 A5/4',
+              'C6/2 B5/2 A5/2 E5/2 C5/4 E5/4',
+              'Bb5/4 D6/4 F6/4 D6/4',
+              'E6/4 D6/2 B5/2 G#5/4 E5/4'
+            ]
+          },
+          { // A brave answer: we can still win this
+            crash: true, voice: 'brass',
+            chords: ['F', 'G', 'Am', 'Am', 'F', 'G', 'E', 'E'],
+            lead: [
+              'A5/6 G5/2 F5/4 C5/4', 'B5/6 A5/2 G5/4 D5/4', 'C6/6 B5/2 A5/8', 'E5/4 A5/4 C6/4 E6/4',
+              'F6/6 E6/2 C6/4 A5/4', 'D6/6 C6/2 B5/4 G5/4', 'G#5/4 B5/4 E6/8', 'D6/4 B5/4 G#5/4 E5/4'
+            ]
+          }
+        ]
       },
       victory: {
-        label: '🎺 Victory Fanfare!', badge: 'bg-emerald-100 border-emerald-500 text-emerald-950', bpm: 144, loop: false,
-        chords: ['C', 'F G', 'C'],
-        lead: [
-          'G4/2 G4/1 C5/1 E5/4 C5/2 E5/2 G5/4',
-          'A5/3 G5/1 F5/2 A5/2 G5/2 B5/2 D6/4',
-          'C6/16'
-        ],
-        bass: '1...1...1...1...', arp: 'x...x...x...x...',
-        kick: 'x.......x.......', snare: '....x.......x.xx', hat: 'x.x.x.x.x.x.x.x.'
+        label: '🎺 Victory Fanfare!', badge: 'bg-emerald-100 border-emerald-500 text-emerald-950', bpm: 144, loop: false, level: 1,
+        voice: 'brass', harmony: 0.7, bass: '1...1...1...1...', arpVoice: 'strings', arp: '0...1...2...1...',
+        drums: { kick: 'x.......x.......', snare: '....x.......x.xx', hat: 'x.x.x.x.x.x.x.x.' },
+        parts: [{
+          crash: true,
+          chords: ['C', 'F G', 'C'],
+          lead: ['G4/2 G4/1 C5/1 E5/4 C5/2 E5/2 G5/4', 'A5/3 G5/1 F5/2 A5/2 G5/2 B5/2 D6/4', 'C6/16']
+        }]
+      },
+
+      // --- The world map: the old battle tune, which always was a walking tune ---
+      overworld: {
+        bpm: 126, loop: true, level: 0.75,
+        voice: 'pulse', bass: '1...5...8...5...', arpVoice: 'pluck', arp: '0.1.2.1.3.2.1.2.', pad: true,
+        drums: { kick: 'x.......x.x.....', snare: '....o.......o...', hat: 'o.o.o.o.o.o.o.o.' },
+        parts: [
+          {
+            chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'F G', 'C'],
+            lead: [
+              'G4/2 C5/2 E5/2 G5/4 E5/2 C5/2 D5/2',
+              'D5/4 B4/2 G4/2 B4/2 D5/2 G5/4',
+              'E5/3 D5/1 C5/2 A4/2 C5/2 E5/2 A5/4',
+              'G5/2 F5/2 E5/2 F5/2 A4/2 C5/2 F5/4',
+              'E5/2 G5/2 C6/4 B5/2 G5/2 E5/4',
+              'D5/2 G5/2 B5/4 A5/2 G5/2 D5/4',
+              'F5/2 A5/2 C6/2 A5/2 G5/2 B5/2 D6/4',
+              'C6/6 G5/2 E5/2 D5/2 C5/4'
+            ]
+          },
+          {
+            voice: 'flute', harmony: 0.4,
+            chords: ['Am', 'F', 'C', 'G', 'Dm', 'F', 'G', 'G'],
+            lead: [
+              'E5/6 D5/2 C5/4 A4/4', 'F5/6 E5/2 C5/8', 'G5/6 E5/2 C5/4 E5/4', 'D5/12 G4/4',
+              'F5/4 A5/4 D6/6 C6/2', 'A5/4 C6/4 A5/4 F5/4', 'G5/6 A5/2 B5/4 D6/4', 'G5/12 -/4'
+            ]
+          }
+        ]
+      },
+
+      // --- Places: one theme each, named by the id in WORLD_REGIONS ---
+      rivenshore: { // A cozy waltz for home
+        bpm: 104, bar: 12, loop: true, level: 0.7,
+        voice: 'flute', bass: '1.......5...', arpVoice: 'pluck', arp: '..0.1.2.3.2.', pad: true,
+        parts: [
+          {
+            chords: ['F', 'Dm', 'Bb', 'C', 'F', 'Dm', 'C', 'F'],
+            lead: [
+              'A5/4 G5/2 F5/2 C5/4', 'D5/4 F5/4 A5/4', 'Bb5/4 A5/2 G5/2 F5/4', 'G5/8 C5/4',
+              'A5/4 G5/2 F5/2 C5/4', 'D5/4 F5/4 D6/4', 'C6/4 Bb5/2 G5/2 E5/4', 'F5/12'
+            ]
+          },
+          {
+            voice: 'strings', harmony: 0.4,
+            chords: ['Bb', 'F', 'Gm', 'Dm', 'Bb', 'F', 'C', 'C'],
+            lead: [
+              'D6/4 C6/2 Bb5/2 F5/4', 'C6/4 A5/4 F5/4', 'Bb5/4 A5/2 G5/2 D5/4', 'A5/8 F5/4',
+              'D5/4 F5/4 Bb5/4', 'A5/4 C6/4 F5/4', 'G5/4 A5/2 G5/2 E5/4', 'G5/8 C5/4'
+            ]
+          }
+        ]
+      },
+      skritteland: { // A farm jig
+        bpm: 156, bar: 12, loop: true, level: 0.65,
+        voice: 'fiddle', bass: '1.....5.....', arpVoice: 'pluck', arp: '..0.2...1.2.', pad: false,
+        drums: { kick: 'x.....x.....', hat: 'x...o.x...o.' },
+        parts: [
+          {
+            chords: ['G', 'C', 'G', 'D', 'G', 'C', 'D', 'G'],
+            lead: [
+              'G5/2 A5/2 B5/2 D6/4 B5/2', 'C6/2 B5/2 A5/2 G5/4 E5/2', 'D5/2 G5/2 B5/2 A5/2 G5/2 B5/2', 'A5/6 D5/6',
+              'G5/2 A5/2 B5/2 D6/4 B5/2', 'E6/2 D6/2 C6/2 B5/2 A5/2 G5/2', 'F#5/2 A5/2 D6/2 C6/2 A5/2 F#5/2', 'G5/6 G5/4 -/2'
+            ]
+          },
+          {
+            harmony: 0.4,
+            chords: ['Em', 'C', 'G', 'D', 'Em', 'C', 'D', 'G'],
+            lead: [
+              'E5/2 G5/2 B5/2 B5/4 A5/2', 'G5/2 E5/2 G5/2 C6/6', 'B5/2 D6/2 B5/2 G5/4 B5/2', 'A5/2 B5/2 A5/2 F#5/6',
+              'E5/2 G5/2 B5/2 E6/4 D6/2', 'C6/2 B5/2 A5/2 G5/6', 'A5/2 D5/2 F#5/2 A5/2 C6/2 A5/2', 'G5/10 -/2'
+            ]
+          }
+        ]
+      },
+      darkenwold: { // Enchanted woods: harp and flute
+        bpm: 84, loop: true, level: 0.7, echo: 0.4,
+        voice: 'flute', bass: '1.......5.......', arpVoice: 'pluck', arp: '0.1.2.3.4.3.2.1.', pad: true,
+        parts: [
+          {
+            chords: ['Am', 'D', 'Am', 'Em', 'F', 'G', 'Am', 'Am'],
+            lead: [
+              'E5/6 D5/2 C5/4 A4/4', 'F#5/8 A5/4 D5/4', 'E5/6 G5/2 A5/4 C6/4', 'B5/12 G5/4',
+              'A5/6 G5/2 F5/4 C5/4', 'D5/4 G5/4 B5/4 A5/4', 'C6/4 B5/2 A5/2 E5/8', 'A5/12 -/4'
+            ]
+          },
+          {
+            voice: 'strings',
+            chords: ['F', 'C', 'Dm', 'Am', 'F', 'C', 'E', 'E'],
+            lead: [
+              'C6/8 A5/4 F5/4', 'G5/8 E5/4 C5/4', 'F5/4 A5/4 D6/8', 'C6/4 B5/4 A5/8',
+              'A5/4 C6/4 F5/8', 'E5/4 G5/4 C6/8', 'B5/8 G#5/8', 'E5/12 -/4'
+            ]
+          }
+        ]
+      },
+      mines: { // Pickaxes and glowing crystals
+        bpm: 108, loop: true, level: 0.65, echo: 0.4,
+        voice: 'marimba', bass: '1..1..8.1..1..5.', arpVoice: 'bell', arp: '......3.......4.', pad: false,
+        drums: { kick: 'x.......x.......', clank: '....x.......x.o.' },
+        parts: [
+          {
+            chords: ['Em', 'C', 'Em', 'D', 'Em', 'C', 'B', 'B'],
+            lead: [
+              'E5/2 -/2 B4/2 E5/2 G5/2 F#5/2 E5/4', 'C5/2 -/2 G4/2 C5/2 E5/2 D5/2 C5/4',
+              'E5/2 -/2 G5/2 B5/2 A5/2 G5/2 E5/4', 'F#5/4 D5/4 A4/8',
+              'E5/2 -/2 B4/2 E5/2 G5/2 A5/2 B5/4', 'C6/2 B5/2 G5/2 E5/2 C5/4 E5/4',
+              'D#5/4 F#5/4 B5/4 A5/4', 'F#5/8 B4/8'
+            ]
+          },
+          {
+            voice: 'strings', pad: true,
+            chords: ['Am', 'Em', 'Am', 'B'],
+            lead: ['A5/6 C6/2 B5/4 A5/4', 'G5/8 E5/8', 'A5/4 C6/4 E6/6 D6/2', 'B5/12 -/4']
+          }
+        ]
+      },
+      druinhowe: { // Bells over snowy peaks
+        bpm: 90, loop: true, level: 0.7, echo: 0.45,
+        voice: 'bell', bass: '1.......5.......', arpVoice: 'pluck', arp: '0...1...2...1...', pad: true,
+        drums: { shaker: 'x...o...x...o.o.' },
+        parts: [
+          {
+            chords: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'A', 'Bm'],
+            lead: [
+              'B5/4 F#5/4 D5/4 F#5/4', 'G5/8 B5/4 D6/4', 'A5/4 F#5/4 D5/4 A5/4', 'E5/12 -/4',
+              'B5/4 C#6/4 D6/4 F#6/4', 'D6/4 E6/4 D6/4 B5/4', 'C#6/4 A5/4 E5/4 A5/4', 'B5/12 -/4'
+            ]
+          },
+          {
+            voice: 'strings', harmony: 0.4,
+            chords: ['G', 'A', 'D', 'Bm', 'G', 'A', 'F#', 'F#'],
+            lead: [
+              'B5/8 D6/8', 'C#6/8 A5/4 E5/4', 'F#5/4 A5/4 D6/8', 'D6/4 C#6/4 B5/8',
+              'G5/4 B5/4 D6/4 G6/4', 'E6/8 C#6/8', 'A#5/8 C#6/4 F#5/4', 'F#5/12 -/4'
+            ]
+          }
+        ]
+      },
+      spyd: { // The wizard's crooked music box
+        bpm: 126, bar: 12, loop: true, level: 0.65, echo: 0.3,
+        voice: 'bell', bass: '1...........', arpVoice: 'pluck', arp: '....1.2.....', pad: false,
+        parts: [
+          {
+            chords: ['Cm', 'Fm', 'G', 'Cm', 'Ab', 'Db', 'G', 'G'],
+            lead: [
+              'G5/2 Eb5/2 C5/2 Eb5/2 G5/4', 'Ab5/2 F5/2 C5/2 F5/2 Ab5/4', 'B5/2 G5/2 D5/2 G5/2 B5/4', 'C6/8 -/4',
+              'C6/2 Ab5/2 Eb5/2 Ab5/2 C6/4', 'Db6/2 Ab5/2 F5/2 Ab5/2 Db6/4', 'D6/2 B5/2 G5/2 F5/2 D5/4', 'G5/8 -/4'
+            ]
+          },
+          {
+            voice: 'flute', arp: '..0.1.2.1.0.',
+            chords: ['Eb', 'Bb', 'Cm', 'G', 'Ab', 'Eb', 'G', 'Cm'],
+            lead: [
+              'G5/4 Bb5/4 Eb6/4', 'D6/6 C6/2 Bb5/4', 'C6/4 G5/4 Eb5/4', 'D5/8 G5/4',
+              'Ab5/4 C6/4 Eb6/4', 'Eb6/4 Bb5/4 G5/4', 'F5/2 G5/2 B5/2 D6/2 F6/4', 'Eb6/2 D6/2 C6/8'
+            ]
+          }
+        ]
+      },
+      bayhaven: { // Sunny harbor town
+        bpm: 112, loop: true, level: 0.65,
+        voice: 'marimba', harmony: 0.5, bass: '1..5..8...5.8...', arpVoice: 'pluck', arp: '..0...2...1...2.', pad: false,
+        drums: { kick: 'x.......x.......', shaker: 'x.oox.oox.oox.oo', clank: '......o.....o...' },
+        parts: [
+          {
+            chords: ['A', 'D', 'E', 'A', 'F#m', 'D', 'E', 'A'],
+            lead: [
+              'C#5/3 E5/3 A5/4 G#5/2 A5/4', 'F#5/3 A5/3 D6/4 C#6/2 A5/4', 'B5/3 G#5/3 E5/4 G#5/2 B5/4', 'A5/8 E5/4 -/4',
+              'C#6/3 A5/3 F#5/4 A5/2 C#6/4', 'D6/3 C#6/3 A5/4 F#5/2 A5/4', 'G#5/3 B5/3 E6/4 D6/2 B5/4', 'A5/12 -/4'
+            ]
+          },
+          {
+            voice: 'flute', pad: true,
+            chords: ['D', 'A', 'E', 'A', 'D', 'A', 'Bm', 'E'],
+            lead: [
+              'F#5/6 G#5/2 A5/8', 'E5/6 C#5/2 E5/8', 'G#5/6 A5/2 B5/4 G#5/4', 'C#6/12 A5/4',
+              'D6/6 C#6/2 A5/4 F#5/4', 'E5/4 A5/4 C#6/8', 'B5/4 F#5/4 D5/4 F#5/4', 'E5/8 G#5/4 B5/4'
+            ]
+          }
+        ]
+      },
+      breckenbay: { // Ghost pirate shanty
+        bpm: 144, bar: 12, loop: true, level: 0.65,
+        voice: 'accordion', bass: '1.....5.....', arpVoice: 'accordion', arp: '..1.2...1.2.', pad: false,
+        drums: { kick: 'x.....x.....', snare: '......o...o.' },
+        parts: [
+          {
+            chords: ['Dm', 'C', 'Dm', 'A', 'F', 'C', 'A', 'Dm'],
+            lead: [
+              'D5/4 D5/2 F5/4 D5/2', 'E5/4 C5/2 G5/4 E5/2', 'F5/4 G5/2 A5/4 F5/2', 'E5/6 A4/4 -/2',
+              'A5/4 A5/2 C6/4 A5/2', 'G5/4 E5/2 C5/4 E5/2', 'A5/2 G5/2 E5/2 C#5/4 E5/2', 'D5/10 -/2'
+            ]
+          },
+          {
+            harmony: 0.6,
+            chords: ['Bb', 'F', 'C', 'Dm', 'Bb', 'F', 'A', 'Dm'],
+            lead: [
+              'D6/6 Bb5/4 F5/2', 'C6/6 A5/6', 'G5/4 C6/2 Bb5/4 G5/2', 'A5/10 -/2',
+              'D6/6 F6/4 D6/2', 'C6/4 A5/2 F5/6', 'E5/4 A5/2 C#6/4 E6/2', 'D6/10 -/2'
+            ]
+          }
+        ]
+      },
+      myrland: { // Tiptoeing frogs
+        bpm: 96, loop: true, level: 0.65,
+        voice: 'bassoon', bass: '1...5...1...5...', arpVoice: 'pluck', arp: '..3...4...3...4.', pad: false,
+        drums: { clank: '..o...o...o...o.', shaker: 'o.......o.......' },
+        parts: [
+          {
+            chords: ['Gm', 'Gm', 'Cm', 'D', 'Gm', 'Eb', 'D', 'Gm'],
+            lead: [
+              'G4/2 -/2 Bb4/2 -/2 D5/2 C#5/2 D5/4', 'G4/2 -/2 Bb4/2 -/2 D5/2 Bb4/2 G4/4',
+              'C5/2 -/2 Eb5/2 -/2 G5/2 F5/2 Eb5/4', 'D5/3 C5/1 A4/4 F#4/4 -/4',
+              'G4/2 -/2 Bb4/2 -/2 D5/2 G5/2 F5/4', 'Eb5/2 -/2 G5/2 -/2 Bb5/2 G5/2 Eb5/4',
+              'F#5/2 -/2 D5/2 -/2 C5/2 A4/2 F#4/4', 'G4/8 -/8'
+            ]
+          },
+          {
+            voice: 'flute', pad: true,
+            chords: ['Eb', 'Bb', 'Cm', 'D'],
+            lead: ['G5/6 F5/2 Eb5/8', 'D5/6 F5/2 Bb5/8', 'Eb5/4 G5/4 C6/4 G5/4', 'A5/8 F#5/4 D5/4']
+          }
+        ]
+      },
+      willowsdell: { // Lanterns in the willows: a lullaby
+        bpm: 88, bar: 12, loop: true, level: 0.7, echo: 0.35,
+        voice: 'pluck', bass: '1...........', arpVoice: 'pluck', arp: '0.1.2.3.2.1.', pad: true,
+        parts: [
+          {
+            chords: ['D', 'A', 'Bm', 'G', 'D', 'G', 'A', 'D'],
+            lead: [
+              'F#5/6 E5/2 D5/4', 'E5/4 C#5/4 A4/4', 'D5/4 F#5/4 B5/4', 'B5/4 A5/2 G5/2 D5/4',
+              'A5/6 G5/2 F#5/4', 'G5/4 B5/4 D6/4', 'C#6/4 B5/2 A5/2 E5/4', 'D5/12'
+            ]
+          },
+          {
+            voice: 'flute',
+            chords: ['G', 'D', 'Em', 'Bm', 'G', 'D', 'A', 'A'],
+            lead: [
+              'B5/8 G5/4', 'A5/8 F#5/4', 'G5/4 E5/4 B4/4', 'D5/4 F#5/4 B5/4',
+              'D6/6 C#6/2 B5/4', 'A5/4 F#5/4 D5/4', 'E5/4 A5/4 C#6/4', 'A5/8 -/4'
+            ]
+          }
+        ]
+      },
+      grivland: { // A royal procession
+        bpm: 104, loop: true, level: 0.65,
+        voice: 'brass', harmony: 0.5, bass: '1...5...1...5...', arpVoice: 'pluck', arp: '..0...1...2...1.', pad: true,
+        drums: { kick: 'x.......x.......', snare: 'o..oo...o..oo.oo' },
+        parts: [
+          {
+            chords: ['Bb', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'F', 'Bb'],
+            lead: [
+              'F5/3 F5/1 Bb5/4 F5/3 D5/1 F5/4', 'G5/3 G5/1 Bb5/4 G5/8', 'D6/3 C6/1 Bb5/4 F5/3 G5/1 F5/4', 'C6/8 A5/4 F5/4',
+              'Bb5/3 Bb5/1 D6/4 Bb5/3 A5/1 G5/4', 'G5/3 Bb5/1 Eb6/4 Bb5/4 G5/4', 'A5/3 Bb5/1 C6/4 F6/4 Eb6/4', 'D6/4 Bb5/4 Bb5/4 -/4'
+            ]
+          },
+          {
+            voice: 'strings',
+            chords: ['Eb', 'Bb', 'Cm', 'F', 'Eb', 'Bb', 'F', 'F'],
+            lead: [
+              'G5/8 Bb5/8', 'F5/8 D5/8', 'Eb5/4 G5/4 C6/8', 'A5/8 C6/4 F5/4',
+              'Bb5/8 Eb6/8', 'D6/6 C6/2 Bb5/8', 'C6/4 A5/4 F5/4 A5/4', 'F5/12 -/4'
+            ]
+          }
+        ]
       }
     };
+    const FIGHT_MOODS = ['normal', 'boss', 'peril', 'victory'];
 
-    const NOTE_SEMITONES = { C: 0, 'C#': 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, Bb: 10, B: 11 };
+    // Instruments. osc: wave and detune (cents) of each layer; cut: low-pass filter in Hz;
+    // hold: 'ring' dies away like a plucked string, otherwise the note is held; vib: vibrato in cents.
+    const MUSIC_VOICES = {
+      brass:     { osc: [['sawtooth', -5], ['sawtooth', 6]], cut: 2600, vol: 0.085, attack: 0.018 },
+      strings:   { osc: [['sawtooth', -9], ['sawtooth', 9]], cut: 3400, vol: 0.06, attack: 0.04, vib: 7 },
+      fiddle:    { osc: [['sawtooth', 0]], cut: 3000, vol: 0.1, attack: 0.02, vib: 8 },
+      organ:     { osc: [['organ', 0], ['organ', 5]], cut: 5000, vol: 0.1, attack: 0.01 },
+      accordion: { osc: [['pulse', -8], ['pulse', 8]], cut: 2600, vol: 0.075, attack: 0.03 },
+      pulse:     { osc: [['pulse', 0]], cut: 5000, vol: 0.12, attack: 0.008 },
+      flute:     { osc: [['triangle', 0]], cut: 4000, vol: 0.24, attack: 0.04, vib: 9 },
+      bassoon:   { osc: [['pulse', 0]], cut: 1100, vol: 0.2, attack: 0.015 },
+      pluck:     { osc: [['triangle', 0]], cut: 5000, vol: 0.22, attack: 0.004, hold: 'ring', ring: 0.7 },
+      marimba:   { osc: [['sine', 0], ['sine', 2400, 0.25]], vol: 0.3, attack: 0.003, hold: 'ring', ring: 0.45 },
+      bell:      { osc: [['sine', 0], ['sine', 1902, 0.35], ['sine', 2786, 0.12]], vol: 0.2, attack: 0.003, hold: 'ring', ring: 1.5 },
+      bass:      { osc: [['triangle', 0], ['sawtooth', 0, 0.3]], cut: 900, vol: 0.34, attack: 0.006 }
+    };
+
+    const NOTE_SEMITONES = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+    const MUSIC_VOLUME = 0.5, MUSIC_VOLUME_TALKING = 0.12;
     const compiledTracks = {};
     let musicEnabled = true;
     let musicTimer = null;
     let musicVoice = null;       // { mood, bus, step, nextTime }
-    let musicMaster = null;
-    let musicNoiseBuf = null;
-    let musicPulseWave = null;
+    let musicRig = null;         // the shared mixer, echo and sound sources (see buildMusicRig)
     let lastFanfareKey = null;   // so the fanfare plays once per cleared room
+    let visitingRegionId = null; // the place being visited on the world map, or null while on the road
 
     function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
     function noteToMidi(name) {
@@ -2690,29 +3071,45 @@
       return m ? NOTE_SEMITONES[m[1]] + 12 * (parseInt(m[2], 10) + 1) : null;
     }
 
+    // Flattens a track's parts into one list of bars, each with its own patterns and notes.
     function compileTrack(mood) {
       if (compiledTracks[mood]) return compiledTracks[mood];
       const t = MUSIC_TRACKS[mood];
-      const lead = {};
-      t.lead.forEach((bar, b) => {
-        let pos = b * 16;
-        bar.split(' ').forEach(tok => {
-          const [pitch, len] = tok.split('/');
-          const midi = noteToMidi(pitch);
-          if (midi !== null) lead[pos] = { midi, len: +len };
-          pos += +len;
+      const bar = t.bar || 16;
+      const bars = [];
+      let loopBar = 0;
+      t.parts.forEach((part, p) => {
+        if (p === (t.loopFrom || 0)) loopBar = bars.length;
+        const { parts, ...shared } = t;
+        const style = { ...shared, ...part };
+        part.lead.forEach((line, b) => {
+          const chords = part.chords[b].split(' ').map(name => {
+            const minor = name.endsWith('m');
+            const third = minor ? 3 : 4;
+            const root = NOTE_SEMITONES[minor ? name.slice(0, -1) : name];
+            return { root, tones: [0, third, 7, 12, 12 + third, 19], degrees: { 1: 0, 3: third, 5: 7, 6: 9, 7: minor ? 10 : 9, 8: 12 } };
+          });
+          const notes = {};
+          let pos = 0;
+          line.split(' ').forEach(tok => {
+            const [pitch, len] = tok.split('/');
+            const midi = noteToMidi(pitch);
+            if (midi !== null) notes[pos] = { midi, len: +len };
+            pos += +len;
+          });
+          bars.push({ style, chords, notes, crash: b === 0 && !!part.crash });
         });
       });
-      const chordAt = t.chords.map(c => {
-        const parts = c.split(' ').map(name => {
-          const minor = name.endsWith('m');
-          const root = NOTE_SEMITONES[minor ? name.slice(0, -1) : name];
-          return { root, tones: [0, minor ? 3 : 4, 7] };
-        });
-        return [parts[0], parts[1] || parts[0]];
-      });
-      compiledTracks[mood] = { ...t, leadMap: lead, chordAt, steps: t.lead.length * 16, stepSec: 60 / t.bpm / 4 };
+      compiledTracks[mood] = { mood, bar, bars, loop: t.loop, level: t.level, echo: t.echo ?? 0.18, steps: bars.length * bar, loopStep: loopBar * bar, stepSec: 60 / t.bpm / 4 };
       return compiledTracks[mood];
+    }
+
+    // The note a harmony part sings: the nearest chord note at least a third below the tune.
+    function harmonyNote(midi, chord) {
+      for (let m = midi - 3; m > midi - 12; m--) {
+        if (chord.tones.slice(0, 3).some(s => (m - chord.root - s) % 12 === 0)) return m;
+      }
+      return midi - 12;
     }
 
     // Pure function: decides the mood from the battlefield alone.
@@ -2725,66 +3122,176 @@
       return 'normal';
     }
 
-    function playMusicTone(ctx, out, freq, at, dur, type, vol) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      if (type === 'pulse') osc.setPeriodicWave(musicPulseWave); else osc.type = type;
-      osc.frequency.setValueAtTime(freq, at);
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.linearRampToValueAtTime(vol, at + 0.008);
-      g.gain.setValueAtTime(vol, at + Math.max(0.01, dur * 0.6));
-      g.gain.linearRampToValueAtTime(0.0001, at + dur);
-      osc.connect(g).connect(out);
-      osc.start(at);
-      osc.stop(at + dur + 0.02);
+    // The place an episode happens in, which is also the name of its theme.
+    function episodeRegionId(epIdx) {
+      return (WORLD_REGIONS.find(r => r.episodes.includes(epIdx)) || WORLD_REGIONS[0]).id;
     }
 
-    function playMusicDrum(ctx, out, kind, at) {
+    // Which tune belongs on screen now. Fights win, then the place the family is in, and the
+    // open road (the world map with nobody visiting anywhere) has its own.
+    function pickMusicTrack(s = state, visiting = visitingRegionId) {
+      if (s.viewMode === 'map') return s.mapLayer === 'town' ? 'rivenshore' : (visiting || 'overworld');
+      if (s.viewMode === 'story') return episodeRegionId(s.episodeIndex);
+      if (s.viewMode === 'game' && s.party.length > 0) {
+        return s.monsters.length > 0 ? evaluateBattleMusicTrack(s.monsters, s.party) : episodeRegionId(s.episodeIndex);
+      }
+      return null;
+    }
+
+    function buildMusicRig(ctx) {
+      const master = ctx.createGain();
+      master.gain.value = MUSIC_VOLUME;
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -14;
+      limiter.ratio.value = 5;
+      master.connect(limiter).connect(ctx.destination);
+
+      const echoIn = ctx.createGain();
+      const delay = ctx.createDelay(1);
+      delay.delayTime.value = 0.27;
+      const feedback = ctx.createGain();
+      feedback.gain.value = 0.35;
+      const soften = ctx.createBiquadFilter();
+      soften.type = 'lowpass';
+      soften.frequency.value = 2200;
+      echoIn.connect(delay).connect(soften).connect(master);
+      soften.connect(feedback).connect(delay);
+
+      const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.5), ctx.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+      const wave = (harmonics) => {
+        const real = new Float32Array(harmonics.length + 1);
+        harmonics.forEach((v, i) => { real[i + 1] = v; });
+        return ctx.createPeriodicWave(real, new Float32Array(harmonics.length + 1));
+      };
+      const pulse = Array.from({ length: 23 }, (_, i) => (2 / ((i + 1) * Math.PI)) * Math.sin((i + 1) * Math.PI * 0.25));
+      const waves = { pulse: wave(pulse), organ: wave([1, 0.8, 0.5, 0.6, 0, 0.3, 0, 0.35]) };
+
+      const vibrato = ctx.createOscillator();
+      vibrato.frequency.value = 5.4;
+      vibrato.start();
+      return { master, echoIn, noise, waves, vibrato };
+    }
+
+    function playMusicTone(ctx, rig, out, voiceName, midi, at, dur, vol = 1) {
+      const v = MUSIC_VOICES[voiceName];
+      const g = ctx.createGain();
+      const peak = v.vol * vol;
+      const end = v.hold === 'ring' ? at + Math.max(v.ring, dur) : at + dur;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(peak, at + Math.min(v.attack, dur / 2));
+      if (v.hold === 'ring') {
+        g.gain.exponentialRampToValueAtTime(0.0005, end);
+      } else {
+        g.gain.setValueAtTime(peak, at + Math.max(v.attack, dur * 0.65));
+        g.gain.linearRampToValueAtTime(0.0001, end);
+      }
+      let into = g;
+      if (v.cut) {
+        into = ctx.createBiquadFilter();
+        into.type = 'lowpass';
+        into.frequency.value = v.cut;
+        into.connect(g);
+      }
+      let bend = null;
+      if (v.vib && dur > 0.3) {   // only long notes get vibrato
+        bend = ctx.createGain();
+        bend.gain.setValueAtTime(0, at);
+        bend.gain.linearRampToValueAtTime(v.vib, at + 0.3);
+        rig.vibrato.connect(bend);
+      }
+      let last;
+      v.osc.forEach(([type, cents, share]) => {
+        const osc = ctx.createOscillator();
+        if (rig.waves[type]) osc.setPeriodicWave(rig.waves[type]); else osc.type = type;
+        osc.frequency.setValueAtTime(midiToFreq(midi), at);
+        osc.detune.value = cents;
+        if (bend) bend.connect(osc.detune);
+        if (share) {
+          const part = ctx.createGain();
+          part.gain.value = share;
+          osc.connect(part).connect(into);
+        } else osc.connect(into);
+        osc.start(at);
+        osc.stop(end + 0.02);
+        last = osc;
+      });
+      if (bend) last.onended = () => rig.vibrato.disconnect(bend);
+      g.connect(out);
+    }
+
+    // filter type, frequency, length in seconds, volume
+    const MUSIC_NOISES = {
+      snare: ['highpass', 1500, 0.12, 0.2], hat: ['highpass', 7000, 0.035, 0.07],
+      shaker: ['bandpass', 6000, 0.06, 0.1], crash: ['highpass', 4500, 1.3, 0.13]
+    };
+    function playMusicDrum(ctx, rig, out, kind, at, vol = 1) {
       const g = ctx.createGain();
       g.connect(out);
-      if (kind === 'kick') {
-        const osc = ctx.createOscillator();
-        osc.frequency.setValueAtTime(150, at);
-        osc.frequency.exponentialRampToValueAtTime(45, at + 0.11);
-        g.gain.setValueAtTime(0.5, at);
-        g.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
-        osc.connect(g);
-        osc.start(at); osc.stop(at + 0.15);
+      if (MUSIC_NOISES[kind]) {
+        const [type, freq, len, level] = MUSIC_NOISES[kind];
+        const src = ctx.createBufferSource();
+        src.buffer = rig.noise;
+        const filt = ctx.createBiquadFilter();
+        filt.type = type;
+        filt.frequency.value = freq;
+        g.gain.setValueAtTime(level * vol, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + len);
+        src.connect(filt).connect(g);
+        src.start(at); src.stop(at + len + 0.01);
         return;
       }
-      const src = ctx.createBufferSource();
-      src.buffer = musicNoiseBuf;
-      const filt = ctx.createBiquadFilter();
-      filt.type = 'highpass';
-      filt.frequency.value = kind === 'hat' ? 7000 : 1500;
-      const len = kind === 'hat' ? 0.035 : 0.11;
-      g.gain.setValueAtTime(kind === 'hat' ? 0.07 : 0.2, at);
+      // Pitched drums: start pitch, end pitch, length, volume
+      const [from, to, len, level, type] = { kick: [150, 45, 0.14, 0.5, 'sine'], tom: [130, 72, 0.3, 0.32, 'sine'], clank: [1250, 1180, 0.09, 0.05, 'square'] }[kind];
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, at);
+      osc.frequency.exponentialRampToValueAtTime(to, at + len * 0.8);
+      g.gain.setValueAtTime(level * vol, at);
       g.gain.exponentialRampToValueAtTime(0.001, at + len);
-      src.connect(filt).connect(g);
-      src.start(at); src.stop(at + len + 0.01);
+      osc.connect(g);
+      osc.start(at); osc.stop(at + len + 0.01);
     }
 
-    function scheduleMusicStep(ctx, voice, t, step, at) {
-      const pos = step % 16;
-      const [firstHalf, secondHalf] = t.chordAt[Math.floor(step / 16)];
-      const chord = pos < 8 ? firstHalf : secondHalf;
-      const finalHold = !t.loop && step >= t.steps - 16;   // last bar of the fanfare rings out
-      const note = t.leadMap[step];
-      if (note) playMusicTone(ctx, voice.bus, midiToFreq(note.midi), at, note.len * t.stepSec * 0.92, 'pulse', 0.15);
-      if (finalHold) {
+    function scheduleMusicStep(ctx, rig, bus, t, step, at) {
+      const pos = step % t.bar;
+      const { style, chords, notes, crash } = t.bars[Math.floor(step / t.bar)];
+      const half = t.bar / 2;
+      const chord = pos < half ? chords[0] : (chords[1] || chords[0]);
+      const newChord = pos === 0 || (pos === half && chords.length > 1);
+      const chordLen = (chords.length > 1 ? half : t.bar) * t.stepSec;
+      const tone = (voice, midi, dur, vol) => playMusicTone(ctx, rig, bus, voice, midi, at, dur, vol);
+
+      const note = notes[pos];
+      if (note) {
+        const dur = note.len * t.stepSec * 0.94;
+        tone(style.voice, note.midi, dur);
+        if (style.harmony) tone(style.voice, harmonyNote(note.midi, chord), dur, style.harmony);
+      }
+      if (crash && pos === 0) playMusicDrum(ctx, rig, bus, 'crash', at);
+      if (!t.loop && step >= t.steps - t.bar) {   // last bar of the fanfare rings out
         if (pos === 0) {
-          chord.tones.forEach(s => playMusicTone(ctx, voice.bus, midiToFreq(60 + chord.root + s), at, 15 * t.stepSec, 'triangle', 0.12));
-          playMusicTone(ctx, voice.bus, midiToFreq(36 + chord.root), at, 15 * t.stepSec, 'triangle', 0.3);
-          playMusicDrum(ctx, voice.bus, 'kick', at);
+          chord.tones.slice(0, 3).forEach(s => tone('strings', 60 + chord.root + s, chordLen * 0.95));
+          tone('bass', 36 + chord.root, chordLen * 0.95);
+          playMusicDrum(ctx, rig, bus, 'kick', at);
         }
         return;
       }
-      const bassDegree = { '1': 0, '5': 7, '8': 12 }[t.bass[pos]];
-      if (bassDegree !== undefined) playMusicTone(ctx, voice.bus, midiToFreq(36 + chord.root + bassDegree), at, t.stepSec * 1.8, 'triangle', 0.34);
-      if (t.arp[pos] === 'x') playMusicTone(ctx, voice.bus, midiToFreq(60 + chord.root + chord.tones[Math.floor(step / 2) % 3]), at, t.stepSec * 1.4, 'square', 0.035);
-      if (t.kick[pos] === 'x') playMusicDrum(ctx, voice.bus, 'kick', at);
-      if (t.snare[pos] === 'x') playMusicDrum(ctx, voice.bus, 'snare', at);
-      if (t.hat[pos] === 'x') playMusicDrum(ctx, voice.bus, 'hat', at);
+      if (style.pad && newChord) chord.tones.slice(0, 3).forEach(s => tone('strings', 48 + chord.root + s, chordLen, 0.42));
+      const degree = chord.degrees[style.bass[pos]];
+      if (degree !== undefined) {
+        let len = 1;
+        while (len < 4 && style.bass[pos + len] === '.') len++;
+        tone('bass', 36 + chord.root + degree, len * t.stepSec * 0.9);
+      }
+      const arp = chord.tones[style.arp?.[pos]];
+      if (arp !== undefined) tone(style.arpVoice, 60 + chord.root + arp, t.stepSec * 1.3, 0.38);
+      Object.entries(style.drums || {}).forEach(([kind, hits]) => {
+        if (hits[pos] === 'x') playMusicDrum(ctx, rig, bus, kind, at);
+        else if (hits[pos] === 'o') playMusicDrum(ctx, rig, bus, kind, at, 0.45);
+      });
     }
 
     function musicTick() {
@@ -2792,77 +3299,84 @@
       if (!musicVoice || !ctx) return;
       // Dip under the narrator's voice so kids can hear the story
       const talking = !!storySource || ('speechSynthesis' in window && window.speechSynthesis.speaking);
-      musicMaster.gain.setTargetAtTime(talking ? 0.12 : 0.42, ctx.currentTime, 0.12);
+      musicRig.master.gain.setTargetAtTime(talking ? MUSIC_VOLUME_TALKING : MUSIC_VOLUME, ctx.currentTime, 0.12);
 
       const t = compileTrack(musicVoice.mood);
       if (musicVoice.nextTime < ctx.currentTime) musicVoice.nextTime = ctx.currentTime + 0.05;
       while (musicVoice.nextTime < ctx.currentTime + 0.22) {
         if (musicVoice.step >= t.steps) {
-          if (!t.loop) { stopBattleMusic(1.2); return; }
-          musicVoice.step = 0;
+          if (!t.loop) {   // the fanfare is over: back to the music of the place
+            stopMusic(1.2);
+            updateMusic();
+            return;
+          }
+          musicVoice.step = t.loopStep;
         }
-        scheduleMusicStep(ctx, musicVoice, t, musicVoice.step, musicVoice.nextTime);
+        scheduleMusicStep(ctx, musicRig, musicVoice.bus, t, musicVoice.step, musicVoice.nextTime);
         musicVoice.step += 1;
         musicVoice.nextTime += t.stepSec;
       }
     }
 
-    function stopBattleMusic(fadeSec = 0.3) {
+    function stopMusic(fadeSec = 0.3) {
       clearInterval(musicTimer);
       musicTimer = null;
       if (!musicVoice) return;
-      const { bus } = musicVoice;
+      const { bus, send } = musicVoice;
       musicVoice = null;
       const now = retroAudioCtx.currentTime;
       bus.gain.cancelScheduledValues(now);
       bus.gain.setTargetAtTime(0, now, fadeSec / 4);
-      setTimeout(() => bus.disconnect(), fadeSec * 1000 + 300);
+      setTimeout(() => { bus.disconnect(); send.disconnect(); }, fadeSec * 1000 + 300);
     }
 
-    function startBattleMusic(mood) {
+    // Wires up one tune's own volume and echo; the sound check uses it too.
+    function openMusicBus(ctx, rig, t) {
+      const bus = ctx.createGain();
+      const send = ctx.createGain();
+      send.gain.value = t.echo;
+      bus.connect(rig.master);
+      bus.connect(send).connect(rig.echoIn);
+      return { bus, send };
+    }
+
+    function startMusic(mood) {
       const ctx = getAudioCtx();
       if (!ctx) return;
-      stopBattleMusic(0.3);
-      if (!musicMaster) {
-        musicMaster = ctx.createGain();
-        musicMaster.gain.value = 0.42;
-        musicMaster.connect(ctx.destination);
-        musicNoiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.2), ctx.sampleRate);
-        const d = musicNoiseBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        const real = new Float32Array(24), imag = new Float32Array(24);
-        for (let n = 1; n < 24; n++) real[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * 0.25);
-        musicPulseWave = ctx.createPeriodicWave(real, imag);
-      }
-      const bus = ctx.createGain();
+      const fight = FIGHT_MOODS.includes(mood);
+      stopMusic(fight ? 0.3 : 0.9);
+      if (!musicRig) musicRig = buildMusicRig(ctx);
+      const t = compileTrack(mood);
+      const { bus, send } = openMusicBus(ctx, musicRig, t);
       bus.gain.setValueAtTime(0.0001, ctx.currentTime);
-      bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.2);
-      bus.connect(musicMaster);
-      musicVoice = { mood, bus, step: 0, nextTime: ctx.currentTime + 0.06 };
+      bus.gain.linearRampToValueAtTime(t.level, ctx.currentTime + (fight ? 0.05 : 0.5));   // fights burst in
+      musicVoice = { mood, bus, send, step: 0, nextTime: ctx.currentTime + 0.06 };
       musicTimer = setInterval(musicTick, 50);
       musicTick();
     }
 
-    // Called after every board render and view change, so the mood follows the battle.
-    function updateBattleMusic() {
-      const inBattle = state.viewMode === 'game' && state.monsters.length > 0 && state.party.length > 0;
-      const mood = inBattle ? evaluateBattleMusicTrack() : null;
+    // Called after every board render and view change, so the music follows the family.
+    function updateMusic() {
+      let mood = pickMusicTrack();
       const badge = document.getElementById('musicMoodBadge');
       if (badge) {
-        badge.classList.toggle('hidden', !mood);
-        if (mood) {
-          badge.textContent = MUSIC_TRACKS[mood].label;
-          badge.className = `px-3 py-1 rounded-full border ${MUSIC_TRACKS[mood].badge}`;
+        const fight = FIGHT_MOODS.includes(mood) ? MUSIC_TRACKS[mood] : null;
+        badge.classList.toggle('hidden', !fight);
+        if (fight) {
+          badge.textContent = fight.label;
+          badge.className = `px-3 py-1 rounded-full border ${fight.badge}`;
         }
       }
-      if (!musicEnabled || !mood || document.hidden) { stopBattleMusic(0.25); return; }
+      if (!musicEnabled || !mood || document.hidden) { stopMusic(0.25); return; }
       if (mood === 'victory') {
         const key = state.monsters.map(m => m.id).join('|');
-        if (lastFanfareKey === key) return;
-        lastFanfareKey = key;
+        if (lastFanfareKey !== key) lastFanfareKey = key;
+        else if (musicVoice?.mood !== 'victory') mood = episodeRegionId(state.episodeIndex);   // already played
+      } else if (FIGHT_MOODS.includes(mood)) {
+        lastFanfareKey = null;
       }
       if (musicVoice && musicVoice.mood === mood) return;
-      startBattleMusic(mood);
+      startMusic(mood);
     }
 
     function refreshMusicButton() {
@@ -2877,14 +3391,14 @@
       musicEnabled = !state.ipadPlayerName;
       try { musicEnabled = (localStorage.getItem(musicSettingKey()) || (musicEnabled ? 'on' : 'off')) === 'on'; } catch (e) {}
       refreshMusicButton();
-      updateBattleMusic();
+      updateMusic();
     }
 
     window.toggleMusic = () => {
       musicEnabled = !musicEnabled;
       try { localStorage.setItem(musicSettingKey(), musicEnabled ? 'on' : 'off'); } catch (e) {}
       refreshMusicButton();
-      updateBattleMusic();
+      updateMusic();
     };
 
     // iPad Safari keeps audio locked until a touch. It unlocks on touch *release*,
@@ -2893,7 +3407,7 @@
       document.addEventListener(ev, () => {
         if (retroAudioCtx ? retroAudioCtx.state !== 'running' : (musicEnabled || state.sfxEnabled)) getAudioCtx();
       }, { capture: true, passive: true }));
-    document.addEventListener('visibilitychange', updateBattleMusic);
+    document.addEventListener('visibilitychange', updateMusic);
 
     // -----------------------------------------------------------------------
     // 4D. INVARIANT GUARDIAN: quietly repairs impossible values before every
@@ -3836,6 +4350,7 @@
         state.returnViewFromMap = state.viewMode;
       }
       state.mapLayer = layer;
+      visitingRegionId = null;
       activeMapNpcId = null;
       if (state.mapLog.length === 0) {
         state.mapLog.push({ who: 'gm', text: '🗺️ Welcome to the Brecken Vale! Tap a landmark to travel there, meet the locals, and uncover clues! More places open up as your story goes on.' });
@@ -3845,6 +4360,7 @@
 
     window.setMapLayer = (layer) => {
       state.mapLayer = layer;
+      visitingRegionId = null;
       activeMapNpcId = null;
       renderWorldMap();
     };
@@ -3878,6 +4394,7 @@
       const reg = WORLD_REGIONS.find(r => r.id === regionId);
       if (!reg || !isPlaceOpen(reg)) return;
       activeMapNpcId = null;
+      visitingRegionId = regionId;
       playRetroSfx('heal');
       state.mapLog.push({ who: 'gm', text: `🧭 Your family travels to ${reg.name}! ${reg.exploreNote}` });
       if (isKidDevice()) { kidMapSpot.region = regionId; renderWorldMap(); return; }
@@ -4223,6 +4740,12 @@
           </button>
         ` : ''}
 
+        ${!isTown && visitingRegionId ? `
+          <button onclick="setMapLayer('overworld')" class="w-full px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-400 font-bold text-xs text-sky-950">
+            🧭 Back on the Road
+          </button>
+        ` : ''}
+
         ${loc.canRest ? `
           <button onclick="restAtApothecary()" class="grown-up-only w-full btn-green text-white font-bold py-2 rounded-xl text-xs">
             🧪 Warm Tea & Refill Hearts/Potions (Apothecary Susan)
@@ -4258,6 +4781,7 @@
       `;
 
       renderMapExploreLog();
+      updateMusic();
     }
 
     let lastSceneRead = '';
@@ -4447,7 +4971,7 @@
       if (mode === 'game') renderGame();
       if (mode === 'join') renderJoinView();
       if (mode === 'ipad') renderIpadView();
-      updateBattleMusic();
+      updateMusic();
       syncDiceModal();
     }
 
@@ -4527,7 +5051,7 @@
       renderPartyStrip();
       renderStoryLog();
       updateStorybookCount();
-      updateBattleMusic();
+      updateMusic();
     }
 
     function dist(x1, y1, x2, y2) { return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2)); }
@@ -5852,11 +6376,26 @@
         const wrong = cases.filter(([want, m, p]) => evaluateBattleMusicTrack(m, p) !== want);
         return wrong.length ? `wrong mood for ${wrong.map(c => c[0]).join(', ')}` : '';
       });
+      check('The road, every place and every story have the right music', () => {
+        const at = (viewMode, extra = {}) => ({ viewMode, mapLayer: 'overworld', episodeIndex: 0, monsters: [], party: [{ hp: 3 }], ...extra });
+        const cases = [
+          ['overworld', at('map'), null], ['mines', at('map'), 'mines'], ['rivenshore', at('map', { mapLayer: 'town' }), null],
+          ['rivenshore', at('story'), 'mines'], ['skritteland', at('story', { episodeIndex: 2 }), null],
+          ['normal', at('game', { monsters: [{ hp: 2 }] }), 'mines'], [null, at('setup'), null]
+        ];
+        const wrong = cases.filter(([want, s, visiting]) => pickMusicTrack(s, visiting) !== want).map(c => c[0] || 'silence');
+        const silent = WORLD_REGIONS.filter(r => !MUSIC_TRACKS[r.id]).map(r => r.name);
+        return [...wrong, ...silent].join(', ');
+      });
       check('Every tune is written correctly', () =>
-        Object.entries(MUSIC_TRACKS).filter(([, t]) =>
-          t.chords.length !== t.lead.length || [t.bass, t.arp, t.kick, t.snare, t.hat].some(p => p.length !== 16) ||
-          t.lead.some(bar => bar.split(' ').reduce((sum, tok) => sum + Number(tok.split('/')[1]), 0) !== 16)
-        ).map(([k]) => k).join(', '));
+        Object.entries(MUSIC_TRACKS).filter(([, t]) => t.parts.some(part => {
+          const { bar = 16, bass, arp, arpVoice, voice, drums = {} } = { ...t, ...part };
+          return part.chords.length !== part.lead.length || !MUSIC_VOICES[voice] || (arp && !MUSIC_VOICES[arpVoice]) ||
+            [bass, arp, ...Object.values(drums)].some(p => p && p.length !== bar) ||
+            part.chords.some(c => c.split(' ').some(name => NOTE_SEMITONES[name.replace(/m$/, '')] === undefined)) ||
+            part.lead.some(line => line.split(' ').some(tok => !/^(-|[A-G][#b]?\d)\/\d+$/.test(tok)) ||
+              line.split(' ').reduce((sum, tok) => sum + Number(tok.split('/')[1]), 0) !== bar);
+        })).map(([k]) => k).join(', '));
       check('The Invariant Guardian repairs broken numbers', () => {
         const s = validateGameState({
           episodeIndex: 99, encounterIndex: -4, gridCols: 8, gridRows: 6, turnPhase: 'hero', activeHeroIdx: 0,
