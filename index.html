@@ -1014,12 +1014,16 @@
         </summary>
         <div class="pt-2 space-y-2.5">
           <div class="space-y-1">
-            <label for="geminiKeyInput" class="font-bold text-amber-900 block">Gemini API Key (for live AI GM outside preview)</label>
+            <label for="geminiKeyInput" class="font-bold text-amber-900 block">Gemini API Key (live AI GM and the natural reading voice)</label>
             <div class="flex gap-1.5">
               <input id="geminiKeyInput" type="password" placeholder="AIza..."
                 class="flex-1 rounded-lg border border-amber-400 bg-white px-2.5 py-1.5 text-xs font-mono" />
               <button onclick="saveStandaloneSettings()" class="btn-wood text-white font-bold px-3 py-1.5 rounded-lg text-xs">Save</button>
             </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="voiceStatus" class="text-[11px] font-semibold text-amber-800">Hear the reading voice on this device.</span>
+            <button onclick="testReadingVoice()" class="btn-wood text-white font-bold px-3 py-1 rounded-lg text-xs flex-shrink-0">🔊 Try the Voice</button>
           </div>
           <div class="space-y-1">
             <label for="firebaseCfgInput" class="font-bold text-amber-900 block">Firebase Config (for multi-iPad cloud sync)</label>
@@ -1180,6 +1184,7 @@
       state.turnPhase = data.turnPhase || 'hero';
       state.activeHeroIdx = data.activeHeroIdx || 0;
       state.pendingDefense = data.pendingDefense || null;
+      state.recentActs = Array.isArray(data.recentActs) ? data.recentActs : [];
       // Games saved before this was tracked have reached whatever episode they are on
       state.storyReached = data.storyReached ?? (data.started ? (data.episodeIndex || 0) : 0);
       state.storyLog = Array.isArray(data.storyLog) ? data.storyLog : [];
@@ -1255,6 +1260,7 @@
         activeHeroIdx: s.activeHeroIdx,
         pendingDefense: s.pendingDefense || null,
         storyReached: s.storyReached || 0,
+        recentActs: s.recentActs || [],
         storyLog: s.storyLog.slice(-30),
         quickChoices: s.quickChoices,
         storybook: s.storybook,
@@ -1281,9 +1287,10 @@
       return payload;
     }
 
-    // Saves go out one at a time and in order. A save that gets no answer in 8 seconds gives
-    // up its place; the next one carries the whole game, so nothing on this device is lost.
+    // Saves go out one at a time and in order. A save that gets no answer in 8 seconds is sent
+    // again until it arrives, unless a newer one (which carries the whole game) is waiting.
     const SAVE_TIMEOUT_MS = 8000;
+    const SAVE_RETRY_MS = 2000;
     let saveChain = Promise.resolve();
     let savesWaiting = 0;
     let lastSaveFailed = false;
@@ -1303,6 +1310,8 @@
           if (!lastSaveFailed && state.ipadPlayerName) showToast('That did not reach the other screens. Check the Wi-Fi!');
           lastSaveFailed = true;
           reportCloudError(err);
+          const room = state.roomCode;
+          setTimeout(() => { if (savesWaiting === 0 && lastSaveFailed && state.roomCode === room) queueSave(send); }, SAVE_RETRY_MS);
         } finally {
           clearTimeout(timer);
         }
@@ -1323,11 +1332,13 @@
     // first, theirs is loaded and `change` runs again on top, so no tap undoes another.
     function act(change) {
       const base = state.updatedAt || 0;
+      const actId = Math.random().toString(36).slice(2, 10);   // so a tap that is sent twice counts once
       const rolls = [];   // a repeat run reuses the first run's dice
       const run = () => {
         actionFx = { list: [], kos: [], rolls, next: 0 };
         try {
           if (change() === false) return false;
+          state.recentActs = [...state.recentActs, actId].slice(-20);
           if (actionFx.list.length || actionFx.kos.length) {
             state.lastEffect = {
               ts: Math.max(Date.now(), lastPlayedEffectTs, state.lastEffect?.ts || 0) + Math.random(),
@@ -1353,6 +1364,7 @@
           const cloud = snap.exists() ? snap.data() : null;
           if (!cloud || (cloud.updatedAt || 0) <= base) { outcome = 'saved'; tx.set(ref, payload); return; }
           applyIncomingState(cloud, true, true);
+          if (state.recentActs.includes(actId)) { outcome = 'arrived-earlier'; return; }
           if (!run()) { outcome = 'too-late'; return; }
           outcome = 'merged';
           if (state.lastEffect) lastPlayedEffectTs = state.lastEffect.ts;   // already played here
@@ -2390,6 +2402,7 @@
       mapLog: [],
       returnViewFromMap: 'setup',
       updatedAt: 0,
+      recentActs: [],
       lastEffect: null,
       selectedMember: 'Jack',
       selectedClass: 'warrior',
@@ -2778,7 +2791,7 @@
       const ctx = retroAudioCtx;
       if (!musicVoice || !ctx) return;
       // Dip under the narrator's voice so kids can hear the story
-      const talking = 'speechSynthesis' in window && window.speechSynthesis.speaking;
+      const talking = !!storySource || ('speechSynthesis' in window && window.speechSynthesis.speaking);
       musicMaster.gain.setTargetAtTime(talking ? 0.12 : 0.42, ctx.currentTime, 0.12);
 
       const t = compileTrack(musicVoice.mood);
@@ -3281,7 +3294,7 @@
           if (res.status === 404) continue;   // model retired: try the next one
           if (!res.ok) return null;
           const data = await res.json();
-          return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+          return withoutSpeakerName(data?.candidates?.[0]?.content?.parts?.[0]?.text) || null;
         } catch (e) {
           return null;
         } finally {
@@ -3290,6 +3303,171 @@
       }
       return null;
     }
+
+    // -----------------------------------------------------------------------
+    // 5A. READING ALOUD: a natural Gemini voice when this device has a key,
+    //     otherwise the best voice the browser offers.
+    // -----------------------------------------------------------------------
+    const STORY_VOICE = 'Sulafat';   // one of Gemini's voices, described as "Warm"
+    const STORY_STYLE = 'A warm, lively storyteller reading a bedtime adventure to young children';
+    const TTS_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+    const TTS_TIMEOUT_MS = 20000;
+    const TTS_PAUSE_MS = 60000;
+    const recentReadings = new Map();   // text -> audio, so "read it again" is instant and free
+    let storySource = null;             // the natural voice while it is playing
+    let readingId = 0;                  // goes up on every new reading, so late audio is dropped
+    let naturalVoicePausedUntil = 0;
+
+    // "🗣️ Sheriff Ron: Hello!" is shown on screen, but nobody says their own name before talking.
+    function withoutSpeakerName(text) {
+      const names = [...RIVENSHORE_NPCS.map(n => n.name), ...EPISODES.flatMap(e => e.prologue.map(b => b.name)),
+        'AI Game Master', 'Game Master', 'AI GM', 'GM', 'Narrator']
+        .sort((a, b) => b.length - a.length)
+        .map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      const prefix = new RegExp(`^[^\\p{L}\\p{N}]*(?:${names})(?:\\s*\\([^)]*\\))?[*_\\s]*:[*_\\s]*`, 'iu');
+      let out = String(text ?? '').trim();
+      while (prefix.test(out)) out = out.replace(prefix, '');
+      return out;
+    }
+
+    // What the voice should say: no names in front, no emoji ("mage, male sign"), no symbols.
+    function speakableText(text) {
+      return withoutSpeakerName(text)
+        .replace(/1 ❤️?/gu, '1 heart').replace(/❤️?/gu, 'hearts')
+        .replace(/\b(\d+)d6\b/g, '$1 dice')
+        .replace(/\bvs\.?(?=\s)/g, 'against')
+        .replace(/\bKO'd\b/g, 'knocked out')
+        .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u20e3♂♀]/gu, '')
+        .replace(/["“”*_#`<>]/g, '')
+        .replace(/\s*—\s*/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stopReading() {
+      readingId += 1;
+      if (storySource) { try { storySource.stop(); } catch (e) {} storySource = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    // Resolves to 'natural', 'device', or 'stopped' when a newer reading took over.
+    async function readAloud(text) {
+      stopReading();
+      const id = readingId;
+      const spoken = speakableText(text);
+      if (!spoken) return 'stopped';
+      const slow = setTimeout(() => { if (id === readingId) showToast('📖 The storyteller is getting ready...'); }, 1500);
+      const audio = await getNaturalReading(spoken);
+      clearTimeout(slow);
+      if (id !== readingId) return 'stopped';
+      const ctx = audio && getAudioCtx();
+      if (!ctx) { speakWithDeviceVoice(spoken); return 'device'; }
+      const src = ctx.createBufferSource();
+      src.buffer = audio;
+      src.connect(ctx.destination);
+      src.onended = () => { if (storySource === src) storySource = null; };
+      storySource = src;
+      src.start();
+      return 'natural';
+    }
+
+    // Returns the audio, or null when there is no key, no internet, or the free use is used up.
+    async function getNaturalReading(spoken) {
+      let apiKey = '';
+      try { apiKey = localStorage.getItem('herokids_gemini_key') || ''; } catch (e) {}
+      const ctx = apiKey && getAudioCtx();
+      if (!ctx) return null;
+      if (recentReadings.has(spoken)) return recentReadings.get(spoken);
+      if (Date.now() < naturalVoicePausedUntil) return null;
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), TTS_TIMEOUT_MS);
+      try {
+        for (const model of TTS_MODELS) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: spoken, speechMetadata: { style: STORY_STYLE } }] }],
+              generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: STORY_VOICE } } }
+            })
+          });
+          if (!res.ok) {
+            console.warn(`Natural voice: ${model} answered ${res.status}`);
+            continue;   // retired, busy, or its free use is used up: try the other one
+          }
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
+          if (!part) continue;
+          const audio = await decodeReading(ctx, part);
+          recentReadings.set(spoken, audio);
+          if (recentReadings.size > 20) recentReadings.delete(recentReadings.keys().next().value);
+          return audio;
+        }
+      } catch (e) {
+        console.warn('Natural voice:', e.message);
+      } finally {
+        clearTimeout(timer);
+      }
+      naturalVoicePausedUntil = Date.now() + TTS_PAUSE_MS;   // don't make the kids wait on every line
+      return null;
+    }
+
+    // Gemini sends a WAV file, or bare 16-bit samples ("audio/L16;rate=24000").
+    async function decodeReading(ctx, { data, mimeType = '' }) {
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      const isWav = String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF';
+      if (isWav || !/l16|pcm/i.test(mimeType)) return ctx.decodeAudioData(bytes.buffer);
+      const rate = Number(mimeType.match(/rate=(\d+)/)?.[1]) || 24000;
+      const view = new DataView(bytes.buffer);
+      const audio = ctx.createBuffer(1, Math.floor(bytes.length / 2), rate);
+      const samples = audio.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = view.getInt16(i * 2, true) / 32768;
+      return audio;
+    }
+
+    // Browsers often default to their most robotic voice, so rank what is there.
+    function scoreDeviceVoice(v) {
+      if (!/^en/i.test(v.lang)) return -1;
+      const id = `${v.name} ${v.voiceURI}`;
+      let score = /^en[-_]US/i.test(v.lang) ? 3 : (/^en[-_]GB/i.test(v.lang) ? 2 : 0);
+      if (/natural|neural/i.test(id)) score += 100;                                   // Edge
+      if (/premium/i.test(id)) score += 90;                                           // Apple, downloaded
+      if (/enhanced/i.test(id)) score += 80;
+      if (/google/i.test(id)) score += 60;                                            // Chrome
+      if (/\b(ava|jenny|aria|emma|samantha|allison|zoe|serena|karen)\b/i.test(id)) score += 20;
+      if (/eloquence|espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy/i.test(id)) score -= 40;
+      return score;
+    }
+    function pickDeviceVoice(voices) {
+      return voices.filter(v => /^en/i.test(v.lang)).sort((a, b) => scoreDeviceVoice(b) - scoreDeviceVoice(a))[0] || null;
+    }
+
+    function speakWithDeviceVoice(spoken) {
+      if (!('speechSynthesis' in window)) return;
+      const voice = pickDeviceVoice(window.speechSynthesis.getVoices());
+      // One sentence at a time: Chrome goes silent partway through anything over about 14 seconds
+      (spoken.match(/[^.!?]+(?:[.!?]+|$)/g) || [spoken]).map(t => t.trim()).filter(Boolean).forEach(sentence => {
+        const utt = new SpeechSynthesisUtterance(sentence);
+        if (voice) { utt.voice = voice; utt.lang = voice.lang; }
+        utt.rate = 0.95;
+        window.speechSynthesis.speak(utt);
+      });
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();   // starts loading the list
+
+    window.testReadingVoice = async () => {
+      const status = document.getElementById('voiceStatus');
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      try { if (key) localStorage.setItem('herokids_gemini_key', key); } catch (e) {}
+      naturalVoicePausedUntil = 0;
+      status.textContent = '⏳ Getting the voice ready...';
+      const used = await readAloud('Lanterns glow along the cobblestone square, and somewhere in the shadows, a tiny bell begins to jingle.');
+      if (used === 'natural') status.textContent = '✅ This is the natural storyteller voice.';
+      if (used === 'device') status.textContent = key
+        ? "⚠️ Google didn't send the natural voice (its free use may be used up, or the key isn't accepted). This is the device's own voice."
+        : "This is the device's own voice. Add a Gemini key above for the natural one.";
+    };
 
     // hello: greetings (rotated) • ask: tappable questions • misc: replies to anything typed
     // {hero} becomes the name of someone in the party.
@@ -3784,7 +3962,7 @@
       renderMapExploreLog();
 
       const partyNames = state.party.length ? state.party.map(h => `${h.name} (${h.className})`).join(', ') : 'Jack, Kate, Mommy, and Daddy';
-      const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. ${speaker.bio} The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.`;
+      const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. ${speaker.bio} The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Never start with your own name. Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.`;
       const live = await callGemini(systemPrompt, `Location: ${loc.name} (${loc.desc}). The heroes say: "${playerText}". Reply in character!`);
       const reply = live || (offlineReply ? offlineReply() : getOfflineNpcReply(npcId, playerText));
       state.mapLog.push({ who: 'gm', text: `🗣️ ${speaker.name}: ${reply}` });
@@ -3804,13 +3982,7 @@
     window.readMapLogAloud = () => {
       if (state.voiceMode === 'silent') return;
       const last = [...state.mapLog].reverse().find(m => m.who === 'gm');
-      if (!last) return;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(last.text.replace(/[\u{1F300}-\u{1FAFF}]/gu, ''));
-        utt.rate = 1.0; utt.pitch = 1.04;
-        window.speechSynthesis.speak(utt);
-      }
+      if (last) readAloud(last.text);
     };
 
     function renderMapExploreLog() {
@@ -4088,6 +4260,7 @@
       renderMapExploreLog();
     }
 
+    let lastSceneRead = '';
     function renderStoryPrologue() {
       const ep = EPISODES[state.episodeIndex] || EPISODES[0];
       const beats = ep.prologue || [];
@@ -4154,11 +4327,15 @@
         </span>
       `).join('');
 
-      if (state.voiceMode === 'auto') readStoryBeatAloud();
+      // This page is redrawn often; read each scene only once
+      const scene = `${state.episodeIndex}:${idx}`;
+      if (state.voiceMode === 'auto' && scene !== lastSceneRead) readStoryBeatAloud();
+      lastSceneRead = scene;
     }
 
     function turnStoryPage(step) {
       if (needsGrownUp()) return;
+      stopReading();
       const from = state.storyBeatIdx, episode = state.episodeIndex;
       act(() => {
         const to = from + step;
@@ -4174,13 +4351,7 @@
       const ep = EPISODES[state.episodeIndex];
       const beat = ep?.prologue?.[state.storyBeatIdx];
       if (!beat) return;
-      const spoken = `${beat.narration} ${beat.name} says: ${beat.dialogue.replace(/"/g, '')}`;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(spoken);
-        utt.rate = 1.0; utt.pitch = 1.04;
-        window.speechSynthesis.speak(utt);
-      }
+      readAloud(`${beat.narration} ${beat.dialogue}`);
     };
 
     async function askPrologueGm(playerText) {
@@ -4189,10 +4360,11 @@
       const ep = EPISODES[state.episodeIndex];
       const beat = ep.prologue[state.storyBeatIdx] || ep.prologue[0];
       const partyNames = state.party.map(h => `${h.name} (${h.className})`).join(', ');
-      const systemPrompt = `You are roleplaying as ${beat.name} (${beat.role}) in the cozy town of Rivenshore during Episode ${ep.num} (${ep.title}) of a family Hero Kids RPG starring ${partyNames}. Sheriff Ron and Apothecary Susan are happily married allies. Reply warmly in character in 2 short sentences!`;
+      const systemPrompt = `You are roleplaying as ${beat.name} (${beat.role}) in the cozy town of Rivenshore during Episode ${ep.num} (${ep.title}) of a family Hero Kids RPG starring ${partyNames}. Sheriff Ron and Apothecary Susan are happily married allies. Reply warmly in character in 2 short sentences! Never start with your own name.`;
       const reply = await callGemini(systemPrompt, `The heroes say: "${playerText}". Reply in character!`);
       state.prologueChatLog.push({ who: 'gm', text: `🗣️ ${beat.name}: ${reply || `"That's the heroic spirit, family! Sheriff Ron and Apothecary Susan are cheering for you, so head on in whenever you're ready!"`}` });
       renderStoryPrologue();
+      if (state.voiceMode === 'auto') readAloud(state.prologueChatLog.at(-1).text);
     }
 
     window.sendPrologueChoice = (txt) => askPrologueGm(txt);
@@ -4261,6 +4433,7 @@
     }
 
     function switchView(mode) {
+      if (mode !== state.viewMode) { stopReading(); lastSceneRead = ''; }
       state.viewMode = mode;
       document.getElementById('setupView').classList.toggle('hidden', mode !== 'setup');
       document.getElementById('mapView').classList.toggle('hidden', mode !== 'map');
@@ -5209,7 +5382,7 @@
       const partySummary = state.party.map(h => `${h.name} (${h.className}, ${h.hp}/${h.maxHp} Hearts)`).join(', ');
       const monSummary = state.monsters.filter(m => m.hp > 0).map(m => `${m.name} (${m.hp} Hearts)`).join(', ') || 'None';
 
-      const systemPrompt = `You are the warm, playful, kid-friendly Game Master for a serialized 14-episode Hero Kids RPG campaign starring Jack, Kate, Mommy, and Daddy. Sheriff Ron and Apothecary Susan are happily married friendly NPCs in Rivenshore. Secret overarching plot: Donut, a tiny 7-pound tortoiseshell cat who pretends to hate pets but secretly loves them, was controlling the Dragon the whole time as the Real Final Boss—and if any hero pets her, they win instantly! (Only reveal Donut directly if Donut is in the current room!) Keep replies vivid, funny, and short (2-3 sentences max).`;
+      const systemPrompt = `You are the warm, playful, kid-friendly Game Master for a serialized 14-episode Hero Kids RPG campaign starring Jack, Kate, Mommy, and Daddy. Sheriff Ron and Apothecary Susan are happily married friendly NPCs in Rivenshore. Secret overarching plot: Donut, a tiny 7-pound tortoiseshell cat who pretends to hate pets but secretly loves them, was controlling the Dragon the whole time as the Real Final Boss—and if any hero pets her, they win instantly! (Only reveal Donut directly if Donut is in the current room!) Keep replies vivid, funny, and short (2-3 sentences max). Never start with a name or title for yourself.`;
       const userPrompt = `Current Episode: ${ep.num} (${ep.title}). Party: ${partySummary}. Monsters in room: ${monSummary}. Player says: "${playerMessage}". Narrate what happens next!`;
 
       const reply = await callGemini(systemPrompt, userPrompt);
@@ -5233,19 +5406,13 @@
       const labels = { silent: '🔇 Voice: Silent', button: '🔈 Voice: Button', auto: '🔊 Voice: Auto' };
       state.voiceMode = order[(order.indexOf(state.voiceMode) + 1) % order.length];
       document.getElementById('voiceModeBtn').textContent = labels[state.voiceMode];
+      if (state.voiceMode === 'silent') stopReading();
     };
 
     window.readLatestAloud = () => {
       if (state.voiceMode === 'silent') return;
       const lastGm = [...state.storyLog].reverse().find(e => e.who === 'gm');
-      if (!lastGm) return;
-      const cleanText = lastGm.text.replace(/[\u{1F300}-\u{1FAFF}]/gu, '');
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(cleanText);
-        utt.rate = 1.0; utt.pitch = 1.05;
-        window.speechSynthesis.speak(utt);
-      }
+      if (lastGm) readAloud(lastGm.text);
     };
 
     window.toggleVoiceMic = () => {
@@ -5531,6 +5698,7 @@
       try {
         if (key) localStorage.setItem('herokids_gemini_key', key);
         else localStorage.removeItem('herokids_gemini_key');
+        naturalVoicePausedUntil = 0;
         if (fbRaw) {
           const cfgText = JSON.stringify(parseFirebaseConfig(fbRaw), null, 1);
           const changed = cfgText !== localStorage.getItem('herokids_firebase_cfg');
@@ -5713,6 +5881,16 @@
         const bad = places.filter(p => !(placeOpensAt(p) < EPISODES.length) || p.episodes.some(e => !isPlaceOpen(p, e)));
         const atStart = WORLD_REGIONS.filter(p => isPlaceOpen(p, 0)).map(p => p.id).join();
         return bad.length ? bad.map(p => p.name).join(', ') : (atStart === 'rivenshore' ? '' : `open at the start: ${atStart}`);
+      });
+      check('Reading aloud skips names, emoji and symbols', () => {
+        const cases = [
+          ['🗣️ Sheriff Ron: "Evening, heroes!"', 'Evening, heroes!'],
+          ['🧙‍♂️ **Game Master:** The door *creaks* open.', 'The door creaks open.'],
+          ['🗣️ Wizard Mortain & Raven: Wizard Mortain & Raven: CAW!', 'CAW!'],
+          ['😬 Rat rolled 5 vs 3! Kate has 2 ❤️ left.', 'Rat rolled 5 against 3! Kate has 2 hearts left.'],
+          ['Sheriff Ron waves: hello!', 'Sheriff Ron waves: hello!']
+        ];
+        return cases.map(([a, b]) => [speakableText(a), b]).filter(([a, b]) => a !== b).map(([a]) => `"${a}"`).join(', ');
       });
       check('Saves are safe for Firebase (no lists inside lists)', () => {
         const nested = (v, inList) => Array.isArray(v) ? inList || v.some(x => nested(x, true)) : (v && typeof v === 'object' ? Object.values(v).some(x => nested(x, false)) : false);
