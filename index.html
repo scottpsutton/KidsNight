@@ -1303,12 +1303,56 @@
       }
       if (data.currentTownSpotId) state.currentTownSpotId = data.currentTownSpotId;
       if (Array.isArray(data.visitedPlaces)) state.visitedPlaces = data.visitedPlaces;
+      state.mapScene = data.mapScene || null;
+      const spot = gameSpot();
+      if (spot !== lastGameSpot && (lastGameSpot !== null || state.ipadPlayerName)) followPending = true;
+      lastGameSpot = spot;
 
       if (!quiet) refreshView();
     }
 
+    // Where the game is: the page of the story, the room, the trophy, or the map a grown-up opened
+    // for everyone. When this changes on one device, all the others go there too.
+    let lastGameSpot = null;     // null until this device has loaded the game
+    let followPending = false;
+    function playSpot(s = state) {
+      if (!s.started || !s.party.length) return 'home';
+      if (s.inStoryPrologue) return `story:${s.episodeIndex}:${s.storyBeatIdx}`;
+      if (!s.monsters.length) return `waiting:${s.episodeIndex}`;
+      return `fight:${s.episodeIndex}:${s.encounterIndex}:${s.victory?.id || ''}`;
+    }
+    // A shared map counts only until the story or fight moves on.
+    function sharedMap(s = state) { return s.mapScene && s.mapScene.at === playSpot(s) ? s.mapScene : null; }
+    function gameSpot(s = state) {
+      const map = sharedMap(s);
+      return map ? `map:${map.layer}:${map.at}` : playSpot(s);
+    }
+    function followGame() {
+      if (state.viewMode === 'join') return;   // still choosing who is playing
+      const map = sharedMap();
+      const spot = playSpot();
+      if (map) {
+        kidMapSpot = {};
+        visitingRegionId = null;
+        activeMapNpcId = null;
+        state.mapLayer = map.layer;
+        if (state.viewMode !== 'map') { state.returnViewFromMap = state.viewMode; switchView('map'); }
+      } else if (spot.startsWith('story')) {
+        if (state.viewMode !== 'story') switchView('story');
+      } else if (spot.startsWith('fight')) {
+        if (state.viewMode !== 'game') switchView('game');
+      }
+    }
+    // Grown-ups and the laptop take everyone along to the map, except in the middle of a fight.
+    function shareMap(layer) {
+      if (isKidDevice() || !state.started || !state.party.length) return;
+      if (!state.inStoryPrologue && state.monsters.some(m => m.hp > 0)) return;
+      act(() => { state.mapScene = { layer, at: playSpot() }; });
+    }
+
     // Redraws whatever this device is showing, then plays any effect it has not played yet.
     function refreshView() {
+      if (followPending) { followPending = false; followGame(); }
       markFreshKos();
       if (state.viewMode === 'setup') {
         renderSetup();
@@ -1347,6 +1391,17 @@
       }, reportCloudError);
     }
 
+    // An iPad that slept can hold a dead connection for a minute or more before Firebase
+    // notices. Connecting afresh when the screen wakes brings the newest game straight away.
+    let hiddenSince = 0;
+    async function wakeCloud() {
+      if (document.hidden) { hiddenSince = Date.now(); return; }
+      if (!db || !hiddenSince || Date.now() - hiddenSince < 3000) return;
+      hiddenSince = 0;
+      try { await fs.disableNetwork(db); } catch (e) {}
+      try { await fs.enableNetwork(db); } catch (err) { reportCloudError(err); }
+    }
+
     // Firestore rejects lists inside lists, so walls and obstacles are saved as { x, y }.
     function buildSavePayload(s = state) {
       const toXY = p => Array.isArray(p) ? { x: p[0], y: p[1] } : p;
@@ -1378,7 +1433,8 @@
         lastEffect: s.lastEffect || null,
         currentRegionId: s.currentRegionId,
         currentTownSpotId: s.currentTownSpotId,
-        visitedPlaces: s.visitedPlaces
+        visitedPlaces: s.visitedPlaces,
+        mapScene: s.mapScene || null
       }));
     }
 
@@ -1391,6 +1447,7 @@
     function stampSave() {
       validateGameState();
       state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
+      lastGameSpot = gameSpot();   // this device made the change, so it is already there
       const payload = buildSavePayload();
       try {
         localStorage.setItem(`herokids_${state.roomCode}`, JSON.stringify(payload));
@@ -2736,6 +2793,7 @@
       selectedClass: 'warrior',
       pickPreview: null,
       bench: {},              // heroes taken out of the party, so their upgrades are not lost
+      mapScene: null,         // the map a grown-up opened for everyone
       victory: null,          // the finished episode whose trophy every screen is showing
       roomFlags: {},          // things that can happen once per room
 
@@ -3735,6 +3793,7 @@
         if (retroAudioCtx ? retroAudioCtx.state !== 'running' : (musicEnabled || state.sfxEnabled)) getAudioCtx();
       }, { capture: true, passive: true }));
     document.addEventListener('visibilitychange', updateMusic);
+    document.addEventListener('visibilitychange', wakeCloud);
 
     // -----------------------------------------------------------------------
     // 4D. INVARIANT GUARDIAN: quietly repairs impossible values before every
@@ -4732,7 +4791,10 @@
         if (isKidDevice()) showToast('Waiting for a grown-up to start the story!');
         else openEpisodePrologue();
       }
-      else switchView(state.inStoryPrologue ? 'story' : 'game');
+      else {
+        if (!isKidDevice() && sharedMap()) act(() => { state.mapScene = null; });
+        switchView(state.inStoryPrologue ? 'story' : 'game');
+      }
     }
 
     window.exploreWorldFromSetup = () => {
@@ -4747,6 +4809,7 @@
       }
       state.started = true;
       state.returnViewFromMap = 'setup';
+      saveToCloud();
       openWorldMap('overworld');
     };
 
@@ -4764,6 +4827,7 @@
         state.mapLog.push({ who: 'gm', text: '🗺️ Welcome to the Brecken Vale! Tap a landmark to travel there, meet the locals, and uncover clues! More places open up as your story goes on.' });
       }
       switchView('map');
+      shareMap(layer);
     };
 
     window.setMapLayer = (layer) => {
@@ -4771,6 +4835,7 @@
       visitingRegionId = null;
       activeMapNpcId = null;
       renderWorldMap();
+      shareMap(layer);
     };
 
     window.returnFromWorldMap = () => {
@@ -6827,6 +6892,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       setPlayer(memberName);
       closeRoomModal();
       switchView('ipad');
+      if (lastGameSpot !== null) followGame();   // straight to where the family is
     };
 
     // Mommy and Daddy can flip through every hero's card; Jack and Kate only have their own.
@@ -6973,6 +7039,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (!val) return;
       if (val !== state.roomCode) state.updatedAt = 0;   // joining another room: accept whatever is saved there
       state.roomCode = val;
+      lastGameSpot = null;
       setCloudStatus(!!db, `Room: ${state.roomCode}`);
       subscribeToRoom(state.roomCode);
       closeRoomModal();
