@@ -1132,7 +1132,7 @@
         </summary>
         <div class="pt-2 space-y-2.5">
           <div class="space-y-1">
-            <label for="geminiKeyInput" class="font-bold text-amber-900 block">Gemini API Key (live AI GM and the natural reading voice)</label>
+            <label for="geminiKeyInput" class="font-bold text-amber-900 block">Gemini API Key (live AI GM, and a backup reading voice)</label>
             <div class="flex gap-1.5">
               <input id="geminiKeyInput" type="password" placeholder="AIza..."
                 class="flex-1 rounded-lg border border-amber-400 bg-white px-2.5 py-1.5 text-xs font-mono" />
@@ -1140,7 +1140,7 @@
             </div>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <span id="voiceStatus" class="text-[11px] font-semibold text-amber-800">Hear the reading voice on this device.</span>
+            <span id="voiceStatus" class="text-[11px] font-semibold text-amber-800">Hear the character voices on this device.</span>
             <button onclick="testReadingVoice()" class="btn-wood text-white font-bold px-3 py-1 rounded-lg text-xs flex-shrink-0">🔊 Try the Voice</button>
           </div>
           <div class="space-y-1">
@@ -3955,7 +3955,7 @@
       const ctx = retroAudioCtx;
       if (!musicVoice || !ctx) return;
       // Dip under the narrator's voice so kids can hear the story
-      const talking = !!storySource || ('speechSynthesis' in window && window.speechSynthesis.speaking);
+      const talking = readingActive || ('speechSynthesis' in window && window.speechSynthesis.speaking);
       musicRig.master.gain.setTargetAtTime(talking ? MUSIC_VOLUME_TALKING : MUSIC_VOLUME, ctx.currentTime, 0.12);
 
       const t = compileTrack(musicVoice.mood);
@@ -4561,16 +4561,71 @@
     }
 
     // -----------------------------------------------------------------------
-    // 5A. READING ALOUD: a natural Gemini voice when this device has a key,
-    //     otherwise the best voice the browser offers.
+    // 5A. READING ALOUD: recorded lines first, then a free voice inside the page,
+    //     then Gemini when this device has a key, then the device's own voice.
     // -----------------------------------------------------------------------
-    const STORY_VOICE = 'Sulafat';   // one of Gemini's voices, described as "Warm"
-    const STORY_STYLE = 'A warm, lively storyteller reading a bedtime adventure to young children';
+    // One voice for the narrator and one for each character.
+    //   voice: the built-in voice • pitch: above 1 is smaller and higher, below 1 is bigger and deeper • speed: talking speed
+    //   gemini + style: the same character when Google's voice has to step in
+    const VOICES = {
+      narrator:      { voice: 'af_heart',    pitch: 1,    speed: 0.95, gemini: 'Sulafat',       style: 'A warm, lively storyteller reading a bedtime adventure to young children' },
+      ron:           { voice: 'am_michael',  pitch: 0.97, speed: 1,    gemini: 'Achird',        style: 'A kind, steady small-town sheriff' },
+      susan:         { voice: 'bf_emma',     pitch: 1.03, speed: 0.97, gemini: 'Vindemiatrix',  style: 'A gentle, caring potion-maker' },
+      maeve:         { voice: 'af_bella',    pitch: 0.97, speed: 1.02, gemini: 'Autonoe',       style: 'A cheerful, motherly innkeeper' },
+      roger:         { voice: 'am_puck',     pitch: 1,    speed: 1.08, gemini: 'Puck',          style: 'A flustered, friendly innkeeper' },
+      'young-roger': { voice: 'am_echo',     pitch: 1.3,  speed: 1.02, gemini: 'Leda',          style: 'An excited little boy' },
+      jenkins:       { voice: 'bm_lewis',    pitch: 0.92, speed: 0.9,  gemini: 'Algenib',       style: 'A creaky, friendly old hermit' },
+      bree:          { voice: 'af_sky',      pitch: 1.22, speed: 1.05, gemini: 'Zephyr',        style: 'A bright, bouncy little girl' },
+      ragnar:        { voice: 'am_fenrir',   pitch: 0.88, speed: 1.02, gemini: 'Fenrir',        style: 'A big, jolly cook with a booming laugh' },
+      titus:         { voice: 'am_eric',     pitch: 1.04, speed: 1.08, gemini: 'Zubenelgenubi', style: 'A quick-talking travelling merchant' },
+      morten:        { voice: 'bm_george',   pitch: 1,    speed: 0.95, gemini: 'Rasalgethi',    style: 'A polite, noble knight' },
+      mortain:       { voice: 'bm_fable',    pitch: 0.95, speed: 0.95, gemini: 'Sadaltager',    style: 'A forgetful, eccentric old wizard' },
+      raven:         { voice: 'am_adam',     pitch: 1.38, speed: 1.05, gemini: 'Laomedeia',     style: 'A sassy, scratchy talking raven' },
+      bern:          { voice: 'am_onyx',     pitch: 0.94, speed: 1,    gemini: 'Umbriel',       style: 'A jolly old sea captain' },
+      alethia:       { voice: 'af_aoede',    pitch: 1.08, speed: 0.9,  gemini: 'Achernar',      style: 'A soft, magical unicorn' },
+      aubrie:        { voice: 'bf_isabella', pitch: 1,    speed: 0.9,  gemini: 'Despina',       style: 'A graceful, calm elf queen' },
+      madge:         { voice: 'bf_alice',    pitch: 0.88, speed: 0.9,  gemini: 'Gacrux',        style: 'A kind, cackling old wise-woman' },
+      brin:          { voice: 'am_liam',     pitch: 1.33, speed: 1.12, gemini: 'Sadachbia',     style: 'A fast-talking, excited farm kid' },
+      saffie:        { voice: 'af_river',    pitch: 1.25, speed: 0.95, gemini: 'Aoede',         style: 'A calm, matter-of-fact little girl' },
+      odin:          { voice: 'am_santa',    pitch: 0.95, speed: 0.92, gemini: 'Alnilam',       style: 'A merry, ancient winter grandfather' },
+      silverbeard:   { voice: 'bm_daniel',   pitch: 0.86, speed: 0.98, gemini: 'Charon',        style: 'A goofy ghost pirate' },
+      lucien:        { voice: 'bm_george',   pitch: 0.9,  speed: 0.98, gemini: 'Schedar',       style: 'A warm, slightly silly king' },
+      isabel:        { voice: 'bf_lily',     pitch: 1,    speed: 0.97, gemini: 'Callirrhoe',    style: 'A witty, elegant queen' },
+      donut:         { voice: 'af_kore',     pitch: 1.35, speed: 1,    gemini: 'Pulcherrima',   style: 'A tiny, very bossy cat who thinks she is a queen' },
+      // Monsters and villains
+      kingrat:       { voice: 'am_puck',     pitch: 1.45, speed: 1.05, gemini: 'Puck',          style: 'A squeaky, pompous rat king' },
+      rat:           { voice: 'am_echo',     pitch: 1.55, speed: 1.1,  gemini: 'Puck',          style: 'A squeaky little rat' },
+      minotaur:      { voice: 'am_fenrir',   pitch: 0.76, speed: 0.95, gemini: 'Orus',          style: 'A huge, sulky but sweet minotaur' },
+      imp:           { voice: 'am_liam',     pitch: 1.5,  speed: 1.1,  gemini: 'Fenrir',        style: 'A tiny, cheeky imp' },
+      goblin:        { voice: 'am_eric',     pitch: 1.35, speed: 1.05, gemini: 'Zubenelgenubi', style: 'A pouty little goblin' },
+      sprite:        { voice: 'af_nova',     pitch: 1.4,  speed: 1.05, gemini: 'Zephyr',        style: 'A giggly little sprite' },
+      shadowking:    { voice: 'bm_lewis',    pitch: 0.82, speed: 0.95, gemini: 'Algieba',       style: 'A dramatic but nervous shadow king' },
+      giant:         { voice: 'am_onyx',     pitch: 0.74, speed: 0.92, gemini: 'Algenib',       style: 'An enormous, friendly giant' },
+      dragon:        { voice: 'am_michael',  pitch: 0.78, speed: 0.92, gemini: 'Iapetus',       style: 'A mighty young dragon prince' },
+      bones:         { voice: 'bm_daniel',   pitch: 1.18, speed: 1.05, gemini: 'Enceladus',     style: 'A rattly, silly skeleton' },
+      beast:         { voice: 'am_adam',     pitch: 0.8,  speed: 0.95, gemini: 'Orus',          style: 'A big, gruff but kid-friendly monster' }
+    };
+    // Who a name belongs to. Earlier lines win, so "King Rat" is found before "Rat".
+    const VOICE_NAMES = [
+      [/young roger|roger jr/i, 'young-roger'], [/roger/i, 'roger'], [/silver-?beard/i, 'silverbeard'],
+      [/\bron\b/i, 'ron'], [/susan/i, 'susan'], [/maeve/i, 'maeve'], [/jenkins/i, 'jenkins'], [/\bbree\b/i, 'bree'], [/ragnar/i, 'ragnar'],
+      [/titus/i, 'titus'], [/morten/i, 'morten'], [/mortain/i, 'mortain'], [/raven/i, 'raven'], [/\bbern\b/i, 'bern'], [/alethia/i, 'alethia'],
+      [/aubrie/i, 'aubrie'], [/madge/i, 'madge'], [/\bbrin\b/i, 'brin'], [/saffie/i, 'saffie'], [/odin/i, 'odin'], [/lucien/i, 'lucien'],
+      [/isabel/i, 'isabel'], [/donut/i, 'donut'],
+      [/king rat/i, 'kingrat'], [/\brats?\b/i, 'rat'], [/minotaur/i, 'minotaur'], [/\bimps?\b|kobold/i, 'imp'], [/goblin|frostbandit/i, 'goblin'],
+      [/sprite|weaver|broom/i, 'sprite'], [/shadow (?:king|captain|guard)|ember baron/i, 'shadowking'], [/giant(?! rat)|golem|yeti|troll/i, 'giant'],
+      [/dragon|elija|drake/i, 'dragon'], [/skeleton|ghost|phantom|bone knight|lost king|clockwork/i, 'bones'],
+      [/wolf|bear|hound|serpent|crab|beetle|spider|knight/i, 'beast']
+    ];
+    // Some townsfolk come in pairs, and the second one butts in with 'single quotes'
+    const VOICE_PARTNERS = { mortain: ['raven', /raven|\bcaw\b/i], brin: ['saffie', /saffie/i], lucien: ['isabel', /isabel/i] };
     const TTS_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
     const TTS_TIMEOUT_MS = 20000;
     const TTS_PAUSE_MS = 60000;
+    const ENGINE_WAIT_MS = 6000;        // how long a line waits for the built-in voice to finish loading
     const recentReadings = new Map();   // text -> audio, so "read it again" is instant and free
-    let storySource = null;             // the natural voice while it is playing
+    let storySource = null;             // the sentence that is playing
+    let readingActive = false;          // true from the first sentence to the last, also between them
     let readingId = 0;                  // goes up on every new reading, so late audio is dropped
     let naturalVoicePausedUntil = 0;
 
@@ -4586,54 +4641,267 @@
       return out;
     }
 
+    // Whose name comes last in this text? Used to find out who is talking.
+    function voiceNamed(text) {
+      let best = null, bestAt = -1;
+      for (const [names, who] of VOICE_NAMES) {
+        const at = [...text.matchAll(new RegExp(names.source, 'gi'))].at(-1);
+        // A longer name that covers this one (King Rat, Giant Rat) was found first and keeps its place
+        if (at && at.index + at[0].length > bestAt) { best = who; bestAt = at.index + at[0].length; }
+      }
+      return best;
+    }
+    const speakerOfLine = text => {
+      const line = String(text ?? '').trim(), rest = withoutSpeakerName(line);
+      return voiceNamed(line.slice(0, line.length - rest.length)) || 'narrator';
+    };
+
+    // Splits a line into who says what: [{ who: 'narrator', text }, { who: 'kingrat', text }]
+    function castLine(text, who = speakerOfLine(text)) {
+      const line = withoutSpeakerName(text).replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+      const partner = VOICE_PARTNERS[who];
+      if (who !== 'narrator' && !partner?.[1].test(line)) return [{ who, text: line }];
+      // The Raven answering for himself, with nobody quoting him
+      if (who === 'mortain' && /^caw\b/i.test(line) && !/raven|(?:^|\s)'/i.test(line)) return [{ who: 'raven', text: line }];
+      const quotes = who === 'narrator'
+        ? /"([^"]+)"|(?<![\p{L}\p{N}])'(?=[\p{L}\p{N}])(.+?[.!?,…—])'(?![\p{L}\p{N}])/gu
+        : /\b(CAW!)|(?<![\p{L}\p{N}])'(?=[\p{L}\p{N}])(.+?[.!?,…—])'(?![\p{L}\p{N}])/gu;
+      const parts = [];
+      let at = 0, lastTalker = null;
+      for (const m of line.matchAll(quotes)) {
+        const said = m[1] || m[2], before = line.slice(at, m.index);
+        let talker = null;
+        if (!/\b(?:note|sign|letter|scratched|written|reads)\b[^.!?]{0,40}$/i.test(before)) {   // nobody is saying a note out loud
+          if (partner) talker = partner[0];
+          else if (/^m+[er]*r*o+w/i.test(said)) talker = 'donut';
+          else talker = voiceNamed(before) || lastTalker || voiceNamed(line.slice(m.index + m[0].length).split(/[.!?"]/)[0]);
+        }
+        if (!talker) continue;
+        lastTalker = talker;
+        parts.push({ who, text: before }, { who: talker, text: said });
+        at = m.index + m[0].length;
+      }
+      parts.push({ who, text: line.slice(at) });
+      return parts;
+    }
+
+    // Short pieces, so the first words are ready quickly
+    function sentencesOf(spoken) {
+      const out = [];
+      (spoken.match(/[^.!?]+(?:[.!?]+'?(?![\p{L}\p{N}])|[.!?]+|$)/gu) || [spoken]).map(t => t.trim()).filter(t => /[\p{L}\p{N}]/u.test(t)).forEach(t => {
+        if (out.length && out.at(-1).length < 24) { out[out.length - 1] += ` ${t}`; return; }
+        while (t.length > 260) {
+          const cut = Math.max(t.lastIndexOf(', ', 240), t.lastIndexOf('; ', 240));
+          if (cut < 40) break;
+          out.push(t.slice(0, cut + 1));
+          t = t.slice(cut + 2);
+        }
+        out.push(t);
+      });
+      return out;
+    }
+
+    // A script is a list of { who, sentences }, ready to be said.
+    function scriptOf(lines) {
+      return lines.map(l => ({ who: VOICES[l.who] ? l.who : 'narrator', sentences: sentencesOf(speakableText(l.text)) }))
+        .filter(l => l.sentences.length);
+    }
+
     // What the voice should say: no names in front, no emoji ("mage, male sign"), no symbols.
     function speakableText(text) {
       return withoutSpeakerName(text)
         .replace(/1 ❤️?/gu, '1 heart').replace(/❤️?/gu, 'hearts')
         .replace(/\b(\d+)d6\b/g, '$1 dice')
         .replace(/\bvs\.?(?=\s)/g, 'against')
+        .replace(/\bachoo\b/gi, 'ah-choo')
         .replace(/\bKO'd\b/g, 'knocked out')
+        .replace(/\bJr\.?(?![\p{L}])/gu, 'Junior')
         .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u20e3♂♀]/gu, '')
         .replace(/["“”*_#`<>]/g, '')
+        .replace(/(?<=[.!?…])\s*—\s*/g, ' ')
         .replace(/\s*—\s*/g, ', ')
+        .replace(/\s+([.,!?])/g, '$1')
         .replace(/\s+/g, ' ')
+        .replace(/^[\s,.;:!?•-]+/, '')
         .trim();
     }
 
     function stopReading() {
       readingId += 1;
+      readingActive = false;
       if (storySource) { try { storySource.stop(); } catch (e) {} storySource = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      tellVoiceEngine({ reading: readingId });
     }
 
+    // --- 1. Written lines are recorded in voice/clips/, so they start at once on every device ---
+    let voiceClips = new Set();
+    const voiceClipsLoaded = fetch('voice/clips.json').then(r => r.ok ? r.json() : []).then(list => { voiceClips = new Set(list); }).catch(() => {});
+    // The name changes with the words and the voice, so an old recording is never used for a new line
+    function clipName(who, sentence) {
+      const v = VOICES[who];
+      let a = 0xdeadbeef, b = 0x41c6ce57;
+      for (const ch of `${v.voice}|${v.speed}|${v.pitch}|${sentence}`) {
+        const c = ch.codePointAt(0);
+        a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677);
+      }
+      a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+      b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+      return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+    }
+    async function clipAudio(ctx, name) {
+      const res = await fetch(`voice/clips/${name}.mp3`);
+      if (!res.ok) throw new Error(`clip ${name} answered ${res.status}`);
+      return ctx.decodeAudioData(await res.arrayBuffer());
+    }
+
+    // --- 2. New lines (fights, live townsfolk) are spoken by a free voice that runs inside the page.
+    //        Page sound goes to the TV when the tab is cast; the device's own voice does not. ---
+    const voiceEngine = { state: 'off', error: '', frame: null, ready: null, waiting: new Map(), nextId: 1 };
+    function tellVoiceEngine(message) {
+      if (voiceEngine.frame) voiceEngine.frame.contentWindow?.postMessage(message, location.origin);
+    }
+    // iPads and phones don't have the memory for it. They use the recordings, then Gemini or their own voice.
+    const canRunVoiceEngine = () => /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && 'caches' in window &&
+      !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    function startVoiceEngine() {
+      if (voiceEngine.ready) return voiceEngine.ready;
+      if (!canRunVoiceEngine()) { voiceEngine.state = 'unsupported'; return voiceEngine.ready = Promise.resolve(false); }
+      voiceEngine.state = 'loading';
+      return voiceEngine.ready = new Promise(resolve => {
+        const fail = why => { voiceEngine.state = 'failed'; voiceEngine.error = why; console.warn('Built-in voice:', why); resolve(false);
+          voiceEngine.waiting.forEach(done => done(null)); voiceEngine.waiting.clear(); };
+        window.addEventListener('message', e => {
+          if (e.origin !== location.origin || e.source !== voiceEngine.frame?.contentWindow || e.data?.from !== 'voice-engine') return;
+          const d = e.data;
+          if (d.type === 'failed') fail(d.error);
+          else if (d.type === 'ready') {
+            if (d.threads < 2) return fail('this browser only lets it use one core, which is too slow');
+            voiceEngine.state = 'ready';
+            resolve(true);
+          } else {
+            const done = voiceEngine.waiting.get(d.id);
+            voiceEngine.waiting.delete(d.id);
+            if (!done) return;
+            if (d.type !== 'audio' || !d.audio.length) { done(null); return; }
+            const ctx = getAudioCtx();
+            const buf = ctx.createBuffer(1, d.audio.length, d.rate);
+            buf.getChannelData(0).set(d.audio);
+            done(buf);
+          }
+        });
+        (async () => {
+          const reg = await navigator.serviceWorker.register('voice/sw.js', { scope: 'voice/' });
+          const sw = reg.active || reg.waiting || reg.installing;
+          if (sw.state !== 'activated') await new Promise((ok, no) => sw.addEventListener('statechange', () => {
+            if (sw.state === 'activated') ok(); else if (sw.state === 'redundant') no(new Error('could not be set up'));
+          }));
+          navigator.storage?.persist?.().catch(() => {});
+          const frame = document.createElement('iframe');
+          frame.hidden = true;
+          frame.title = 'Storyteller voice';
+          frame.src = 'voice/engine.html';
+          voiceEngine.frame = frame;
+          document.body.append(frame);
+        })().catch(err => fail(err.message));
+      });
+    }
+    function engineAudio(who, text, reading) {
+      const v = VOICES[who], id = voiceEngine.nextId++;
+      return new Promise(resolve => {
+        voiceEngine.waiting.set(id, resolve);
+        // Raising the pitch also makes it quicker, so it is spoken that much slower first
+        tellVoiceEngine({ id, reading, text, voice: v.voice, speed: v.speed / v.pitch });
+      });
+    }
+
+    // Keeps the last sounds, so "read it again" is instant
+    function remembered(key, make) {
+      if (!recentReadings.has(key)) {
+        const p = make().catch(err => { console.warn('Voice:', err.message); return null; });
+        recentReadings.set(key, p);
+        p.then(audio => { if (!audio && recentReadings.get(key) === p) recentReadings.delete(key); });
+        if (recentReadings.size > 60) recentReadings.delete(recentReadings.keys().next().value);
+      }
+      return recentReadings.get(key);
+    }
+
+    const geminiKey = () => { try { return localStorage.getItem('herokids_gemini_key') || ''; } catch (e) { return ''; } };
+
+    // Decides how each part is said. Every step is { who, text, audio } and a missing audio means the device's own voice.
+    async function planReading(script, reading) {
+      const ctx = getAudioCtx();
+      await voiceClipsLoaded;
+      const recorded = (who, s) => !!ctx && voiceClips.has(clipName(who, s));
+      const allRecorded = script.every(l => l.sentences.every(s => recorded(l.who, s)));
+      let engine = false;
+      if (ctx && !allRecorded) engine = await Promise.race([startVoiceEngine(), new Promise(r => setTimeout(() => r(false), ENGINE_WAIT_MS))]);
+      if (reading !== readingId) return [];
+      return script.flatMap(({ who, sentences }) => {
+        const clip = s => ({ who, text: s, audio: remembered(clipName(who, s), () => clipAudio(ctx, clipName(who, s))) });
+        if (sentences.every(s => recorded(who, s))) return sentences.map(clip);
+        if (engine) return sentences.map(s => {
+          if (recorded(who, s)) return clip(s);
+          const make = () => remembered(clipName(who, s), () => engineAudio(who, s, reading));
+          return { who, text: s, audio: make().then(a => a || (reading === readingId ? make() : null)) };   // it may have been dropped with the last reading
+        });
+        const all = sentences.join(' ');
+        return [{ who, text: all, audio: ctx && geminiKey() ? remembered(`gemini|${who}|${all}`, () => getNaturalReading(ctx, who, all)) : null }];
+      });
+    }
+
+    function playVoice(ctx, audio, who, pause) {
+      const samples = audio.getChannelData(0);
+      let from = 0, to = samples.length - 1, peak = 0.05;
+      while (from < to && Math.abs(samples[from]) < 0.01) from++;
+      while (to > from && Math.abs(samples[to]) < 0.01) to--;
+      for (let i = from; i <= to; i += 4) peak = Math.max(peak, Math.abs(samples[i]));
+      const start = Math.max(0, from / audio.sampleRate - 0.03);
+      const src = ctx.createBufferSource(), gain = ctx.createGain();
+      src.buffer = audio;
+      src.playbackRate.value = who ? VOICES[who].pitch : 1;
+      gain.gain.value = Math.min(2.5, 0.85 / peak);
+      src.connect(gain).connect(ctx.destination);
+      storySource = src;
+      return new Promise(resolve => {
+        src.onended = () => { if (storySource === src) storySource = null; resolve(); };
+        src.start(ctx.currentTime + pause, start, to / audio.sampleRate + 0.08 - start);
+      });
+    }
+
+    // Takes a line of text, or a list of { who, text }.
     // Resolves to 'natural', 'device', or 'stopped' when a newer reading took over.
-    async function readAloud(text) {
+    async function readAloud(what) {
       stopReading();
       const id = readingId;
-      const spoken = speakableText(text);
-      if (!spoken) return 'stopped';
-      const slow = setTimeout(() => { if (id === readingId) showToast('📖 The storyteller is getting ready...'); }, 1500);
-      const audio = await getNaturalReading(spoken);
-      clearTimeout(slow);
-      if (id !== readingId) return 'stopped';
-      const ctx = audio && getAudioCtx();
-      if (!ctx) { speakWithDeviceVoice(spoken); return 'device'; }
-      const src = ctx.createBufferSource();
-      src.buffer = audio;
-      src.connect(ctx.destination);
-      src.onended = () => { if (storySource === src) storySource = null; };
-      storySource = src;
-      src.start();
-      return 'natural';
+      const script = scriptOf(Array.isArray(what) ? what.flatMap(l => castLine(l.text, l.who)) : castLine(what));
+      if (!script.length) return 'stopped';
+      const slow = setTimeout(() => { if (id === readingId) showToast('📖 The storyteller is getting ready...'); }, 2000);
+      let used = 'natural', before = null;
+      try {
+        const steps = await planReading(script, id);
+        for (const { who, text, audio } of steps) {
+          const sound = await audio;
+          clearTimeout(slow);
+          if (id !== readingId) return 'stopped';
+          readingActive = true;
+          // Google's voices already sound the part, so only ours are pitched
+          if (sound) await playVoice(getAudioCtx(), sound, sound.fromGemini ? null : who, before === null ? 0 : (before === who ? 0.14 : 0.3));
+          else { used = 'device'; await speakWithDeviceVoice(text, who); }
+          before = who;
+          if (id !== readingId) return 'stopped';
+        }
+        return id === readingId ? used : 'stopped';
+      } finally {
+        clearTimeout(slow);
+        if (id === readingId) readingActive = false;
+      }
     }
 
-    // Returns the audio, or null when there is no key, no internet, or the free use is used up.
-    async function getNaturalReading(spoken) {
-      let apiKey = '';
-      try { apiKey = localStorage.getItem('herokids_gemini_key') || ''; } catch (e) {}
-      const ctx = apiKey && getAudioCtx();
-      if (!ctx) return null;
-      if (recentReadings.has(spoken)) return recentReadings.get(spoken);
+    // --- 3. Google's voice, for devices that can't run the built-in one and have a key ---
+    // Returns the audio, or null when there is no internet or the free use is used up.
+    async function getNaturalReading(ctx, who, spoken) {
+      const apiKey = geminiKey();
       if (Date.now() < naturalVoicePausedUntil) return null;
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), TTS_TIMEOUT_MS);
@@ -4644,8 +4912,8 @@
             signal: ctl.signal,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: spoken, speechMetadata: { style: STORY_STYLE } }] }],
-              generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: STORY_VOICE } } }
+              contents: [{ role: 'user', parts: [{ text: spoken, speechMetadata: { style: VOICES[who].style } }] }],
+              generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: VOICES[who].gemini } } }
             })
           });
           if (!res.ok) {
@@ -4656,8 +4924,7 @@
           const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
           if (!part) continue;
           const audio = await decodeReading(ctx, part);
-          recentReadings.set(spoken, audio);
-          if (recentReadings.size > 20) recentReadings.delete(recentReadings.keys().next().value);
+          audio.fromGemini = true;
           return audio;
         }
       } catch (e) {
@@ -4699,18 +4966,22 @@
       return voices.filter(v => /^en/i.test(v.lang)).sort((a, b) => scoreDeviceVoice(b) - scoreDeviceVoice(a))[0] || null;
     }
 
-    function speakWithDeviceVoice(spoken) {
-      if (!('speechSynthesis' in window)) return;
+    // --- 4. The last resort: the device's own voice. It works everywhere, but casting a tab leaves it behind. ---
+    function speakWithDeviceVoice(spoken, who) {
+      if (!('speechSynthesis' in window)) return Promise.resolve();
       const voice = pickDeviceVoice(window.speechSynthesis.getVoices());
       // One sentence at a time: Chrome goes silent partway through anything over about 14 seconds
-      (spoken.match(/[^.!?]+(?:[.!?]+|$)/g) || [spoken]).map(t => t.trim()).filter(Boolean).forEach(sentence => {
+      return Promise.all(sentencesOf(spoken).map(sentence => new Promise(resolve => {
         const utt = new SpeechSynthesisUtterance(sentence);
         if (voice) { utt.voice = voice; utt.lang = voice.lang; }
-        utt.rate = 0.95;
+        utt.rate = 0.95 * VOICES[who].speed;
+        utt.pitch = Math.max(0.5, Math.min(1.8, VOICES[who].pitch ** 2));
+        utt.onend = utt.onerror = resolve;
         window.speechSynthesis.speak(utt);
-      });
+      })));
     }
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();   // starts loading the list
+    window.addEventListener('load', () => setTimeout(startVoiceEngine, 4000));   // after the pictures
 
     window.testReadingVoice = async () => {
       const status = document.getElementById('voiceStatus');
@@ -4718,11 +4989,39 @@
       try { if (key) localStorage.setItem('herokids_gemini_key', key); } catch (e) {}
       naturalVoicePausedUntil = 0;
       status.textContent = '⏳ Getting the voice ready...';
-      const used = await readAloud('Lanterns glow along the cobblestone square, and somewhere in the shadows, a tiny bell begins to jingle.');
-      if (used === 'natural') status.textContent = '✅ This is the natural storyteller voice.';
-      if (used === 'device') status.textContent = key
-        ? "⚠️ Google didn't send the natural voice (its free use may be used up, or the key isn't accepted). This is the device's own voice."
-        : "This is the device's own voice. Add a Gemini key above for the natural one.";
+      const used = await readAloud([   // not one of the recorded lines, so this tries the voice that new lines get
+        { who: 'narrator', text: 'Testing, testing! The storyteller is ready for game night.' },
+        { who: 'ron', text: 'Sheriff Ron, reporting for duty!' },
+        { who: 'donut', text: 'And I am definitely not a cat.' }
+      ]);
+      if (used === 'natural') status.textContent = '✅ The character voices work here. Cast this tab and they play on the TV.';
+      if (used === 'device') status.textContent = voiceEngine.state === 'loading'
+        ? "⏳ The character voices are still downloading (92 MB, one time). That was the device's own voice. Try again in a minute."
+        : "⚠️ That was this device's own voice for new lines, and it can't be cast to a TV. Story lines still use the character voices.";
+    };
+
+    // Every line written in the game, in the voice that says it: tools/build-voices.mjs records these.
+    window.writtenVoiceLines = () => {
+      const lines = [];
+      const add = (text, who) => lines.push(...castLine(text, who));
+      const heroes = FAMILY_MEMBERS.map(m => m.name);
+      const each = (text, who) => (text.includes('{hero}') ? heroes.map(h => text.replace(/\{hero\}/g, h)) : [text]).forEach(t => add(t, who));
+      EPISODES.forEach((ep, i) => {
+        ep.prologue.forEach(b => { add(b.narration, 'narrator'); add(b.dialogue, voiceNamed(b.name)); });
+        buildEpisodeEncounters(i).forEach(enc => add(`${enc.name}: ${enc.intro}`));
+        add(ep.clue, 'narrator');
+        (PROLOGUE_ANSWERS[i] || []).forEach(([name, says]) => add(says, voiceNamed(name)));
+      });
+      RIVENSHORE_NPCS.forEach(n => {
+        const bank = NPC_DIALOGUE[n.avatarType];
+        if (bank) [...bank.hello, ...bank.ask.map(q => q.a), ...bank.misc].forEach(t => each(t, voiceNamed(n.name.split(' & ')[0])));
+      });
+      WORLD_REGIONS.forEach(r => add(`Your family travels to ${r.name}! ${r.exploreNote}`));
+      RIVENSHORE_SPOTS.forEach(t => add(`You stroll over to ${t.name}. ${t.exploreNote}`));
+      const clips = new Map();
+      scriptOf(lines).forEach(({ who, sentences }) => sentences.forEach(text =>
+        clips.set(clipName(who, text), { file: clipName(who, text), who, text, voice: VOICES[who].voice, speed: VOICES[who].speed / VOICES[who].pitch })));
+      return [...clips.values()];
     };
 
     // hello: greetings (rotated) • ask: tappable questions • misc: replies to anything typed
@@ -5621,7 +5920,7 @@
       const ep = EPISODES[state.episodeIndex];
       const beat = ep?.prologue?.[state.storyBeatIdx];
       if (!beat) return;
-      readAloud(`${beat.narration} ${beat.dialogue}`);
+      readAloud([{ who: 'narrator', text: beat.narration }, { who: voiceNamed(beat.name), text: beat.dialogue }]);
     };
 
     // What people say to the ready-made questions in each story when there is no Gemini key.
@@ -7873,6 +8172,16 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         if (EPISODES.length !== 14) return `found ${EPISODES.length} episodes`;
         const bad = EPISODES.filter((e, i) => e.num !== i + 1 || !e.title || !e.clue || !e.prologue?.length || !e.prologueChoices?.length);
         return bad.length ? `check episode ${bad.map(e => e.num).join(', ')}` : '';
+      });
+      check('The narrator and every character have their own voice', () => {
+        const who = [...new Set(['narrator', ...RIVENSHORE_NPCS.map(n => voiceNamed(n.name.split(' & ')[0])), ...EPISODES.flatMap(e => e.prologue.map(b => voiceNamed(b.name))), 'raven', 'saffie', 'isabel', 'donut'])];
+        if (who.some(w => !VOICES[w])) return 'somebody has no voice';
+        const sounds = Object.values(VOICES).map(v => `${v.voice} ${v.pitch}`);
+        return new Set(sounds).size === sounds.length ? '' : 'two characters sound the same';
+      });
+      check('Every written line has been recorded', () => {
+        const missing = window.writtenVoiceLines().filter(c => !voiceClips.has(c.file));
+        return missing.length ? `${missing.length} not recorded, run tools/build-voices.mjs (first: "${missing[0].text}")` : '';
       });
       check('14 of 14 hero classes are complete', () => {
         if (CLASSES.length !== 14) return `found ${CLASSES.length} classes`;
