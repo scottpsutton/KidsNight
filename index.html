@@ -399,6 +399,20 @@
       header .nav-buttons { flex-wrap: nowrap; gap: 4px; }
       header .nav-buttons button { padding: 6px 7px; font-size: 11px; white-space: nowrap; }
     }
+    /* The family treasure shelf: wooden planks under each row of keepsakes */
+    #shelfRows {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; padding: 8px 4px 14px;
+      border-radius: 14px; background: #5b3718; box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 640px) { #shelfRows { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+    .shelf-spot {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-height: 92px; padding: 8px 3px 6px;
+      border-bottom: 9px solid #c98b4b; box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.55);
+    }
+    .shelf-label { font-size: 12px; line-height: 1.15; font-weight: 800; color: #fff3d6; text-align: center; min-height: 28px; display: flex; align-items: center; }
+    .shelf-secret { color: rgba(255, 243, 214, 0.3); font-family: 'Fredoka', sans-serif; font-weight: 700; }
+    .shelf-picked { background: rgba(255, 224, 150, 0.22); border-radius: 12px 12px 0 0; }
+    .keepsake-gold { background: radial-gradient(circle at 50% 42%, rgba(255, 214, 82, 0.85) 0%, rgba(255, 214, 82, 0.15) 62%, transparent 75%); }
     .confetti-box { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 70; }
     .confetti-box i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti-fall 3s ease-in forwards; opacity: 0; }
     @keyframes confetti-fall {
@@ -422,7 +436,7 @@
     }
   </style>
   <!-- Styles built ahead of time so iPads do not have to. After changing classes run: sh tools/build-css.sh -->
-  <style id="tailwind:start">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.visible{visibility:visible}.invisible{visibility:hidden}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-2{right:.5rem}.top-0{top:0}.top-2{top:.5rem}.z-30{z-index:30}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.m-3{margin:.75rem}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:.5rem;margin-bottom:.5rem}.-mt-1{margin-top:-.25rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-2{margin-left:.5rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-20{height:5rem}.h-28{height:7rem}.h-48{height:12rem}.h-56{height:14rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.min-h-\[340px\]{min-height:340px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-20{width:5rem}.w-28{width:7rem}.w-36{width:9rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/80{border-color:rgba(252,211,77,.8)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-amber-600\/60{border-color:rgba(217,119,6,.6)}.border-amber-600\/70{border-color:rgba(217,119,6,.7)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.border-amber-800\/40{border-color:rgba(146,64,14,.4)}.border-amber-800\/50{border-color:rgba(146,64,14,.5)}.border-amber-900\/20{border-color:rgba(120,53,15,.2)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-400{--tw-border-opacity:1;border-color:rgb(244 114 182/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.border-purple-700{--tw-border-opacity:1;border-color:rgb(126 34 206/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.border-sky-700{--tw-border-opacity:1;border-color:rgb(3 105 161/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.border-stone-400{--tw-border-opacity:1;border-color:rgb(168 162 158/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-100\/70{background-color:hsla(48,96%,89%,.7)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-200\/90{background-color:hsla(48,97%,77%,.9)}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/90{background-color:rgba(255,251,235,.9)}.bg-amber-800{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15/var(--tw-bg-opacity,1))}.bg-amber-900\/20{background-color:rgba(120,53,15,.2)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/65{background-color:rgba(0,0,0,.65)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/90{background-color:rgba(236,253,245,.9)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-200{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.object-top{-o-object-position:top;object-position:top}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300\/90{color:rgba(252,211,77,.9)}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-800\/75{color:rgba(146,64,14,.75)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-900\/80{color:rgba(120,53,15,.8)}.text-amber-900\/90{color:rgba(120,53,15,.9)}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-40{opacity:.4}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-amber-300{--tw-ring-opacity:1;--tw-ring-color:rgb(252 211 77/var(--tw-ring-opacity,1))}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.grayscale{--tw-grayscale:grayscale(100%)}.grayscale,.sepia{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.sepia{--tw-sepia:sepia(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.hover\:border-purple-500:hover{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254/var(--tw-bg-opacity,1))}.hover\:bg-pink-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-300:hover{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.hover\:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.hover\:bg-stone-300:hover{--tw-bg-opacity:1;background-color:rgb(214 211 209/var(--tw-bg-opacity,1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.focus\:border-amber-700:focus{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:h-10{height:2.5rem}.sm\:max-h-72{max-height:18rem}.sm\:w-10{width:2.5rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:justify-start{justify-content:flex-start}.sm\:gap-2{gap:.5rem}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}}</style><!-- tailwind:end -->
+  <style id="tailwind:start">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.invisible{visibility:hidden}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-2{right:.5rem}.top-0{top:0}.top-2{top:.5rem}.z-30{z-index:30}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.m-3{margin:.75rem}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:.5rem;margin-bottom:.5rem}.-mt-1{margin-top:-.25rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-2{margin-left:.5rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-20{height:5rem}.h-28{height:7rem}.h-40{height:10rem}.h-48{height:12rem}.h-56{height:14rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.min-h-\[340px\]{min-height:340px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-20{width:5rem}.w-28{width:7rem}.w-32{width:8rem}.w-36{width:9rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/80{border-color:rgba(252,211,77,.8)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-amber-600\/60{border-color:rgba(217,119,6,.6)}.border-amber-600\/70{border-color:rgba(217,119,6,.7)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.border-amber-800\/40{border-color:rgba(146,64,14,.4)}.border-amber-800\/50{border-color:rgba(146,64,14,.5)}.border-amber-900\/20{border-color:rgba(120,53,15,.2)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-400{--tw-border-opacity:1;border-color:rgb(244 114 182/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.border-purple-700{--tw-border-opacity:1;border-color:rgb(126 34 206/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.border-sky-700{--tw-border-opacity:1;border-color:rgb(3 105 161/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.border-stone-400{--tw-border-opacity:1;border-color:rgb(168 162 158/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-100\/70{background-color:hsla(48,96%,89%,.7)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-200\/90{background-color:hsla(48,97%,77%,.9)}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/90{background-color:rgba(255,251,235,.9)}.bg-amber-800{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15/var(--tw-bg-opacity,1))}.bg-amber-900\/20{background-color:rgba(120,53,15,.2)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/65{background-color:rgba(0,0,0,.65)}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/90{background-color:rgba(236,253,245,.9)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-200{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.object-top{-o-object-position:top;object-position:top}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300\/90{color:rgba(252,211,77,.9)}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-800\/75{color:rgba(146,64,14,.75)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-900\/80{color:rgba(120,53,15,.8)}.text-amber-900\/90{color:rgba(120,53,15,.9)}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-40{opacity:.4}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-amber-300{--tw-ring-opacity:1;--tw-ring-color:rgb(252 211 77/var(--tw-ring-opacity,1))}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.grayscale{--tw-grayscale:grayscale(100%)}.grayscale,.sepia{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.sepia{--tw-sepia:sepia(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.hover\:border-amber-700:hover{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.hover\:border-purple-500:hover{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254/var(--tw-bg-opacity,1))}.hover\:bg-pink-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-300:hover{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.hover\:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.hover\:bg-stone-300:hover{--tw-bg-opacity:1;background-color:rgb(214 211 209/var(--tw-bg-opacity,1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.focus\:border-amber-700:focus{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:h-10{height:2.5rem}.sm\:max-h-72{max-height:18rem}.sm\:w-10{width:2.5rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:justify-start{justify-content:flex-start}.sm\:gap-2{gap:.5rem}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}}</style><!-- tailwind:end -->
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -477,6 +491,11 @@
           🏘️ Friends
         </button>
 
+        <button onclick="openShelfModal()"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 border border-amber-600 text-xs font-bold">
+          🧸 Shelf
+        </button>
+
         <button onclick="openStorybookModal()"
           class="px-2.5 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 border border-amber-600 text-xs font-bold">
           📖 Book (<span id="storybookCount">0</span>)
@@ -491,7 +510,7 @@
   </header>
 
   <!-- TOAST MESSAGE BANNER -->
-  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-amber-950 text-amber-100 border-2 border-amber-400 shadow-xl font-bold text-sm text-center max-w-md">
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 hidden px-5 py-3 rounded-2xl bg-amber-950 text-amber-100 border-2 border-amber-400 shadow-xl font-bold text-sm text-center max-w-md" style="z-index:75">
   </div>
 
   <!-- MAIN CONTENT CONTAINER -->
@@ -625,6 +644,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-bold text-amber-900/90">
             <div class="flex flex-wrap gap-3">
               <span>⭐ Active Quest</span>
+              <span>🎲 Mini-Quest</span>
               <span>🏘️ Click Rivenshore to Zoom In</span>
               <span>🧭 Tap a Pin to Travel There</span>
               <span>⚪ The Story Hasn't Reached Here Yet</span>
@@ -1053,6 +1073,7 @@
           <div class="text-xs font-extrabold uppercase tracking-wider text-purple-800">🔍 A Mysterious Clue Left Behind...</div>
           <p id="victoryClueText" class="text-sm font-bold text-purple-950"></p>
         </div>
+        <p id="victoryKeepsake" class="text-sm font-bold text-amber-950 bg-amber-100 border-2 border-amber-400 rounded-2xl p-2.5"></p>
 
         <div id="levelUpPanel" class="hidden text-left bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 space-y-2">
           <h4 class="text-base font-bold text-amber-950 text-center">⭐ LEVEL UP! Every hero gets stronger</h4>
@@ -1067,6 +1088,49 @@
         </button>
         <p id="victoryKidHint" class="hidden text-sm font-bold text-amber-900">A grown-up starts the next episode when everyone is ready!</p>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: MINI-QUEST (opens on every screen, above the trophy)           -->
+  <!-- ===================================================================== -->
+  <div id="questModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-2 sm:p-4" style="z-index:55">
+    <div class="parchment-card rounded-3xl max-w-3xl w-full flex flex-col border-4 border-emerald-600" style="max-height:calc(100dvh - 16px)">
+      <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-amber-300">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="questIcon" class="text-3xl leading-none"></span>
+          <div class="min-w-0">
+            <h3 id="questTitle" class="text-xl sm:text-2xl font-bold text-amber-950 leading-tight"></h3>
+            <div id="questProgress" class="flex flex-wrap gap-1 mt-1"></div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-1.5 flex-shrink-0">
+          <button onclick="readQuestAloud()" id="questReadBtn" class="px-3 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border border-amber-500 text-sm font-bold text-amber-950">🔊 Read</button>
+          <button onclick="stopQuest()" id="questStopBtn" class="grown-up-only px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-sm font-bold text-stone-800">✖ Stop</button>
+        </div>
+      </div>
+      <div id="questBody" class="overflow-y-auto min-h-0 p-4 space-y-3"></div>
+      <div id="questFooter" class="p-3 border-t border-amber-300 text-center">
+        <button id="questNextBtn" class="btn-green text-white font-bold px-6 py-3 rounded-2xl text-lg"></button>
+        <p id="questKidHint" class="hidden text-base font-bold text-amber-900">A grown-up or the big screen turns the page!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: FAMILY TREASURE SHELF                                          -->
+  <!-- ===================================================================== -->
+  <div id="shelfModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div class="parchment-card rounded-3xl max-w-4xl w-full flex flex-col" style="max-height:calc(100dvh - 16px)">
+      <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-bold text-amber-950">🧸 Our Treasure Shelf</h3>
+          <p id="shelfCount" class="text-sm font-bold text-amber-800"></p>
+        </div>
+        <button onclick="closeShelfModal()" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 font-bold text-sm">✖ Close</button>
+      </div>
+      <div class="overflow-y-auto min-h-0 px-3"><div id="shelfRows"></div></div>
+      <p id="shelfDetail" class="m-3 p-3 rounded-2xl bg-white border-2 border-amber-300 text-base font-semibold text-amber-950 text-center"></p>
     </div>
   </div>
 
@@ -1160,7 +1224,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL: FULL HERO CARD VIEWER                                          -->
   <!-- ===================================================================== -->
-  <div id="cardViewerModal" onclick="closeCardViewer()" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+  <div id="cardViewerModal" onclick="closeCardViewer()" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4" style="z-index:65">
     <div onclick="event.stopPropagation()" class="parchment-card rounded-3xl max-w-md w-full p-4 space-y-3 border-4 border-amber-600">
       <div class="flex items-center justify-between">
         <h3 id="cardViewerTitle" class="text-lg font-bold text-amber-950">Hero Card</h3>
@@ -1362,6 +1426,8 @@
       state.bench = data.bench || {};
       state.victory = data.victory || null;
       state.roomFlags = data.roomFlags || {};
+      state.quest = data.quest && questById(data.quest.id) ? data.quest : null;
+      state.keepsakes = Array.isArray(data.keepsakes) ? data.keepsakes : [];
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
       state.gridRows = data.gridRows || 6;
@@ -1440,7 +1506,7 @@
 
     // Redraws whatever this device is showing, then plays any effect it has not played yet.
     function refreshView() {
-      if (followPending) { followPending = false; followGame(); }
+      if (followPending) { followPending = false; shelfOpen = false; followGame(); }
       markFreshKos();
       if (state.viewMode === 'setup') {
         renderSetup();
@@ -1464,6 +1530,8 @@
       syncDiceModal();
       syncVictoryModal();
       syncAbilityModal();
+      syncQuestModal();
+      syncShelfModal();
     }
 
     function subscribeToRoom(roomCode) {
@@ -1509,6 +1577,8 @@
         bench: s.bench || {},
         victory: s.victory || null,
         roomFlags: s.roomFlags || {},
+        quest: s.quest || null,
+        keepsakes: s.keepsakes || [],
         monsters: s.monsters,
         gridCols: s.gridCols,
         gridRows: s.gridRows,
@@ -2009,6 +2079,373 @@
         npcs: ['morten', 'brin'],
         exploreNote: 'Signposts point North to Skritteland & Druinhowe, East to Darkenwold Woods, and West to Spyd Peninsula!'
       }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2D. MINI-QUESTS (NO FIGHTING) & KEEPSAKES FOR THE FAMILY TREASURE SHELF
+    // -----------------------------------------------------------------------
+    // One for each map place without an episode. The family takes turns: a step with `options` is one
+    // hero's turn (pick an idea, roll, tap the highest die), a step with `answers` is a puzzle for
+    // everybody. Nothing can be lost: a low roll is a funny mishap and the story goes on.
+    //   options: [icon, what to try, the skill that gives +1 die, what happens on 4 to 6, on 1 to 3]
+    const MINI_QUESTS = [
+      {
+        id: 'soup', place: 'greathall', who: 'ragnar', icon: '🍲', title: 'Save the Soup!',
+        intro: ['The biggest soup pot in Rivenshore is wobbling on the fire. The whole village is coming for supper, and something smells very, very peppery.',
+          'Heroes, thank goodness! I sneezed, and the whole pepper jar fell in. Supper is in five minutes. Will you help me save the soup?'],
+        steps: [
+          {
+            scene: 'A cloud of pepper is floating over the pot, and it makes everyone want to sneeze. How will you clear the air?',
+            options: [
+              ['🍃', 'Fan it away with a big tray', 'Athletics', 'Whoosh! You flap the tray like a mighty wing, and the pepper cloud sails right out of the window.', 'You flap so hard that the pepper lands on Ragnar. He sneezes his hat clean off, but at least the air is clear!'],
+              ['🤫', 'Hold your nose and tiptoe in', 'Stealth', 'Tip, tip, tip. You sneak under the cloud and open the kitchen door, and the pepper drifts away.', 'You almost make it. Then you sneeze so loudly that the cloud is blown to bits. That works too!'],
+              ['💧', 'Mix a misty water spray', 'Crafting', 'Spritz, spritz! The misty drops catch every bit of pepper and wash it to the floor.', 'You spray the pepper, the ceiling, and your own nose. Everybody is damp, but nobody is sneezing.']
+            ]
+          },
+          {
+            scene: 'The soup needs crunchy carrots, but the carrot basket is on the very top shelf. How will you get it down?',
+            options: [
+              ['🤸', 'Climb the shelves like a squirrel', 'Acrobatics', 'Up you go, hop, hop, hop! You slide back down with the basket balanced on your head.', 'You reach the top, wobble, and it rains carrots! Luckily, they all bounce straight into the pot.'],
+              ['🏋️', 'Stack flour sacks into stairs', 'Athletics', 'You build a flour sack staircase fit for a queen, and stroll up to fetch the carrots.', 'Poof! One sack pops, and you come out looking like a snowman. A snowman with carrots, though!'],
+              ['🗣️', 'Ask the tall helpers nicely', 'Persuasion', 'You ask so politely that three helpers race to bring you the basket. One of them even bows.', 'The helpers bring you a basket of turnips. Then a basket of socks. The third one is carrots!']
+            ]
+          },
+          {
+            scene: 'Ragnar reads from his secret recipe card. The last ingredient is written as a riddle: I wear many coats, one on top of the other. When you peel me, you are the one who cries. What am I?',
+            answers: [['🥔', 'A potato'], ['🧅', 'An onion'], ['🍎', 'An apple']], right: 1,
+            hint: 'Good try! Think of something with lots and lots of thin layers.',
+            yes: 'An onion, of course! In it goes, plop, and the soup starts to smell wonderful.'
+          },
+          {
+            scene: 'Now the big soup spoon is stuck, and the soup must be stirred. What will you do?',
+            options: [
+              ['💪', 'Grab the spoon and heave', 'Athletics', 'Heave, ho! The spoon pops free, and you stir a perfect whirlpool of soup.', 'You pull, you slip, and you sit down in the mashed potatoes. But the spoon is loose!'],
+              ['🔍', 'Look for what is stuck', 'Perception', 'You spot it at once. A big cheese rind is jamming the spoon. You fish it out, and the soup swirls.', 'You lean in so close that your nose goes into the soup. Tasty! And there is the cheese rind that was stuck.'],
+              ['🎶', 'Get everyone to sing and stir', 'Persuasion', 'The whole kitchen sings, stir it left, stir it right, and all together you spin the spoon free.', 'Everyone sings a different song at the same time. It sounds terrible, and the spoon jumps loose just to get away.']
+            ]
+          },
+          {
+            scene: 'The bell is ringing, and here comes the hungry village! There is one last spoonful of pepper to cancel out. What will you add?',
+            options: [
+              ['🍯', 'A swirl of honey', 'Crafting', 'The honey melts in like sunshine. You taste it, and it is warm, sweet, and just right.', 'The whole honey pot slides in. Oh dear. The soup is now a bit like dessert, and the village children cheer!'],
+              ['🥛', 'A splash of cream', 'Knowledge', 'You remember that cream cools hot pepper. One splash, and the soup turns soft and golden.', 'You splash cream on the soup, the table, and Ragnar’s beard. What landed in the pot was just enough!'],
+              ['😋', 'Taste it and trust your tummy', 'Insight', 'You close your eyes, listen to your tummy, and add one pinch of herbs. Perfect!', 'Your tummy says biscuits. So you crumble in twelve biscuits, and it turns out that your tummy was right.']
+            ]
+          }
+        ],
+        outro: 'Listen to that! Nobody is talking, because everybody is eating. That is the best sound a cook can hear. This spoon is for you, heroes!',
+        memory: 'helped Ragnar save the peppery soup, and the whole village had supper together.',
+        keepsake: { icon: '🥄', name: 'Ragnar’s Soup Spoon', desc: 'It still smells a tiny bit like pepper.' }
+      },
+      {
+        id: 'lantern', place: 'watchtower', who: 'ron', icon: '🔦', title: 'Light the Great Lantern!',
+        intro: ['The sun is going down over Rivenshore. At the top of the watchtower, the Great Lantern is dark, and the little fishing boats are still out on the water.',
+          'Those boats steer home by our lantern, heroes, and tonight it will not light. Will you climb up with me and get it shining?'],
+        steps: [
+          {
+            scene: 'The tower stairs are missing three steps in the middle. How will you get across the gap?',
+            options: [
+              ['🦘', 'Take a big, brave jump', 'Acrobatics', 'You fly over the gap and land on one foot, like a dancer. Sheriff Ron claps.', 'You jump, and your boot stays behind! You hop up the rest of the stairs with one cold sock.'],
+              ['🪵', 'Build a little bridge', 'Crafting', 'You lay two planks side by side, and test them with a stomp. Solid! Everyone walks across.', 'Your bridge goes creak, crack, and wiggle, but it holds just long enough for everyone to run over.'],
+              ['🧗', 'Climb along the wall', 'Athletics', 'Hand over hand, you climb past the gap and let down a rope for the others.', 'You climb a little too far and pop your head through a window. Hello, pigeons! Then you find the way back.']
+            ]
+          },
+          {
+            scene: 'A sleepy owl is sitting right on top of the lantern. She does not want to move. What will you do?',
+            options: [
+              ['🦉', 'Hoot softly in owl language', 'Insight', 'Hoo, hoo. The owl blinks, nods at you, and flutters over to a cozy beam.', 'You accidentally say something funny in owl language. The owl laughs so hard that she falls off the lantern.'],
+              ['🧣', 'Make her a comfy new nest', 'Crafting', 'You fold a scarf into a perfect nest. The owl hops in, turns around twice, and falls asleep.', 'The nest looks more like a pancake. The owl looks at it, looks at you, and kindly sits on it anyway.'],
+              ['🤫', 'Move her without waking her', 'Stealth', 'Slow as a snail, you lift the snoozing owl and set her down on a cushion. She never even wakes up.', 'The owl opens one eye. You freeze and pretend to be a hat stand. She sighs, and moves over all by herself.']
+            ]
+          },
+          {
+            scene: 'Now the glass is covered in dust, and the light will not get through. How will you clean it?',
+            options: [
+              ['🧽', 'Scrub, scrub, scrub', 'Athletics', 'You scrub so well that you can see your own smile in the glass.', 'You scrub so fast that you are covered in bubbles from head to toe. The glass is sparkling, though!'],
+              ['🔍', 'Find every last smudge', 'Perception', 'You spot a smudge, and another, and one shaped like a duck. Now the glass is perfectly clear.', 'You find a smudge that will not come off. It turns out to be on your own nose! The glass is clean.'],
+              ['📚', 'Use Susan’s lemon trick', 'Knowledge', 'You remember that lemon juice makes glass shine. One wipe, and it gleams like a diamond.', 'You squeeze the lemon, and it squirts Sheriff Ron right in the hat. The rest of the juice does the job.']
+            ]
+          },
+          {
+            scene: 'The lantern has colored buttons, and they must be pressed in a pattern. It goes red, blue, blue, red, blue, blue. Which color comes next?',
+            answers: [['🔵', 'Blue'], ['🟢', 'Green'], ['🔴', 'Red']], right: 2,
+            hint: 'So close! Say the colors out loud together, and listen to how the pattern starts again.',
+            yes: 'Red! The button clicks, the gears start to turn, and a tiny flame wakes up inside the lantern.'
+          },
+          {
+            scene: 'The flame is lit! Now somebody has to turn the beam toward the boats. How will you find them in the dark?',
+            options: [
+              ['👂', 'Listen for the boat bells', 'Perception', 'Ding, ding! You hear them to the west. You swing the beam around, and there they are!', 'You follow a ringing sound, and light up a very surprised goat with a bell. The boats are right behind it!'],
+              ['🌊', 'Follow the ripples on the water', 'Tracking', 'You trace the ripples across the bay, and the light lands right on the first little boat.', 'You follow the ripples to a splashing duck. Quack! The duck leads your light to the boats.'],
+              ['📣', 'Call out a big, friendly hello', 'Persuasion', 'Hello, sailors! They wave their hats and call back, and you point the light straight at them.', 'Your hello bounces off the hills nine times. The sailors laugh and row toward all that noise.']
+            ]
+          }
+        ],
+        outro: 'Look at that, every boat is home safe! Rivenshore sleeps well tonight because of you. Hold still while I pin this on. You are my official deputies!',
+        memory: 'climbed the watchtower, lit the Great Lantern, and guided the fishing boats safely home.',
+        keepsake: { icon: '⭐', name: 'Shiny Deputy Badge', desc: 'It says: Official Helper of Rivenshore.' }
+      },
+      {
+        id: 'giggles', place: 'apothecary', who: 'susan', icon: '🧪', title: 'The Giggle Potion',
+        intro: ['Pink bubbles are floating out of the door of Susan’s shop. Every time one pops, somebody bursts out laughing.',
+          'Oh, hee hee, excuse me! My cheer-up tonic boiled over, and now it is, ha ha, giggle potion. Please help me, before the whole village gets hiccups!'],
+        steps: [
+          {
+            scene: 'Dozens of giggle bubbles are bouncing around the shop. How will you catch them?',
+            options: [
+              ['🏃', 'Leap and scoop with a net', 'Acrobatics', 'You twirl, you leap, you scoop! Every bubble is in the net, and not one of them popped.', 'You catch one bubble with the net and nine with your face. You laugh so hard that you have to sit down!'],
+              ['🍯', 'Set out jars with a drop of honey', 'Crafting', 'The bubbles float over to the sweet smell and settle into the jars. Plip, plip, plip.', 'The bubbles love the honey so much that they all hug you. You are sticky, and very giggly.'],
+              ['🤫', 'Sneak up on them', 'Stealth', 'Quiet as a mouse, you close your hands around the bubbles, one at a time.', 'You sneak up on a big bubble, and it sneaks up on you. Pop! Ha ha ha ha!']
+            ]
+          },
+          {
+            scene: 'To fix the potion, Susan needs a leaf of moonmint. It is hiding somewhere in her garden. How will you find it?',
+            options: [
+              ['👃', 'Sniff it out', 'Tracking', 'Sniff, sniff. You follow a cool, minty smell, right to a silver leaf behind the roses.', 'You sniff a flower, and a bee sniffs you back. While you hurry away, you trip over the moonmint!'],
+              ['🔍', 'Look for a silver sparkle', 'Perception', 'There! A tiny silver sparkle under the lavender. You have found the moonmint.', 'You find a sparkle, but it is a snail wearing a dewdrop. The snail points his eyes at the moonmint.'],
+              ['📖', 'Check the garden book', 'Knowledge', 'The book says that moonmint grows in the shade by the well. You go straight to it.', 'You read the book upside down, walk backward through the garden, and sit down on the moonmint. Found it!']
+            ]
+          },
+          {
+            scene: 'Susan is giggling too much to read her recipe, so she gives you a riddle: I am golden, sweet, and sticky, and tiny flying workers make me. What am I?',
+            answers: [['🧈', 'Butter'], ['🍯', 'Honey'], ['🍋', 'Lemon juice']], right: 1,
+            hint: 'Good thinking! Now ask yourself who the tiny flying workers are. They say buzz.',
+            yes: 'Honey! You stir in one golden spoonful, and the potion stops bubbling and starts to hum.'
+          },
+          {
+            scene: 'The potion must be stirred gently while it cools. How will you keep it calm?',
+            options: [
+              ['🎵', 'Sing it a lullaby', 'Persuasion', 'You sing softly, and the potion yawns. Yes, really. It settles down, smooth and pink.', 'You sing the lullaby so well that Susan’s teapot falls asleep. The potion hums along, and calms down too.'],
+              ['🌀', 'Stir in slow, steady circles', 'Crafting', 'Round and round, slow and steady. There is not a single bubble left.', 'You stir the wrong way, and the potion turns green, then stripy, then pink again. Phew!'],
+              ['🧘', 'Take deep breaths together', 'Insight', 'Breathe in, breathe out. You feel calm, the potion feels calm, and even the kettle feels calm.', 'You breathe in a bubble and hiccup a tiny rainbow. The potion thinks that is lovely, and settles down.']
+            ]
+          },
+          {
+            scene: 'Sheriff Ron has been laughing at his own boots for ten minutes. How will you get him to drink the cure?',
+            options: [
+              ['🥁', 'Tell him it is a race', 'Persuasion', 'Ready, set, sip! Ron wins the race, takes a deep breath, and stops laughing at last.', 'You tell him a joke first, by mistake. He laughs even harder, snorts, and swallows the cure in one gulp.'],
+              ['🍪', 'Hide it in a biscuit', 'Stealth', 'He never says no to a biscuit. Munch, munch, and the giggles are gone.', 'You eat the wrong biscuit yourself! Good thing you made two. Ron gets the other one.'],
+              ['🤹', 'Toss it in, one drop at a time', 'Acrobatics', 'Plip, plip, plip! Three perfect drops land right in his mouth. What a shot!', 'One drop on his hat, one drop on his nose, and one drop right on target. That will do!']
+            ]
+          }
+        ],
+        outro: 'There we are, everybody is calm again. You know, I saved one little bubble in a bottle, for a day when somebody needs a smile. I want you to have it.',
+        memory: 'caught the giggle bubbles in Susan’s shop and cured Sheriff Ron’s giggles.',
+        keepsake: { icon: '🧪', name: 'Bottled Giggle', desc: 'Hold it to your ear, and it goes hee hee.' }
+      },
+      {
+        id: 'pumpkin', place: 'crossroads', who: 'brin', icon: '🎃', title: 'The Runaway Pumpkin',
+        intro: ['Rumble, rumble, rumble! An enormous orange pumpkin rolls past the mill, with two farm kids running behind it.',
+          'Stop that pumpkin! It’s our prize pumpkin and it’s as big as a cow and it rolled right off our wagon! ‘I said to tie it down,’ says Saffie. Please help us catch it!'],
+        steps: [
+          {
+            scene: 'The pumpkin is rolling toward a line of clean laundry. What will you do?',
+            options: [
+              ['🏃', 'Run ahead and lift the line', 'Athletics', 'You sprint past the pumpkin and lift the washing line high. It rolls right under, and not one sock is dirty.', 'You lift the line too late. Now the pumpkin is wearing long underwear, and it is still rolling!'],
+              ['📣', 'Shout a warning', 'Persuasion', 'Pumpkin coming through! Everyone grabs their washing just in time, and gives you a cheer.', 'You shout bumpkin instead of pumpkin. Everyone turns around to see who you mean, and out of the way they go!'],
+              ['🤸', 'Cartwheel in and grab the sheets', 'Acrobatics', 'One cartwheel, two cartwheels, and you have saved every sheet. What style!', 'You cartwheel into the biggest sheet and come out as a ghost. Boo! At least the laundry is safe.']
+            ]
+          },
+          {
+            scene: 'You lost sight of it! There is a signpost with three roads. The first road goes up a hill. The second road is blocked by a wall. The third road goes down a hill. Which way did the pumpkin roll?',
+            answers: [['⛰️', 'Up the hill'], ['🧱', 'Through the wall'], ['🛷', 'Down the hill']], right: 2,
+            hint: 'Hmm, not that way! Think about which way round things like to roll.',
+            yes: 'Down the hill! You can already see a trail of squashed grass and one very surprised chicken.'
+          },
+          {
+            scene: 'The pumpkin has rolled into the mill pond, and now it is floating. How will you get out to it?',
+            options: [
+              ['🛶', 'Turn a barrel into a boat', 'Crafting', 'You cut a barrel in half, and it floats like a dream. You paddle over with a broom.', 'Your barrel boat only goes in circles. Round and round you go, until you bump right into the pumpkin!'],
+              ['🪨', 'Hop across the stones', 'Acrobatics', 'Hop, hop, hop! You land on top of the pumpkin and wave like a parade queen.', 'Hop, hop, splash! You swim the last bit, with a lily pad on your head. Very elegant.'],
+              ['🌬️', 'Study the wind and wait', 'Knowledge', 'You feel the wind change. Any second now, and yes! The pumpkin drifts right to your feet.', 'You wait, and wait, and a duck climbs onto the pumpkin and paddles it over to you. Thank you, duck!']
+            ]
+          },
+          {
+            scene: 'The pumpkin is back on land, but it starts to wobble. Oh no, not again! How will you keep it from rolling?',
+            options: [
+              ['🔎', 'Find the perfect rock', 'Perception', 'You spot a wedge-shaped rock and slide it under. The pumpkin stops with a gentle bump.', 'You pick a rock, and the rock gets up and walks away. It is a turtle! A real rock is right beside it.'],
+              ['🫂', 'Give it a great big hug', 'Athletics', 'You wrap your arms around it and hold on tight. The pumpkin gives up.', 'You hug the pumpkin, and it rolls once with you on it. Wheee! Then it stops, and so do you.'],
+              ['👀', 'Guess which way it wants to go', 'Insight', 'You feel it lean to the left, so you lean to the right. It stands perfectly still.', 'You guess left. It goes right. You guess right. It goes left. After a funny little dance, it gets tired and stops.']
+            ]
+          },
+          {
+            scene: 'Time to load it back on the wagon. It is very big and very heavy! What is your plan?',
+            options: [
+              ['⚙️', 'Borrow the blacksmith’s pulley', 'Crafting', 'You hook up the ropes and pull. Up goes the pumpkin, as light as a feather.', 'You pull the wrong rope, and up goes your own hat. The next rope is the right one!'],
+              ['🐂', 'Follow the tracks to a strong ox', 'Tracking', 'The hoofprints lead to a friendly ox, who pushes the pumpkin up the ramp with her nose.', 'The hoofprints lead to a very small goat. But the goat is very sure of itself, and it pushes with all its might!'],
+              ['🙌', 'Get the whole street to help', 'Persuasion', 'One, two, three, lift! With so many hands, it is easy, and everyone cheers.', 'Everyone lifts on two instead of three. It is a messy sort of lift, but the pumpkin plops into the wagon!']
+            ]
+          }
+        ],
+        outro: 'You did it, you did it! That was the best pumpkin chase ever! ‘It was the only pumpkin chase ever,’ says Saffie. Here, we carved you a tiny one, and it can’t roll away because we gave it a flat bottom!',
+        memory: 'chased a runaway prize pumpkin all the way to the mill pond and brought it back to Brin and Saffie.',
+        keepsake: { icon: '🎃', name: 'Tiny Pumpkin Lantern', desc: 'It has a flat bottom, so it can never roll away.' }
+      },
+      {
+        id: 'crabs', place: 'bayhaven', who: 'bern', icon: '🦀', title: 'The Great Hat Mix-Up',
+        intro: ['It is the morning of the Bayhaven Hat Parade, but every hat in town is gone. Then a straw hat walks by, on six little legs.',
+          'Ahoy, heroes! The crabs have borrowed all our hats, and they look mighty proud of it. Help me get them back, nice and friendly, before the parade starts!'],
+        steps: [
+          {
+            scene: 'A crab in a tall blue hat is hiding between the fishing nets. How will you find it?',
+            options: [
+              ['🐾', 'Follow its sideways tracks', 'Tracking', 'You walk sideways along the sideways tracks, and there is the tall blue hat, peeking out.', 'You follow the tracks all the way around the pier and bump into yourself. No, wait, that is a mirror. The crab is behind it!'],
+              ['🤫', 'Sneak up on tiptoe', 'Stealth', 'Not a sound! You tap the crab gently on the hat, and it politely hands the hat over.', 'You step on a squeaky board. Squeak! The crab thinks it is a joke and squeaks back. Now you are friends.'],
+              ['🔍', 'Look for something blue', 'Perception', 'Blue net, blue rope, blue bucket, blue hat! You found it on the first try.', 'You proudly pick up a blue bucket and put it on. The crab laughs so hard that it drops the hat.']
+            ]
+          },
+          {
+            scene: 'Captain Bern counts the crabs in hats. There are three crabs on the wall, two crabs in the boat, and one crab on his shoulder. How many hats is that?',
+            answers: [['5️⃣', 'Five hats'], ['6️⃣', 'Six hats'], ['7️⃣', 'Seven hats']], right: 1,
+            hint: 'Almost! Hold up your fingers. Three, and two more, and then one more.',
+            yes: 'Six hats! The crabs click their claws, because they are very impressed by good counting.'
+          },
+          {
+            scene: 'The crabs in the boat are starting to float away with their hats. What will you do?',
+            options: [
+              ['🪢', 'Throw a rope and pull', 'Athletics', 'The rope lands perfectly, and you pull the boat back to the pier. The crabs wave thank you.', 'You throw both ends of the rope by mistake. Luckily, a crab catches it and ties a very good knot.'],
+              ['🎣', 'Make a hook from a fishing rod', 'Crafting', 'Swish, click! You hook the boat, and reel it in like the biggest fish in the bay.', 'You hook your own shirt, spin around twice, and then hook the boat. That is one way to do it!'],
+              ['🤸', 'Leap from post to post', 'Acrobatics', 'You bounce from post to post, land in the boat, and row the crabs back to shore.', 'You land in the boat with a bump, and the crabs hold up little score cards. Nine out of ten!']
+            ]
+          },
+          {
+            scene: 'The biggest crab of all is wearing the mayor’s golden parade hat, and it does not want to give it back. How will you ask?',
+            options: [
+              ['🤝', 'Offer a fair trade', 'Persuasion', 'You offer a shiny red bucket. The crab tries it on, admires itself, and hands you the golden hat.', 'You offer a bucket, a spoon, and your left boot. The crab takes the boot, wears it as a hat, and is delighted.'],
+              ['💛', 'Find out why it took the hat', 'Insight', 'The crab just wanted to be in the parade too! You invite it, and it gives you the hat at once.', 'You think the crab is sad, but it is only hungry. You share your lunch, and it shares the hat.'],
+              ['📜', 'Remember crab manners', 'Knowledge', 'You bow, click your fingers twice, and step to the left. Very polite! The crab bows and returns the hat.', 'You bow so low that you fall over. The crab thinks that is the nicest bow it has ever seen.']
+            ]
+          },
+          {
+            scene: 'You have all the hats, and the music is starting! How will you lead the parade?',
+            options: [
+              ['💃', 'With a crab dance', 'Acrobatics', 'Two steps left, two steps right, click, click! Soon the whole town is dancing sideways.', 'You go left when everyone goes right. It makes a big, happy tangle, and the crowd loves it!'],
+              ['🎶', 'With a loud sea song', 'Persuasion', 'You sing the first line, and all of Bayhaven sings the second. Even the gulls join in.', 'You forget the words, and sing la la la crab instead. It is now the town’s favorite song.'],
+              ['🎩', 'With a hat made of ten hats', 'Crafting', 'You stack ten hats into one towering hat. The mayor nearly faints with joy!', 'Your tower of hats tips over, and a hat lands on every head in the front row. Perfect fit!']
+            ]
+          }
+        ],
+        outro: 'Ha ha! That was the finest parade Bayhaven has ever seen, and the first one with crabs in it! Take this shell whistle. One toot, and the crabs will come and dance.',
+        memory: 'got every hat back from the crabs of Bayhaven and led the Hat Parade.',
+        keepsake: { icon: '🐚', name: 'Seashell Whistle', desc: 'One toot, and the crabs of Bayhaven start to dance.' }
+      },
+      {
+        id: 'lilypads', place: 'myrland', who: 'madge', icon: '🐸', title: 'Lily-Pad Leap',
+        intro: ['Mist curls over the Myrland Bogs. A tiny frogling in a lily-pad hat sits on the bank and sniffles. Home is on the far side of the water.',
+          'This little one hopped too far from home, dearies, and now it is scared to go back alone. Will you take it across the lily pads?'],
+        steps: [
+          {
+            scene: 'The first lily pads are wobbly, and the frogling holds your hand. How will you cross?',
+            options: [
+              ['🦘', 'Bounce from pad to pad', 'Acrobatics', 'Boing, boing, boing! You bounce across, and the frogling squeals with joy.', 'Boing, boing, sploosh! You come up with a water flower on your head, and the frogling claps for more.'],
+              ['⚖️', 'Test each pad first', 'Perception', 'This one, not that one, now this one. You pick the strongest pads, and you do not even get your toes wet.', 'You test a pad, and the pad burps. It was a very large frog! He gives you a ride across.'],
+              ['🏋️', 'Carry the frogling on your shoulders', 'Athletics', 'Up on your shoulders it goes, and you march across. The frogling feels ten feet tall.', 'The frogling covers your eyes by mistake. You cross the pads by feel, and only step in one puddle.']
+            ]
+          },
+          {
+            scene: 'The mist gets thick, and you cannot see the path. How will you find the way?',
+            options: [
+              ['✨', 'Follow the fireflies', 'Tracking', 'The fireflies line up like tiny street lamps, and they show you the way.', 'You follow one firefly in a big circle, twice. It was only showing off! Then it leads you to the path.'],
+              ['👂', 'Listen for croaking', 'Perception', 'Ribbit, ribbit, over to the right! You follow the sound to the next lily pad.', 'You hear a croak and follow it. It is your own tummy rumbling! The next croak is a real one.'],
+              ['🗺️', 'Remember Madge’s map', 'Knowledge', 'Past the crooked willow, then left at the mossy stump. You remembered it perfectly.', 'You remember the map upside down, so you walk backward. Somehow, that works!']
+            ]
+          },
+          {
+            scene: 'A wise old frog blocks the way. He will let you pass if you can answer his riddle: When I am little, I have a tail and I only swim. When I grow up, I lose my tail and I hop. What am I?',
+            answers: [['🐟', 'A fish'], ['🐸', 'A frog'], ['🐇', 'A bunny']], right: 1,
+            hint: 'Ooh, not quite. Take a good look at who is asking the riddle!',
+            yes: 'A frog! The old frog puffs up with pride, says very good, and slides out of the way.'
+          },
+          {
+            scene: 'The last gap is too wide, even for a big jump. How will you get everyone over?',
+            options: [
+              ['🌿', 'Swing on a willow vine', 'Athletics', 'You swing across with a mighty whoop, and send the vine back for the others.', 'You swing over, and back, and over, and back. On the fifth try, you remember to let go!'],
+              ['🎋', 'Weave a raft of reeds', 'Crafting', 'Over, under, over, under. Your little raft floats beautifully, and carries everyone across.', 'Your raft has a hole in the middle, so everyone sits around the edge. It floats like a doughnut!'],
+              ['🐢', 'Ask the turtles for a bridge', 'Persuasion', 'You say please, and twelve turtles line up, shell to shell, to make a bridge.', 'The turtles say yes, but they are very slow. You have time for a snack, a song, and a nap.']
+            ]
+          },
+          {
+            scene: 'You can see the frogling’s village, but now it feels shy about going home. How will you help it feel brave?',
+            options: [
+              ['💚', 'Tell it that being scared is okay', 'Insight', 'Even heroes feel scared sometimes, you say. The frogling takes a deep breath, and hops all the way home.', 'You try to say something wise, and hiccup instead. The frogling giggles, and forgets to be scared.'],
+              ['🎶', 'Sing a hopping song together', 'Persuasion', 'Hop, hop, home we go! By the last line, the whole village is singing along.', 'You sing very loudly and very badly. The froglings all come out to see what that noise is, and there is its family!'],
+              ['🤫', 'Sneak in for a surprise', 'Stealth', 'You both tiptoe up behind its family. Surprise! There are happy hugs all around.', 'You trip on a reed and roll into the village like a ball. Surprise! Everyone cheers.']
+            ]
+          }
+        ],
+        outro: 'I saw it all from my window, dearies. The whole frogling village is dancing! They made you a lily-pad hat of your very own. It means that you are honorary frogs.',
+        memory: 'crossed the misty Myrland Bogs on lily pads and brought a lost frogling home.',
+        keepsake: { icon: '🌸', name: 'Lily-Pad Hat', desc: 'Whoever wears it is an honorary frog.' }
+      },
+      {
+        id: 'fireflies', place: 'willowsdell', who: 'aubrie', icon: '🏮', title: 'The Missing Lanterns',
+        intro: ['In Willowsdell, the willow trees are full of lanterns. But tonight half of them are missing, and small footprints lead into the ferns.',
+          'Welcome, dear heroes. I do not think that a thief was here. I think that somebody needed a light. Will you find out who, and be gentle?'],
+        steps: [
+          {
+            scene: 'The footprints wander off between the tall ferns. How will you follow them?',
+            options: [
+              ['👣', 'Study the footprints', 'Tracking', 'Three little toes and a tail swish. A young Lizardkin came this way, and it was in a hurry.', 'You follow the footprints very carefully, until you notice that they are your own. The other ones are right beside them!'],
+              ['🤫', 'Slip quietly through the ferns', 'Stealth', 'The ferns do not even rustle. Ahead of you, you see a soft golden glow.', 'A fern tickles your nose. You try not to sneeze, and you make a noise like a kettle. But you can see a glow ahead!'],
+              ['🔍', 'Search for a trail of light', 'Perception', 'You spot tiny drops of glowing wax, like golden bread crumbs. They lead the way.', 'You follow a glowing dot, until it says hello. It is a glowworm, and it knows the way!']
+            ]
+          },
+          {
+            scene: 'The glow comes from a hollow tree. Somebody inside is sniffling. How will you say hello?',
+            options: [
+              ['💛', 'Sit down and wait kindly', 'Insight', 'You sit and hum a little tune. Soon a small green face peeks out, and smiles at you.', 'You sit down on a pinecone. Ouch! A small green face peeks out to see if you are all right.'],
+              ['🫐', 'Share some blackberries', 'Persuasion', 'You hold out a handful of blackberries. A little green hand takes one, and then another.', 'You drop the blackberries, and they roll into the tree. You hear happy munching. Good enough!'],
+              ['🎭', 'Put on a tiny puppet show', 'Crafting', 'Your sock puppet bows and tells a joke, and somebody inside the tree starts to laugh.', 'Your sock puppet’s nose falls off in the middle of the show. That gets the biggest laugh of all!']
+            ]
+          },
+          {
+            scene: 'It is a Lizardkin child named Pip. Pip took the lanterns because of something scary, but Pip will only say it as a riddle: The more of me there is, the less you can see. What am I?',
+            answers: [['🌧️', 'The rain'], ['🌑', 'The dark'], ['🌲', 'A tree']], right: 1,
+            hint: 'Good guess! Now think about what happens when you blow out the last candle.',
+            yes: 'The dark! Pip nods. Pip is afraid of the dark, and that is why the lanterns are here.'
+          },
+          {
+            scene: 'Pip wants to give the lanterns back, but then the tree will be dark again. How will you make it cozy?',
+            options: [
+              ['🪲', 'Ask the fireflies to move in', 'Persuasion', 'You ask nicely, and a hundred fireflies fill the tree with twinkling light.', 'The fireflies say yes, but they all want the top bunk. After some buzzing, everybody has a spot.'],
+              ['🍄', 'Plant glowing mushrooms', 'Knowledge', 'You know just the right kind. Soon there is a ring of soft blue light around Pip’s bed.', 'You plant them upside down. Now the glow comes out of the floor, and Pip says that is even better!'],
+              ['🌟', 'Make a star night-light', 'Crafting', 'You poke tiny holes in a tin cup, and stars dance all over the walls.', 'Your stars look more like potatoes. Pip has always wanted a sky full of glowing potatoes!']
+            ]
+          },
+          {
+            scene: 'Now the lanterns go back up in the willow trees, and the branches are very high. How will you hang them?',
+            options: [
+              ['🌳', 'Climb up, branch by branch', 'Athletics', 'You climb to the very top and hang the last lantern there, like a star.', 'You hang a lantern, slip, and hang from your own belt for a while. What a lovely view!'],
+              ['🤸', 'Swing from tree to tree', 'Acrobatics', 'Swing, hang, swing, hang! The people below clap in time.', 'You swing right past the branch and land in a haystack. Pip hangs the lantern while you climb out.'],
+              ['🙌', 'Make a tower of friends', 'Persuasion', 'Everybody climbs on everybody’s shoulders, with Pip on top. The lantern goes up, and the town cheers!', 'Your tower wobbles left, wobbles right, and turns into a heap of giggles. The second try works!']
+            ]
+          }
+        ],
+        outro: 'You did not just bring back our light. You found us a new friend. Pip is invited to supper every night. Please take this lantern, so that you will never be alone in the dark.',
+        memory: 'found the missing lanterns of Willowsdell and helped a young Lizardkin named Pip feel safe in the dark.',
+        keepsake: { icon: '🏮', name: 'Pip’s Night-Light', desc: 'It glows a little brighter when somebody feels scared.' }
+      }
+    ];
+    // Said after a 6, on top of what happened
+    const QUEST_WOWS = ['Amazing! It could not have gone better!', 'Wow! That was the best idea of the whole day!', 'Incredible! People will tell this story for years!', 'Fantastic! Even the birds stop to watch!', 'Superb! You make it look easy!'];
+    const GOLD_STARS = 11;   // out of 15: the keepsake is golden
+
+    // One for each episode, in order. Earned by winning it, so older saves have theirs already.
+    const EPISODE_KEEPSAKES = [
+      { icon: '🔔', name: 'Tiny Jingle-Bell', desc: 'Found behind King Rat’s pillow pile. Who dropped it?' },
+      { icon: '🗝️', name: 'Rusty Tomb Key', desc: 'It opened the gate to the tomb of Lost King Rothgar.' },
+      { icon: '🧶', name: 'Golden Yarn', desc: 'The last bit of the Minotaur’s favorite ball.' },
+      { icon: '🔥', name: 'Ember in a Jar', desc: 'A warm little spark from the Fire Imps. It never goes out.' },
+      { icon: '🎀', name: 'Snagged Ribbon', desc: 'It drifted down with a snowflake. Something tiny clawed it.' },
+      { icon: '🎁', name: 'Empty Gift Box', desc: 'The Snow Goblins say it is a royal throne.' },
+      { icon: '🦪', name: 'Singing Pearl', desc: 'Captain Silver-Beard says you may keep one. It hums sea songs.' },
+      { icon: '🧵', name: 'Golden Thread', desc: 'From a velvet cushion that floated by in the bay.' },
+      { icon: '💎', name: 'Crystal Pebble', desc: 'A thank-you from Unicorn Alethia.' },
+      { icon: '🌙', name: 'Warm Moonstone', desc: 'It is as cozy as a heated blanket.' },
+      { icon: '🔮', name: 'Mini Crystal Ball', desc: 'Mortain’s spare. It mostly shows what is for lunch.' },
+      { icon: '🥣', name: 'Tiny Tuna Bowl', desc: 'The Shadow King was very nervous about it.' },
+      { icon: '🧣', name: 'Frost Giant’s Hanky', desc: 'Big enough to be a blanket. Freshly washed!' },
+      { icon: '👑', name: 'Donut’s Crooked Crown', desc: 'She only lends it to people who give good chin scritches.' }
     ];
 
     // 14 Connected Episodes building up to the secret Real Final Boss: DONUT (controlling the Dragon!)
@@ -3067,6 +3504,8 @@
       mapScene: null,         // the map a grown-up opened for everyone
       victory: null,          // the finished episode whose trophy every screen is showing
       roomFlags: {},          // things that can happen once per room
+      quest: null,            // the mini-quest that is open on every screen
+      keepsakes: [],          // what the family has won for the shelf: { id, gold }
 
       episodeIndex: 0,
       encounterIndex: 0,
@@ -3787,6 +4226,10 @@
     // Which tune belongs on screen now. Fights win, then the place the family is in, and the
     // open road (the world map with nobody visiting anywhere) has its own.
     function pickMusicTrack(s = state, visiting = visitingRegionId) {
+      if (s.quest && s.viewMode !== 'join') {
+        const { place } = questById(s.quest.id);
+        return WORLD_REGIONS.some(r => r.id === place) ? place : 'rivenshore';
+      }
       if (s.viewMode === 'map') return s.mapLayer === 'town' ? 'rivenshore' : (visiting || 'overworld');
       if (s.viewMode === 'story') return episodeRegionId(s.episodeIndex);
       if (s.viewMode === 'game' && s.party.length > 0) {
@@ -5018,6 +5461,7 @@
       });
       WORLD_REGIONS.forEach(r => add(`Your family travels to ${r.name}! ${r.exploreNote}`));
       RIVENSHORE_SPOTS.forEach(t => add(`You stroll over to ${t.name}. ${t.exploreNote}`));
+      lines.push(...allQuestLines().flatMap(l => castLine(l.text, l.who)));
       const clips = new Map();
       scriptOf(lines).forEach(({ who, sentences }) => sentences.forEach(text =>
         clips.set(clipName(who, text), { file: clipName(who, text), who, text, voice: VOICES[who].voice, speed: VOICES[who].speed / VOICES[who].pitch })));
@@ -5338,6 +5782,7 @@
     function openEpisodePrologue() {
       state.inStoryPrologue = true;
       state.victory = null;
+      state.quest = null;
       state.storyBeatIdx = 0;
       state.prologueChatLog = [];
       state.storyReached = Math.max(state.storyReached, state.episodeIndex);
@@ -5562,6 +6007,12 @@
       logEl.scrollTop = logEl.scrollHeight;
     }
 
+    // A mini-quest waiting here, or the keepsake that was won
+    function questPinSvg(placeId, x, y) {
+      const quest = questAt(placeId);
+      return quest ? `<text x="${x}" y="${y}" text-anchor="middle" font-size="16">${keepsakeOf(quest.id) ? quest.keepsake.icon : '🎲'}</text>` : '';
+    }
+
     function lockedPinSvg(place, name) {
       const w = Math.max(112, name.length * 6.2);
       return `
@@ -5589,6 +6040,7 @@
             <circle cx="0" cy="0" r="${r.isTownHub ? 23 : 19}" fill="${isHere ? '#fef08a' : '#fffbeb'}" stroke="${r.color}" stroke-width="${isHere ? 4 : 3}"/>
             <text x="0" y="7" text-anchor="middle" font-size="${r.isTownHub ? 21 : 18}">${r.icon}</text>
             ${isActiveQuest ? `<text x="16" y="-12" font-size="14">⭐</text>` : (visited ? `<text x="14" y="-12" font-size="11">✅</text>` : '')}
+            ${questPinSvg(r.id, -18, -12)}
             <rect x="-56" y="22" width="112" height="19" rx="7" fill="rgba(58,38,24,0.88)"/>
             <text x="0" y="35" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="800" font-family="Nunito, sans-serif">${r.name.replace(' Farmlands','').replace(' & Drageskygge','')}</text>
             </g>
@@ -5691,6 +6143,7 @@
             <rect x="-24" y="-22" width="48" height="44" rx="12" fill="${isHere ? '#fef08a' : '#fffbeb'}" stroke="${s.color}" stroke-width="${isHere ? 4 : 3}"/>
             <text x="0" y="8" text-anchor="middle" font-size="22">${s.icon}</text>
             ${isActiveQuest ? `<text x="18" y="-14" font-size="14">⭐</text>` : (visited ? `<text x="16" y="-14" font-size="11">✅</text>` : '')}
+            ${questPinSvg(s.id, -22, -14)}
             <rect x="${-Math.max(64, s.name.length * 3.1)}" y="25" width="${Math.max(128, s.name.length * 6.2)}" height="19" rx="7" fill="rgba(58,38,24,0.9)"/>
             <text x="0" y="38" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="800" font-family="Nunito, sans-serif">${s.name}</text>
             </g>
@@ -5762,6 +6215,7 @@
       document.getElementById('mapCoordHint').textContent = `Party Location: ${loc.name}`;
 
       const npcsHere = (loc.npcs || []).map(id => RIVENSHORE_NPCS.find(n => n.avatarType === id)).filter(Boolean);
+      const quest = questAt(loc.id);
       const epsHere = (loc.episodes || []).filter(idx => idx <= state.storyReached).map(idx => ({ idx, ep: EPISODES[idx] })).filter(x => x.ep);
 
       document.getElementById('mapLocationCard').innerHTML = `
@@ -5789,6 +6243,16 @@
         ${loc.canRest ? `
           <button onclick="restAtApothecary()" class="grown-up-only w-full btn-green text-white font-bold py-2 rounded-xl text-xs">
             🧪 Warm Tea & Refill Hearts/Potions (Apothecary Susan)
+          </button>
+        ` : ''}
+
+        ${quest ? `
+          <button onclick="startQuest('${quest.id}')" class="w-full px-3 py-2.5 rounded-xl text-left flex items-center gap-2.5 border-2 bg-emerald-50 hover:bg-emerald-100 border-emerald-600">
+            <span class="text-2xl leading-none">${quest.icon}</span>
+            <span class="min-w-0">
+              <span class="block text-sm font-extrabold text-emerald-950">${quest.title}</span>
+              <span class="block text-xs font-bold text-emerald-800">${keepsakeOf(quest.id) ? (keepsakeOf(quest.id).gold ? '✨ Golden treasure won! Play again any time' : '✅ Treasure won! Play again to turn it golden') : '🎲 Mini-quest, no fighting. Win a treasure!'}</span>
+            </span>
           </button>
         ` : ''}
 
@@ -5822,6 +6286,295 @@
 
       renderMapExploreLog();
       updateMusic();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6C. PLAYING A MINI-QUEST, AND THE FAMILY TREASURE SHELF
+    // -----------------------------------------------------------------------
+    // state.quest is shared, so the quest opens on every screen and moves along everywhere:
+    //   { uid, id, first, step, pick, roll, tried, solved, stars }   step -1 is the opening, the last one the prize
+    const questById = id => MINI_QUESTS.find(q => q.id === id);
+    const questAt = placeId => MINI_QUESTS.find(q => q.place === placeId);
+    const keepsakeOf = id => state.keepsakes.find(k => k.id === id);
+    const addStars = q => q.stars.reduce((sum, n) => sum + n, 0);
+    const questStarsFor = roll => (roll === 6 ? 3 : (roll >= 4 ? 2 : 1));
+    // Everyone gets a turn, and the next quest starts with somebody else
+    function questHero(q = state.quest, party = state.party) {
+      const turn = questById(q.id).steps.slice(0, q.step).filter(s => s.options).length;
+      return party[(q.first + turn) % party.length];
+    }
+    function questDice(hero, option) { return hero.skill === option[2] ? 3 : 2; }
+
+    window.startQuest = (id) => {
+      const quest = questById(id);
+      if (!quest || needsGrownUp()) return;
+      if (!state.party.length) { showToast('Add your family heroes in Party Setup first!'); return; }
+      if (fightIsOn()) { showToast('Finish the fight first, then come and help!'); return; }
+      const uid = `${id}-${Date.now()}`;
+      act(() => {
+        if (state.quest || fightIsOn()) return false;
+        state.quest = { uid, id, first: state.keepsakes.length, step: -1, pick: null, roll: null, tried: [], solved: false, stars: [] };
+      });
+    };
+
+    // A tap counts only if the quest is still on the page this device was showing.
+    function questAct(change) {
+      const { uid, step } = state.quest || {};
+      if (!uid) return;
+      act(() => {
+        const q = state.quest;
+        return q && q.uid === uid && q.step === step ? change(q, questById(q.id)) : false;
+      });
+    }
+    window.pickQuestIdea = (i) => {
+      if (!canControlHero(questHero())) return;
+      questAct(q => { if (q.roll || q.pick === i) return false; q.pick = i; });
+    };
+    window.rollQuest = (val) => {
+      if (!canControlHero(questHero())) return;
+      questAct(q => { if (q.pick === null || q.roll) return false; q.roll = val; q.stars.push(questStarsFor(val)); });
+    };
+    window.answerQuest = (i) => questAct((q, quest) => {   // everybody may answer a puzzle
+      if (q.solved || q.tried.includes(i)) return false;
+      if (i === quest.steps[q.step].right) { q.solved = true; q.stars.push(Math.max(1, 3 - q.tried.length)); }
+      else q.tried.push(i);
+    });
+    window.nextQuestPage = () => {
+      if (needsGrownUp()) return;
+      stopReading();
+      questAct((q, quest) => {
+        if (q.step >= quest.steps.length || q.stars.length <= q.step) return false;
+        Object.assign(q, { step: q.step + 1, pick: null, roll: null, tried: [], solved: false });
+        if (q.step < quest.steps.length) return;
+        const gold = addStars(q) >= GOLD_STARS, mine = keepsakeOf(q.id);
+        if (mine) { mine.gold = mine.gold || gold; return; }
+        state.keepsakes.push({ id: q.id, gold });
+        state.storybook.push({ episode: `Mini-Quest: ${quest.title}`, text: `${state.party.map(h => h.name).join(', ')} ${quest.memory}` });
+      });
+    };
+    window.finishQuest = () => {
+      if (needsGrownUp()) return;
+      questAct((q, quest) => { if (q.step < quest.steps.length) return false; state.quest = null; });
+    };
+    let stopQuestArmed = null;
+    window.stopQuest = () => {
+      if (needsGrownUp() || !state.quest) return;
+      if (stopQuestArmed !== state.quest.uid) {
+        stopQuestArmed = state.quest.uid;
+        document.getElementById('questStopBtn').textContent = 'Tap again to stop';
+        return;
+      }
+      const { uid } = state.quest;
+      act(() => { if (state.quest?.uid !== uid) return false; state.quest = null; });
+    };
+
+    // What the storyteller says on each page. tools/build-voices.mjs records the same lines.
+    const say = (text, who = 'narrator') => ({ who, text });
+    const questVoice = {
+      intro: quest => [say(quest.intro[0]), say(quest.intro[1], quest.who)],
+      step: s => [say(s.scene), ...(s.options || s.answers).map(o => say(`${o[1]}.`))],
+      prize: quest => [say(quest.outro, quest.who), say(`You earned a treasure for the family shelf: ${quest.keepsake.name}! ${quest.keepsake.desc}`)]
+    };
+    function questLines(q = state.quest) {
+      const quest = questById(q.id), s = quest.steps[q.step];
+      if (q.step < 0) return questVoice.intro(quest);
+      if (!s) return questVoice.prize(quest);
+      if (q.roll) return [say(s.options[q.pick][q.roll >= 4 ? 3 : 4]), ...(q.roll === 6 ? [say(QUEST_WOWS[q.step])] : [])];
+      if (q.solved) return [say(s.yes)];
+      if (q.tried.length) return [say(s.hint)];
+      return q.pick === null ? questVoice.step(s) : [];
+    }
+    function allQuestLines() {
+      return [...MINI_QUESTS.flatMap(quest => [
+        ...questVoice.intro(quest), ...questVoice.prize(quest),
+        ...quest.steps.flatMap(s => [...questVoice.step(s), ...(s.options ? s.options.flatMap(o => [say(o[3]), say(o[4])]) : [say(s.hint), say(s.yes)])])
+      ]), ...QUEST_WOWS.map(t => say(t))];
+    }
+    window.readQuestAloud = () => {
+      if (state.voiceMode === 'silent' || !state.quest) return;
+      const lines = questLines();
+      readAloud(lines.length ? lines : questVoice.step(questById(state.quest.id).steps[state.quest.step]));
+    };
+
+    // Keeps the quest window in step with the game. Redrawn only when something changed, so a
+    // button never disappears under a finger.
+    let shownQuest = null;       // the quest this device is showing, as it was last drawn
+    let shownQuestKey = '';
+    let shownQuestPage = '';
+    function syncQuestModal() {
+      const modal = document.getElementById('questModal');
+      const q = state.viewMode === 'join' || !state.party.length ? null : state.quest;
+      modal.classList.toggle('hidden', !q);
+      modal.classList.toggle('flex', !!q);
+      if (!q) {
+        const done = shownQuest;
+        shownQuest = null;
+        shownQuestKey = shownQuestPage = '';
+        if (!done) return;
+        stopReading();
+        updateMusic();
+        // The prize goes on the shelf, on every screen
+        if (!state.quest && done.step >= questById(done.id).steps.length && state.viewMode !== 'join') openShelfModal(done.id);
+        return;
+      }
+      const key = JSON.stringify([q, state.ipadPlayerName, state.voiceMode, state.party.map(h => [h.memberId, h.classId])]);
+      if (key === shownQuestKey) return;
+      const opening = shownQuest?.uid !== q.uid;
+      shownQuestKey = key;
+      shownQuest = JSON.parse(JSON.stringify(q));
+      if (opening) { closeShelfModal(); stopQuestArmed = null; updateMusic(); }
+      renderQuest(q);
+
+      const page = `${q.uid}:${q.step}:${q.roll || q.solved || q.tried.length}`;
+      if (page === shownQuestPage) return;
+      shownQuestPage = page;
+      const quest = questById(q.id);
+      if (q.step >= quest.steps.length) { throwConfetti(); playRetroSfx('song'); }
+      else if (q.roll || q.solved || q.tried.length) playRetroSfx(q.roll === 6 ? 'song' : (q.roll >= 4 || q.solved ? 'heal' : 'block'));
+      if (state.voiceMode === 'auto') readQuestAloud();
+    }
+
+    function renderQuest(q) {
+      const quest = questById(q.id), s = quest.steps[q.step], kid = isKidDevice();
+      const intro = q.step < 0, prize = q.step >= quest.steps.length;
+      const npc = RIVENSHORE_NPCS.find(n => n.avatarType === quest.who);
+      document.getElementById('questIcon').textContent = quest.icon;
+      document.getElementById('questTitle').textContent = quest.title;
+      document.getElementById('questProgress').innerHTML = quest.steps.map((_, i) =>
+        `<span class="px-2 py-0.5 rounded-full border text-xs font-extrabold ${i === q.step ? 'bg-amber-300 border-amber-600' : 'bg-white border-amber-300'}">${q.stars[i] ? '⭐'.repeat(q.stars[i]) : i + 1}</span>`).join('');
+      const stop = document.getElementById('questStopBtn');
+      stop.classList.toggle('hidden', prize);
+      stop.textContent = stopQuestArmed === q.uid ? 'Tap again to stop' : '✖ Stop';
+      document.getElementById('questReadBtn').classList.toggle('hidden', state.voiceMode === 'silent');
+
+      const talking = (narration, dialogue) => `
+        <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+          <div class="flex-shrink-0 text-center">
+            <div class="w-32 h-40 rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50 shadow-md">${renderNpcSvg(quest.who)}</div>
+            <p class="text-sm font-extrabold text-amber-950 mt-1">${npc.name}</p>
+          </div>
+          <div class="space-y-3 min-w-0">
+            ${narration ? `<p class="text-base sm:text-lg font-semibold italic text-amber-900 leading-relaxed">${narration}</p>` : ''}
+            <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">“${dialogue}”</p>
+          </div>
+        </div>`;
+      const choice = (icon, label, note, onclick, enabled, look) => `
+        <button onclick="${onclick}" ${enabled ? '' : 'disabled'} class="quest-choice w-full text-left rounded-2xl border-2 p-3 flex items-center gap-3 ${look}">
+          <span class="text-3xl leading-none flex-shrink-0">${icon}</span>
+          <span class="min-w-0">
+            <span class="block text-base sm:text-lg font-extrabold text-amber-950">${label}</span>
+            ${note ? `<span class="block text-sm font-bold text-purple-800">${note}</span>` : ''}
+          </span>
+        </button>`;
+      const outcome = (stars, title, text) => `
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-2 text-center">
+          <div class="text-3xl leading-none">${'⭐'.repeat(stars)}</div>
+          <p class="text-sm font-extrabold uppercase text-emerald-800">${title}</p>
+          <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${text}</p>
+        </div>`;
+      const waiting = text => `<p class="text-base font-bold text-amber-800 text-center">${text}</p>`;
+      const plainLook = 'bg-white border-amber-400 hover:border-amber-700';
+      let body = '', next = '';
+
+      if (intro) {
+        body = talking(quest.intro[0], quest.intro[1]) + waiting('No fighting in this one. Take turns, pick an idea, and roll!');
+        next = '🙌 We’ll Help!';
+      } else if (prize) {
+        const gold = keepsakeOf(q.id)?.gold;
+        body = talking('', quest.outro) + `
+          <div class="text-center space-y-1 rounded-2xl border-4 ${gold ? 'keepsake-gold border-amber-500' : 'border-amber-400 bg-white'} p-4">
+            <p class="text-sm font-extrabold uppercase text-amber-800">${gold ? '✨ A golden treasure for the family shelf! ✨' : 'A new treasure for the family shelf!'}</p>
+            <div class="text-6xl leading-tight">${quest.keepsake.icon}</div>
+            <p class="text-2xl font-bold text-amber-950">${quest.keepsake.name}</p>
+            <p class="text-base font-semibold text-amber-900">${quest.keepsake.desc}</p>
+            <p class="text-sm font-bold text-amber-800">⭐ ${addStars(q)} of ${quest.steps.length * 3} stars${gold ? '' : `. Play again and get ${GOLD_STARS} to turn it golden!`}</p>
+          </div>`;
+        next = '🧸 Put It on the Shelf!';
+      } else if (s.options) {
+        const hero = questHero(q), mine = canControlHero(hero), picked = s.options[q.pick];
+        const scene = `<p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${s.scene}</p>`;
+        const who = `
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 flex-shrink-0 rounded-full border-4 border-amber-500 overflow-hidden bg-amber-50">${renderAvatarSvg(hero.memberId, hero.classId)}</div>
+            <h4 class="text-xl font-bold text-amber-950">${kid && mine ? 'It’s YOUR turn!' : `It’s ${hero.name}’s turn!`}</h4>
+          </div>`;
+        if (q.roll) {
+          const stars = questStarsFor(q.roll);
+          body = who + outcome(stars, `${hero.name} rolled a ${q.roll}`, s.options[q.pick][q.roll >= 4 ? 3 : 4] + (stars === 3 ? ` ${QUEST_WOWS[q.step]}` : ''));
+          next = q.step + 1 < quest.steps.length ? 'What Happens Next?' : '🎉 See How It Ends!';
+        } else if (picked) {
+          const dice = questDice(hero, picked);
+          body = who + choice(picked[0], picked[1], '', '', true, 'bg-amber-100 border-amber-600 pointer-events-none') + (mine ? `
+            <p class="text-lg font-bold text-amber-950 text-center">Roll ${dice} dice${dice > 2 ? ` (1 extra, because ${hero.name} is good at ${picked[2]})` : ''} and tap your HIGHEST number!</p>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+              ${[1, 2, 3, 4, 5, 6].map(n => `<button onclick="rollQuest(${n})" aria-label="${n}" class="die-btn ${n === 6 ? 'bg-amber-100 border-amber-500' : 'bg-white border-amber-700'} border-4 rounded-2xl py-3 text-3xl font-extrabold text-amber-950 shadow-md">${'⚀⚁⚂⚃⚄⚅'[n - 1]} ${n}</button>`).join('')}
+            </div>
+            <div class="text-center"><button onclick="changeQuestIdea()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-sm font-bold text-stone-800">↩ Pick a different idea</button></div>`
+            : waiting(`🎲 ${hero.name} is rolling...`));
+        } else {
+          body = who + scene + s.options.map((o, i) =>
+            choice(o[0], o[1], questDice(hero, o) > 2 ? `${hero.name} is good at ${o[2]}: 1 extra die` : '', `pickQuestIdea(${i})`, mine, plainLook)).join('') +
+            (mine ? '' : waiting(`💭 ${hero.name} is choosing. Got an idea? Say it out loud!`));
+        }
+      } else {
+        const right = s.answers[s.right];
+        body = `<h4 class="text-xl font-bold text-purple-900">🧩 A puzzle for everybody!</h4>
+          <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${s.scene}</p>` + (q.solved
+          ? outcome(q.stars[q.step], `${right[0]} ${right[1]}`, s.yes)
+          : (q.tried.length ? `<p class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-3 text-base sm:text-lg font-bold text-purple-950">💡 ${s.hint}</p>` : '') +
+            s.answers.map((a, i) => choice(a[0], a[1], '', `answerQuest(${i})`, !q.tried.includes(i), plainLook)).join(''));
+        if (q.solved) next = q.step + 1 < quest.steps.length ? 'What Happens Next?' : '🎉 See How It Ends!';
+      }
+
+      const box = document.getElementById('questBody');
+      box.innerHTML = body;
+      box.scrollTop = 0;
+      const nextBtn = document.getElementById('questNextBtn');
+      nextBtn.classList.toggle('hidden', !next || kid);
+      nextBtn.textContent = next;
+      nextBtn.setAttribute('onclick', prize ? 'finishQuest()' : 'nextQuestPage()');
+      document.getElementById('questKidHint').classList.toggle('hidden', !next || !kid);
+      document.getElementById('questFooter').classList.toggle('hidden', !next);
+    }
+    window.changeQuestIdea = () => {
+      if (!canControlHero(questHero())) return;
+      questAct(q => { if (q.pick === null || q.roll) return false; q.pick = null; });
+    };
+
+    // The shelf: one place for every mini-quest and every episode. What is still missing stays a secret.
+    let shelfOpen = false, shelfPick = null;
+    function shelfItems() {
+      return [
+        ...MINI_QUESTS.map(q => {
+          const place = [...RIVENSHORE_SPOTS, ...WORLD_REGIONS].find(p => p.id === q.place), mine = keepsakeOf(q.id);
+          return {
+            id: q.id, ...q.keepsake, has: !!mine, gold: !!mine?.gold, where: isPlaceOpen(place) ? place.name : 'Far away',
+            hint: isPlaceOpen(place) ? `Somebody at ${place.name} needs your help. Find it on the map!` : 'This one is in a place your story has not reached yet.'
+          };
+        }),
+        ...EPISODE_KEEPSAKES.map((k, i) => ({
+          id: `ep${i + 1}`, ...k, has: i < episodesWon() || !!keepsakeOf(`ep${i + 1}`), gold: false, where: `Episode ${i + 1}`,
+          hint: `Finish Episode ${i + 1} to find out what goes here.`
+        }))
+      ];
+    }
+    window.openShelfModal = (id = null) => { shelfOpen = true; shelfPick = id; syncShelfModal(); };
+    window.closeShelfModal = () => { shelfOpen = false; syncShelfModal(); };
+    window.pickKeepsake = (id) => { shelfPick = id; syncShelfModal(); };
+    function syncShelfModal() {
+      const modal = document.getElementById('shelfModal');
+      modal.classList.toggle('hidden', !shelfOpen);
+      modal.classList.toggle('flex', shelfOpen);
+      if (!shelfOpen) return;
+      const items = shelfItems(), picked = items.find(k => k.id === shelfPick);
+      document.getElementById('shelfCount').textContent = `${items.filter(k => k.has).length} of ${items.length} treasures found`;
+      document.getElementById('shelfRows').innerHTML = items.map(k => `
+        <button onclick="pickKeepsake('${k.id}')" class="shelf-spot ${k.gold ? 'keepsake-gold' : ''} ${k.id === shelfPick ? 'shelf-picked' : ''}">
+          <span class="text-4xl leading-none ${k.has ? '' : 'shelf-secret'}">${k.has ? k.icon : '?'}</span>
+          <span class="shelf-label">${k.has ? k.name : k.where}</span>
+        </button>`).join('');
+      document.getElementById('shelfDetail').innerHTML = !picked ? 'Tap a treasure to remember where it came from.'
+        : (picked.has ? `<strong>${picked.icon} ${picked.name}${picked.gold ? ' (golden!)' : ''}:</strong> ${picked.desc}` : picked.hint);
     }
 
     let lastSceneRead = '';
@@ -6112,6 +6865,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       syncDiceModal();
       syncVictoryModal();
       syncAbilityModal();
+      syncQuestModal();
+      syncShelfModal();
     }
 
     // -----------------------------------------------------------------------
@@ -7484,6 +8239,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         if (state.episodeIndex !== episode || state.victory?.episode === episode) return false;
         if (!skipping && state.monsters.some(m => m.hp > 0)) return false;
         state.victory = { episode, id: `win-${Date.now()}` };
+        if (!keepsakeOf(`ep${episode + 1}`)) state.keepsakes.push({ id: `ep${episode + 1}`, gold: false });
         state.pendingDefense = null;
         state.turnPhase = 'hero';
         state.monsters.forEach(m => { m.hp = 0; });
@@ -7523,6 +8279,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         </div>`).join('');
       document.getElementById('victoryClueBox').classList.toggle('hidden', !ep.clue);
       document.getElementById('victoryClueText').textContent = ep.clue || '';
+      const prize = EPISODE_KEEPSAKES[win.episode];
+      document.getElementById('victoryKeepsake').textContent = `🧸 New on your treasure shelf: ${prize.icon} ${prize.name}`;
 
       const owed = isFinal ? [] : state.party.filter(h => picksLeft(h) > 0);
       const leveling = owed.length > 0 || state.party.some(h => h.lastUpgrade);
@@ -8134,6 +8892,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.bench = {};
       state.victory = null;
       state.roomFlags = {};
+      state.quest = null;
+      state.keepsakes = [];
       state.storyReached = 0;
       state.currentRegionId = 'rivenshore';
       state.currentTownSpotId = 'inn';
@@ -8257,6 +9017,28 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach((enc, room, all) =>
           enc.monsters.forEach(m => { if (m.isDonut) found.push({ ep, last: room === all.length - 1, boss: m.isBoss }); })));
         return found.length === 1 && found[0].ep === 13 && found[0].last && found[0].boss ? '' : 'Donut is missing or in the wrong room';
+      });
+      check('Every place without an episode has a mini-quest with four turns and a puzzle', () => {
+        const places = [...WORLD_REGIONS, ...RIVENSHORE_SPOTS], skills = CLASSES.map(c => c.skill);
+        const empty = places.filter(p => !p.episodes.length && !questAt(p.id)).map(p => p.name);
+        const bad = MINI_QUESTS.filter(q => {
+          const place = places.find(p => p.id === q.place), turns = q.steps.filter(s => s.options);
+          return !place || place.episodes.length || !place.npcs.includes(q.who) || q.intro.length !== 2 || !q.outro || !q.memory ||
+            !q.keepsake.icon || !q.keepsake.name || !q.keepsake.desc || q.steps.length !== QUEST_WOWS.length || turns.length !== 4 ||
+            turns.some(s => s.options.length !== 3 || s.options.some(o => o.length !== 5 || !skills.includes(o[2]))) ||
+            q.steps.some(s => !s.scene || (s.answers && (!s.answers[s.right] || !s.hint || !s.yes)));
+        }).map(q => q.title);
+        return [...empty, ...bad].join(', ');
+      });
+      check('The treasure shelf has a spot for every quest and episode, and keeps secrets', () => {
+        const kept = [state.storyReached, state.victory, state.keepsakes];
+        try {
+          [state.storyReached, state.victory, state.keepsakes] = [1, null, [{ id: 'soup', gold: true }]];
+          const items = shelfItems(), found = items.filter(k => k.has).map(k => k.id).join();
+          if (items.length !== 21 || new Set(items.map(k => k.name)).size !== 21) return `${items.length} spots`;
+          if (items.some(k => !k.has && /donut/i.test(k.where + k.hint))) return 'it gives the ending away';
+          return found === 'soup,ep1' ? '' : `found ${found}`;
+        } finally { [state.storyReached, state.victory, state.keepsakes] = kept; }
       });
       check('World Map (11) and Town Map (8) places are complete', () => {
         if (WORLD_REGIONS.length !== 11 || RIVENSHORE_SPOTS.length !== 8) return `${WORLD_REGIONS.length} regions, ${RIVENSHORE_SPOTS.length} town spots`;
