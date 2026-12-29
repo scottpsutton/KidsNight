@@ -747,6 +747,9 @@
             <div id="storyChatReplies" class="hidden space-y-2 max-h-44 overflow-y-auto pr-1"></div>
 
             <div id="storyInteractiveBox" class="hidden space-y-3 pt-1">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-purple-800">🎲 Skill Play: every hero gets one!</div>
+              <div id="storySkillButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="storySkillResults" class="space-y-2"></div>
               <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">💬 Talk with the Townsfolk Before You Go:</div>
               <div id="storyChoiceButtons" class="flex flex-wrap gap-2"></div>
               <form onsubmit="submitPrologueChat(event)" class="flex gap-2">
@@ -1479,6 +1482,7 @@
       state.roomFlags = data.roomFlags || {};
       state.quest = data.quest && questById(data.quest.id) ? data.quest : null;
       state.keepsakes = Array.isArray(data.keepsakes) ? data.keepsakes : [];
+      state.skillTalk = Array.isArray(data.skillTalk) ? data.skillTalk : [];
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
       state.gridRows = data.gridRows || 6;
@@ -1631,6 +1635,7 @@
         roomFlags: s.roomFlags || {},
         quest: s.quest || null,
         keepsakes: s.keepsakes || [],
+        skillTalk: s.skillTalk || [],
         monsters: s.monsters,
         gridCols: s.gridCols,
         gridRows: s.gridRows,
@@ -3678,6 +3683,7 @@
       roomFlags: {},          // things that can happen once per room
       quest: null,            // the mini-quest that is open on every screen
       keepsakes: [],          // what the family has won for the shelf: { id, gold }
+      skillTalk: [],          // Skill Plays used in this episode's opening talk: { ep, who, skill, roll }
 
       episodeIndex: 0,
       encounterIndex: 0,
@@ -5634,7 +5640,11 @@
         buildEpisodeEncounters(i).forEach(enc => add(`${enc.name}: ${enc.intro}`));
         add(ep.clue, 'narrator');
         (PROLOGUE_ANSWERS[i] || []).forEach(([name, says]) => add(says, voiceNamed(name)));
+        Object.values(SKILL_TALKS[i]).forEach(([story, who, says]) => { add(story, 'narrator'); add(says, who); });
+        SKILL_TEAMWORK.forEach(([, says]) => add(says, lastBeatOf(i).speaker));
       });
+      [...SKILL_TEAMWORK.map(t => t[0]), ...Object.values(SKILL_MISHAPS).flat()].forEach(t => add(t, 'narrator'));
+      Object.entries(SKILL_QUIPS).forEach(([who, quips]) => quips.forEach(t => add(t, who)));
       RIVENSHORE_NPCS.forEach(n => {
         const bank = NPC_DIALOGUE[n.avatarType];
         if (bank) [...bank.hello, ...bank.ask.map(q => q.a), ...bank.misc].forEach(t => each(t, voiceNamed(n.name.split(' & ')[0])));
@@ -5964,6 +5974,7 @@
       state.victory = null;
       state.quest = null;
       state.storyBeatIdx = 0;
+      state.skillTalk = [];
       state.prologueChatLog = [];
       state.storyReached = Math.max(state.storyReached, state.episodeIndex);
       switchView('story');
@@ -6810,6 +6821,8 @@
         `).join('');
       }
 
+      if (isLast) renderSkillTalk();
+
       const chatBox = document.getElementById('storyChatReplies');
       if (state.prologueChatLog.length > 0) {
         chatBox.classList.remove('hidden');
@@ -6830,8 +6843,14 @@
       `).join('');
 
       // This page is redrawn often; read each scene only once
-      const scene = `${state.episodeIndex}:${idx}`;
-      if (state.voiceMode === 'auto' && scene !== lastSceneRead) readStoryBeatAloud();
+      const scene = `${state.episodeIndex}:${idx}`, plays = skillTalkPlays();
+      if (skillTalkSeen?.ep === state.episodeIndex && plays.length > skillTalkSeen.count) {   // somebody just used a skill
+        const { roll } = plays.at(-1);
+        document.getElementById('storySkillResults').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        playRetroSfx(roll === 6 ? 'song' : (roll >= 4 ? 'heal' : 'block'));
+        if (state.voiceMode === 'auto') readSkillTalk(plays.length - 1);
+      } else if (state.voiceMode === 'auto' && scene !== lastSceneRead) readStoryBeatAloud();
+      skillTalkSeen = { ep: state.episodeIndex, count: plays.length };
       lastSceneRead = scene;
     }
 
@@ -6930,6 +6949,268 @@
         ["Sheriff Ron", "This is it, heroes. His fire reaches two of you at once, so spread out and look out for each other!"]
       ]
     ];
+
+    // What a hero's Skill Play finds out in each story talk: [what happens, who answers, what they say].
+    // One for every skill a class can have, in episode order. Each holds a true hint about the rooms ahead.
+    const SKILL_TALKS = [
+      { // 1. Basement O' Rats
+        Athletics: ['You heave a fallen barrel away from the cellar door with one mighty push.', 'roger', 'My word, what muscles! That is the way down. The biggest rat wears a soup pot on his head, so watch out for him!'],
+        Persuasion: ['You ask Roger, very kindly, to take a breath and tell you everything.', 'roger', 'All right, a secret. The king of those rats is a big scaredy-pants. When he gets worried, he squeaks for his friends!'],
+        Stealth: ['You tiptoe to the cellar door and listen. Somebody down there is whispering.', 'rat', 'Keep watch! If that tiny bossy shadow comes back, we hide behind the cider barrels!'],
+        Tracking: ['You kneel on the floor and follow muddy rat prints. Every one of them points away from the alley.', 'ron', 'So they were running from something! And look, one print is much smaller than the rest, and very neat.'],
+        Knowledge: ['You remember reading that rats always follow the one with the shiniest hat.', 'ron', 'Clever! Then find the one with the crown. When he gives up, the rest will too.'],
+        Insight: ['You notice that Roger keeps looking at the little stool by the fire. It is where Roger Junior always sits.', 'roger', 'You saw that? I am being brave, but I miss my boy. Tell him I saved him the biggest biscuit.'],
+        Crafting: ['You tie a spoon, a string, and a lantern together. Now you can light up the dark stairs!', 'susan', 'What a neat little lamp! There is a spider in the old tunnel down there, and now it cannot surprise you.'],
+        Acrobatics: ['You hop onto the counter, swing from a beam, and peek through a crack in the floor.', 'roger', 'You can see him? He is waving from a ledge? Oh, thank goodness! He always was a good climber.'],
+        Perception: ['You hold still and look around. There is a tiny scratch on the window, and a bit of orange fluff.', 'ron', 'Well, well. A rat did not leave that. Somebody small was sitting here, watching the biscuits.']
+      },
+      { // 2. Tomb of the Lost King
+        Athletics: ['You carry all of the picnic baskets up the hill at once, and roll the big gate stone aside.', 'ron', 'It took four of us to move that stone last year! There is one skeleton in there with a big shield. Stand up to him just like that.'],
+        Persuasion: ['You tell Mortain that everybody makes mistakes, and he turns rather pink.', 'mortain', 'Very well. I may have left the tomb window open. The king has a guardian, and its helpers keep it safe. Knock them out first!'],
+        Stealth: ['You sneak up to the tomb wall and put your ear against it. Two skeletons are chatting.', 'bones', 'Did you see her? No bigger than a teapot! She knocked off the crown, and then she looked proud about it!'],
+        Tracking: ['You find a trail of dots in the dust. It goes up the path, over the wall, and right through the keyhole.', 'ron', 'Through the keyhole? Then our visitor is mostly fluff. Good tracking, hero!'],
+        Knowledge: ['You read the worn old letters above the door. They say that the king only wants his crown put back.', 'mortain', 'You can read Old Valish? Wonderful! Then he is not angry at all. He is only sad about his hat.'],
+        Insight: ['You see Susan counting the potions twice. She is more worried than she says.', 'susan', 'You are right, dear. Skeletons throw bones from far away. Do not stand and wait, run up close and I will worry less.'],
+        Crafting: ['You polish the tiny bell and tie it to a ribbon. Jingle! Something inside the tomb rattles back.', 'ron', 'Ha! Those skeletons know that sound. Whoever wears bells like this has been here before.'],
+        Acrobatics: ['You cartwheel along the top of the graveyard wall and peek in at the window.', 'mortain', 'What can you see? Pillars? Good, good! Hide behind those when the bones start flying.'],
+        Perception: ['You spot something that nobody else saw. The cobwebs are torn, but only down near the floor.', 'susan', 'So it walked underneath them. Somebody very short, with a very tall opinion of herself.']
+      },
+      { // 3. Maze of the Minotaur
+        Athletics: ['You lift the heavy vines out of the archway, so everybody can walk in.', 'ron', 'Strong work! Keep your feet planted in there, too. The stone beetles love to push people backward.'],
+        Persuasion: ['You call hello into the maze in your friendliest voice. After a while, somebody sniffles.', 'minotaur', 'Hello. You sound nice. I am having a very bad day. Somebody took my yarn, and I might charge at things.'],
+        Stealth: ['You creep along the hedge without snapping a single twig, and you hear two goblins whispering.', 'goblin', 'If it gets scary, we run away, all right? I always run away when I am nearly beaten. It is my best trick.'],
+        Tracking: ['You find a long golden thread, with little pawprints hopping along beside it.', 'susan', 'Somebody was playing with that yarn! Follow the thread and you will never get lost in the maze.'],
+        Knowledge: ['You remember an old maze rule. Keep one hand on the wall, and you always find the way.', 'ron', 'I have lived here thirty years, and nobody ever told me that! I once spent a whole Tuesday in there.'],
+        Insight: ['You listen to the snorts from the maze. They do not sound angry. They sound lonely.', 'susan', 'I think so too. He may charge all the way across a room, but he only wants somebody to listen to him.'],
+        Crafting: ['You bend a stick and some ivy into a fine pair of pretend horns.', 'ron', 'Splendid! Moo at him politely. And get ready to block, because the real horns come at you very fast.'],
+        Acrobatics: ['You climb up on the archway and stand on one foot to look over the hedges.', 'susan', 'Careful, dear! Oh, you can see the middle? Then you know which way to go. What a clever squirrel you are.'],
+        Perception: ['You notice an orange and black whisker, stuck on a leaf just above the ground.', 'ron', 'That matches the one we found in the cellar! The same small visitor, all over the Vale.']
+      },
+      { // 4. Fire in Rivenshore
+        Athletics: ['You carry two full buckets in each hand, and you do not spill a drop.', 'susan', 'Bravo! Keep that up, because the fire hounds run very quickly. Stand close together and do not let them past.'],
+        Persuasion: ['You kneel down and ask the smallest imp what is wrong. It wipes its nose.', 'imp', 'We only wanted to warm a blanket! She said it had to be toasty, or no nap. She is very strict about naps.'],
+        Stealth: ['You sneak behind the bakery cart and hear two imps making plans.', 'imp', 'Throw the sparks from over here, where they cannot reach us! And if the Baron needs help, he will shout.'],
+        Tracking: ['You find sooty little pawprints. They cross the roof, go down the drainpipe, and head for the woods.', 'ron', 'Toward Darkenwold! Then she is not in town anymore. Let us tidy up these imps, and then we follow.'],
+        Knowledge: ['You remember that imps cannot stand the smell of lavender.', 'susan', 'Correct! And I have a whole bucket of it. I will splash the flower boxes, and you save the square.'],
+        Insight: ['You see that the imps are not being mean. They giggle because they are nervous.', 'ron', 'I believe you are right. Their Baron is the bossy one. When he gets worried, he calls a friend to help him.'],
+        Crafting: ['You turn a pot lid and a rope into a clever little fire shield.', 'susan', 'Oh, that is good! Hold it up when the sparks fly, and everyone behind you stays nice and cool.'],
+        Acrobatics: ['You flip up onto the fountain and ring the little bell on top. All the imps turn to look.', 'ron', 'Ha! While they were looking at you, all the children ran safely indoors. What a show!'],
+        Perception: ['You spot a small scorched corner of blue blanket, caught on the chimney.', 'susan', 'That is a blanket for something very little. Now who has a nap in the middle of a fire?']
+      },
+      { // 5. Curse of the Shadow Walkers
+        Athletics: ['You push a fallen pine tree off the trail, and the lantern light pours in.', 'ron', 'Well done! The wolves in there are fast, so it is good to have somebody strong in front.'],
+        Persuasion: ['You ask Mortain what he is not telling you. He fiddles with his hat.', 'mortain', 'Fine, fine! These shadows vanish when you hit them, and pop up somewhere else. I did not want to spoil the surprise.'],
+        Stealth: ['You slip into the mist, as quiet as a moth, and hear two shadows whispering.', 'shadowking', 'Hush! The Tiny Monarch is napping. The last one who sneezed had to brush her tail for an hour.'],
+        Tracking: ['You find a row of pawprints in the moss. In front of every one, the shadows have left a tiny flower.', 'ron', 'They treat her like a queen! Follow those flowers, and we follow her.'],
+        Knowledge: ['You remember that a shadow is always joined to something. Find the light, and you find the shadow.', 'mortain', 'Exactly! When one pops away, look for the darkest corner. That is where it will pop up again.'],
+        Insight: ['You feel that the woods are not angry at all. They are only holding their breath.', 'mortain', 'Yes, I feel it too. Everybody is trying so hard to be quiet. They must be terribly tired.'],
+        Crafting: ['You put a bit of colored glass on the lantern, and the whole path glows gold.', 'ron', 'Now that is a lantern! Spread out in there, so somebody is always close when a shadow pops up.'],
+        Acrobatics: ['You climb the tallest pine, and swing from branch to branch to look around.', 'mortain', 'Did you see the clearing? Good! That is where the Shadow Captain waits. He is very proud of his cape.'],
+        Perception: ['You see two small, round, shining eyes in the dark. They blink once, slowly, and then they are gone.', 'ron', 'I saw them too. Low to the ground, and not one bit afraid of us. Curious!']
+      },
+      { // 6. Yuletide Journey
+        Athletics: ['You lift the back of the sleigh out of the snow all by yourself.', 'roger', 'I was going to fetch a horse for that! Stay strong up there, because those yetis have very chilly hands.'],
+        Persuasion: ['You trade Roger one good joke for one good secret.', 'roger', 'Ha! All right. I put an extra empty box in the back. If the goblins want boxes so badly, somebody must be asking for them.'],
+        Stealth: ['You hide behind the woodpile and hear two snow goblins grumbling.', 'goblin', 'She sent the last box back! She said it was too small. Then she sat in it anyway!'],
+        Tracking: ['You find goblin boots in the snow, and next to them a single line of very tidy pawprints.', 'susan', 'They walk behind her, like helpers behind a queen. Follow that line over the pass, my dears.'],
+        Knowledge: ['You remember that snow goblins always throw first and think later.', 'susan', 'That is right! They throw from far away. So hurry up close, before the next snowball is ready.'],
+        Insight: ['You notice that Roger is fussing with the ribbons. He does not want you to go out in the cold.', 'roger', 'You caught me. If something chills your toes, you will be slow for a bit. So stay near each other, please.'],
+        Crafting: ['You wax the bottom of the sleigh with a candle stub. Now it slides like butter.', 'roger', 'Look at it go! We will be over the mountain before the cocoa gets cold.'],
+        Acrobatics: ['You skate across the frozen puddle, spin twice, and land in a bow.', 'susan', 'Beautiful! If you can stay up on that ice, a slippery old mountain will be no trouble.'],
+        Perception: ['You spot a gift box with two little holes poked in the side, just the right size for peeking out.', 'roger', 'I did not make those holes! Has somebody been riding in my sleigh?']
+      },
+      { // 7. Ghost Pirate of the Sunken Ship
+        Athletics: ['You pull the rowboat up the beach with one hand, and wave with the other.', 'bern', 'Shiver me timbers! We could use you on the oars. Mind the crabs aboard, they pinch and they do not let go.'],
+        Persuasion: ['You share your ginger cookie with Captain Bern, and he leans in close.', 'bern', 'Between you and me, old Silver-Beard is a softie. When he starts losing, he hollers for his crew, so keep a Cool Power ready.'],
+        Stealth: ['You drift up to the ship without a splash, and hear a ghost grumbling.', 'silverbeard', 'One by one, she pushed them! She looked me right in the eye, and then she pushed another!'],
+        Tracking: ['You find tiny wet pawprints on the pier. Every few steps, somebody stopped to shake a foot.', 'ron', 'She did not like that water one bit! But she got on the boat anyway. She must want something badly.'],
+        Knowledge: ['You remember that ghosts float right through tables and walls.', 'bern', 'Aye, that they do! So hiding behind a barrel will not help you. Keep your eyes open on every side.'],
+        Insight: ['You listen to the ghosts singing far away. They are out of tune, because they miss their pearls.', 'bern', 'You have a good heart, and good ears. Give them back their song, and they will sleep like babies.'],
+        Crafting: ['You tie a rope, a hook, and a cork into a fine little pearl catcher.', 'bern', 'That is a proper sailor knot! With that, no pearl will ever roll into the sea again.'],
+        Acrobatics: ['You run along the mast of the rowboat, and hop off with a perfect flip.', 'ron', 'My knees hurt just from watching that! Those wobbly decks will be no trouble for you.'],
+        Perception: ['You look through the spyglass. On the ship, a small shape is sitting on the big steering wheel.', 'bern', 'On me honor! That is no pirate. And she is steering better than I do!']
+      },
+      { // 8. Escape from the Ghost Pirates
+        Athletics: ['You grab the anchor rope and pull. The whole ship leans, and the skeletons slide away!', 'bern', 'Heave ho! Do that again if the sea serpent shows up. He likes to push folk around.'],
+        Persuasion: ['You ask Captain Bern for the truth. How do we really get off this ship?', 'bern', 'The gangplank is behind the first mate. He pops from place to place, so do not all chase him. Spread out!'],
+        Stealth: ['You duck behind a barrel and hear two skeletons arguing.', 'bones', 'You throw the bones, and I will throw the hats! No, you throw the hats! They will never get past us!'],
+        Tracking: ['You follow a trail of dry spots across the wet deck. Somebody hopped from one dry plank to the next.', 'bern', 'She hates the wet, but she knows the way! Step where she stepped, and you will not slip.'],
+        Knowledge: ['You look at the moon and count on your fingers. The tide will be highest very soon.', 'bern', 'Right you are, navigator! Then we had better go now. Quick feet, everybody, quick feet!'],
+        Insight: ['You see that the ghost crew is grinning. They do not want to hurt anyone. They want one more game!', 'bern', 'Ha! They have been bored for two hundred years. Give them a good match, and they will wave us off.'],
+        Crafting: ['You turn an old sail and two oars into a slide, right down to the rowboat.', 'bern', 'Well, blow me down! Best thing I ever saw. Last one down swabs the deck!'],
+        Acrobatics: ['You swing on a rope from one side of the ship to the other, and salute.', 'bern', 'Now that is how a real pirate crosses a deck! They are still clapping, so let us run.'],
+        Perception: ['You spot a small velvet cushion bobbing on the waves, with one golden thread hanging from it.', 'bern', 'Who brings a cushion to a shipwreck? Somebody who likes to be comfy, that is who.']
+      },
+      { // 9. Glade of the Unicorn
+        Athletics: ['You hold back a wall of brambles, so a little deer can hop out.', 'alethia', 'Thank you, gentle and strong one. If a troll heals itself, do not worry. It can only do that once.'],
+        Persuasion: ['You bow to Alethia and ask what she saw. She bows back.', 'alethia', 'I will tell you what I told nobody. She was tired, and she let me keep watch while she slept.'],
+        Stealth: ['You lie down in the tall grass, and two sprites sit right beside you to gossip.', 'sprite', 'We are not naughty, we are grumpy! She took the warm spot, and now our toes are cold!'],
+        Tracking: ['You find a round, flat place in the clover. It is still warm, and it is the size of a pie.', 'susan', 'Somebody curled up just here. Nose to tail, I should think. How interesting!'],
+        Knowledge: ['You remember that brambles let go if you stop pulling, and tickle them instead.', 'alethia', 'You know the old ways of the woods. The Thorn Weaver has long vines, so get close to it quickly.'],
+        Insight: ['You see Susan hiding a smile. She knows more about this than she says.', 'susan', 'You are too clever for me! Yes, I have a guess. But a good mystery is best when you solve it yourself.'],
+        Crafting: ['You weave a crown of daisies and set it on the unicorn, right around her horn.', 'alethia', 'Oh! I have not had a present in a hundred years. Take my thanks with you into the thorns.'],
+        Acrobatics: ['You leap from stone to stone across the glade, and never touch a single thorn.', 'alethia', 'As light as a fawn! The sticky brambles will have a hard time holding on to you.'],
+        Perception: ['You see a sunbeam move across the grass, and pawprints moving right along with it.', 'susan', 'She followed the sunshine, all afternoon! Now, what sort of creature does that?']
+      },
+      { // 10. Mine of the Minotaur
+        Athletics: ['You push a full mine cart up the hill, and the crystals inside it jingle.', 'ron', 'That cart weighs more than my horse! The golem in there is tough too, but very slow. You can walk circles around it.'],
+        Persuasion: ['You wave to a kobold and offer it a biscuit. It comes closer, one step at a time.', 'imp', 'Yum! We dig for the tiny boss. She pays us in feathers. If you look scary, we will run, all right?'],
+        Stealth: ['You hide behind a crystal and hear a deep voice talking to itself.', 'minotaur', 'My Moonstones! My poor warm Moonstones! I will stomp and stomp until I feel better.'],
+        Tracking: ['You follow scratches along the rails. They stop at the warmest stone, and then they go around it three times.', 'ron', 'Around and around, and then a nap. I have seen somebody do that before. Now, where was it?'],
+        Knowledge: ['You remember that Moonstones glow the brightest when something cozy sleeps on them.', 'ron', 'Then follow the brightest glow! See, that is why I always tell people to read books.'],
+        Insight: ['You hear the Minotaur stomping. He is not after you. He is upset, and he does not know where to put it.', 'ron', 'Good thinking. But do not all stand beside him, because that stomp shakes everybody who is close.'],
+        Crafting: ['You fix a squeaky wheel with a drop of oil and a hair ribbon.', 'ron', 'Smooth as cream! Now that cart will bring us home again in time for supper.'],
+        Acrobatics: ['You balance on a rail, all the way into the dark and all the way back.', 'ron', 'I held my breath the whole time! How does it look in there? Sparkly? Splendid!'],
+        Perception: ['You spot a wizard wand reflected in a crystal, floating past with nobody holding it.', 'ron', 'That is one of Mortain’s wands! What is it doing so far from the tower?']
+      },
+      { // 11. Wizard's Tower
+        Athletics: ['You catch a runaway broom with both hands and hold on until it calms down.', 'mortain', 'You caught Gerald! He never lets anybody catch him. The other brooms are fast too, so stay on your toes.'],
+        Persuasion: ['You promise Mortain that you will not laugh. So he tells you.', 'mortain', 'I taught the big golem to dance. It gets very hot after it swings, and then its armor is weak. That is your chance!'],
+        Stealth: ['You sneak up the stairs behind a clockwork toy, and hear it counting.', 'bones', 'Tick, tock, tick, tock. Now I walk, now I rest. Now I walk, now I rest. Please do not tell anyone!'],
+        Tracking: ['You find purple pawprints on the stairs, on the wall, and somehow on the ceiling.', 'mortain', 'On the ceiling? Oh dear. She must have stepped in my floating potion. That does explain the chandelier.'],
+        Knowledge: ['You read the label on a broken bottle. It says, do not shake, do not spill, do not show to small animals.', 'mortain', 'Ah. Yes. I wrote that myself. I really should read my own labels.'],
+        Insight: ['You notice that Mortain keeps looking at his empty shelf. He is not cross. He misses the company.', 'mortain', 'You see a great deal, young hero. It is quiet up here. She was a dreadful guest, but she did purr.'],
+        Crafting: ['You wind a loose spring back into a clockwork mouse, and it bows to you.', 'mortain', 'You mended Squeakers! Remember this, the toys must rest after every turn. That is when you should catch them.'],
+        Acrobatics: ['You hop on a flying broom, ride it once around the tower, and jump off at the door.', 'mortain', 'Without a single lesson! I fell off eleven times before I could do that. Twelve, if you count today.'],
+        Perception: ['You look into the crystal ball. There is a dark castle, and a very nervous king with a small bowl.', 'mortain', 'A bowl? Why would a king carry a bowl? Oh, it has gone foggy again. Keep that in mind!']
+      },
+      { // 12. Curse of the Shadow King
+        Athletics: ['You lean on the giant gate, and it creaks open just wide enough for a family.', 'ron', 'You opened the fortress gate! The guards protect each other in there, so go for the one standing alone.'],
+        Persuasion: ['You knock and ask very politely if anyone is home. A little window opens.', 'shadowking', 'Go away, please! I am very scary. Also, does anyone have a spare pillow? No reason. Go away!'],
+        Stealth: ['You slide along the castle wall like a shadow, and hear the real shadows talking.', 'shadowking', 'Is her dinner warm? Not too warm! Last time it was too warm, and she sat on my map for two days.'],
+        Tracking: ['You find drag marks in the dust, as if somebody small pulled something big and soft across the floor.', 'ron', 'A pillow, I would bet my badge on it. She took it all the way out, and toward the mountains.'],
+        Knowledge: ['You remember the old rhyme. A shadow king is never where he was, so look for where he will be.', 'ron', 'That is a good one to know! He pops to a new spot when he is hit. Spread out, and one of you will be ready.'],
+        Insight: ['You look up at the king in his window. His voice is loud, but his hands are shaking.', 'ron', 'So he is frightened too! When he gets worried, he will call for a friend. Be ready for that.'],
+        Crafting: ['You turn a shiny shield into a mirror, and send a sunbeam right into the fortress.', 'ron', 'Look at that purple mist run! Even the ravens are covering their eyes. Clever work.'],
+        Acrobatics: ['You climb a tower, slide down a flagpole, and land beside Ron without a sound.', 'ron', 'Good gravy! Warn a sheriff next time. What did you see? Ravens? They are quick, so watch the sky.'],
+        Perception: ['You notice one window with a little velvet curtain, and a warm patch on the sill.', 'ron', 'Everything else here is cold stone. Somebody made one cozy spot, just for herself.']
+      },
+      { // 13. Lair of the Frost Giant
+        Athletics: ['You stamp a path through the deep snow, and everyone walks behind you.', 'susan', 'What a good strong plow you are! The polar bears push hard, so stamp your feet just like that.'],
+        Persuasion: ['You shout up the mountain and ask the giant what he needs. The answer shakes the trees.', 'giant', 'A tissue! A very big tissue! And please, could somebody look on top of my hat? It tickles!'],
+        Stealth: ['You creep behind a snowbank and hear two ice imps giggling.', 'imp', 'He sneezed again! We slid all the way down! If heroes come, we throw snowballs from far away, and then we slide again!'],
+        Tracking: ['You follow small pawprints up the slope. They stop at a huge boot, and then they go straight up it.', 'susan', 'She climbed a giant! As if he were a tree! I must say, I almost admire her.'],
+        Knowledge: ['You remember that giants cannot see their own hats. Nobody ever dares to tell them.', 'susan', 'Poor thing! Then you will have to tell him. Kindly, and from a safe distance, because he stomps when he sneezes.'],
+        Insight: ['You listen to the great big sneeze. Under it, there is a great big sorry.', 'susan', 'He feels terrible about the snow. He does not mean it. Spread out, so his stomp cannot bump two of you.'],
+        Crafting: ['You sew three pairs of mittens into one enormous mitten.', 'susan', 'Lovely stitches! It will fit his thumb, at least. That will cheer him right up.'],
+        Acrobatics: ['You slide down the slope on a tray, jump a snowbank, and stop right in front of Susan’s boots.', 'susan', 'Goodness! Do that again if anything chases you. Nobody could ever catch you.'],
+        Perception: ['You look up at the giant hat through the snow. The pompom on top just yawned.', 'susan', 'Pompoms do not yawn, dear. I think that you have found our troublemaker.']
+      },
+      { // 14. Reign of the Dragon
+        Athletics: ['You carry the whole family flag to the top of the ridge and plant it in the rock.', 'ron', 'All of Rivenshore can see that! Up there, stay strong, and stay spread out. His fire can reach two of you at once.'],
+        Persuasion: ['You call up to the dragon prince and ask if he is all right. He looks left and right.', 'dragon', 'I am not allowed to say. But if I blink two times, it means that I like you. Blink. Blink.'],
+        Stealth: ['You sneak up over the rocks, and hear the mighty dragon whispering.', 'dragon', 'Yes, Your Majesty. No, Your Majesty. I will roar louder, Your Majesty. Please do not sit on my nose.'],
+        Tracking: ['You find dragon tracks as big as wagons. Beside them are the pawprints that you know so well.', 'susan', 'Every trail in this whole story leads right here. And you followed them all. I am so proud of you.'],
+        Knowledge: ['You think back over every clue. The bell, the boxes, the sunbeams. You know what they all have in common.', 'susan', 'I can see it in your face! You know. Then you also know that fighting is not how this ends.'],
+        Insight: ['You look at the dragon for a long time. He is not in charge up there. He is only following orders.', 'ron', 'Then be brave with him, and kind afterward. The one giving the orders may need some kindness too.'],
+        Crafting: ['You turn an old basket and a scarf into the softest little bed in the Vale.', 'susan', 'Oh, how perfect! Keep it close. I think that somebody up there will be very tired after all this.'],
+        Acrobatics: ['You leap from rock to rock, right to the edge of the summit, and back again.', 'ron', 'The little drakes up there fly over walls and spit sparks. But not one of them could catch you!'],
+        Perception: ['You look closely at the dragon. Between his horns, something small and round is wearing a crooked crown.', 'ron', 'A crown? On that? Well, I will be. Everybody keep your eyes on the top of his head!']
+      }
+    ];
+    // When a friend already used the same skill in this talk
+    const SKILL_TEAMWORK = [
+      ['You and your friend put your heads together, and now the whole plan makes sense.', 'Two heroes with one good idea! That is how the best adventures begin.'],
+      ['You help your friend check everything one more time. Nothing gets past the two of you.', 'I feel safer already, with all of you on the job!'],
+      ['You add the very last piece of the puzzle, and everybody nods.', 'What a team! I would not want to be a monster today.']
+    ];
+    // A low roll: something silly happens, and whoever is on the page has something to say about it
+    const SKILL_MISHAPS = {
+      Athletics: ['You flex your muscles so hard that a button flies off and lands in the teapot.', 'You try to lift something heavy. It turns out that you were standing on it.', 'You strike a mighty hero pose, and your boots slide slowly apart.'],
+      Persuasion: ['You start a wonderful speech, and then you forget every word except pickle.', 'You use your most charming voice. It comes out as a loud hiccup.', 'You ask a very clever question, but you ask it to a coat rack.'],
+      Stealth: ['You tiptoe as quietly as a mouse. A mouse wearing tin buckets.', 'You hide behind a very thin broom. Everybody can see you, and everybody waves.', 'You sneak along in the shadows and step right on a squeaky toy.'],
+      Tracking: ['You follow some very mysterious footprints, all the way around in a circle. They are yours.', 'You sniff the air for clues. The only clue is that somebody had onions for lunch.', 'You follow a trail of crumbs. It leads straight to your own pocket.'],
+      Knowledge: ['You remember an important fact. Sadly, it is about turnips.', 'You open your book of secrets. It is upside down, and it is a cookbook.', 'You know the answer! It was right here! It has gone to sit next to the other things you forgot.'],
+      Insight: ['You look deep into everybody and feel one big feeling. It is hunger, and it is yours.', 'You sense that somebody has a secret. It was the chair. The chair is only creaky.', 'You close your eyes to listen with your heart, and you almost fall asleep.'],
+      Crafting: ['You build a clever machine. It goes ping, and then it goes to pieces.', 'You glue everything together perfectly, and also your sleeve.', 'You make a wonderful new tool. Nobody knows what it does, and neither do you.'],
+      Acrobatics: ['You do a splendid cartwheel, right into a pile of laundry. Now you are wearing somebody else’s socks.', 'You leap, you spin, and you bow to the wrong side.', 'You balance on one foot like a flamingo, a very wobbly flamingo.'],
+      Perception: ['You stare very hard at a suspicious shape. It is your own shadow, and it stares back.', 'You spot something shiny! It is a spoon. A nice spoon, but only a spoon.', 'You look up, down, left, and right, and now you are quite dizzy.']
+    };
+    const SKILL_QUIPS = {
+      ron: ['Ha! I did exactly the same thing on my first day as sheriff.', 'I saw nothing! Sheriff’s honor. Nothing at all.', 'I will write that down in my report as a very brave try.'],
+      susan: ['Oh, sweetheart! That was the best laugh I have had all week.', 'No harm done, dear. Even heroes have wobbly moments.', 'I have a potion for a lot of things, but not for that!'],
+      roger: ['Bless you, I needed a giggle! I do that three times a day.', 'Do not worry, I once locked myself in the biscuit cupboard.', 'That was wonderful! Could you do it again at supper?'],
+      mortain: ['Marvelous! I have been a wizard for sixty years, and I still do that.', 'Was that a spell? It looked like one of mine.', 'Splendid! Nothing exploded. I would call that a success.'],
+      bern: ['Har har! I have seen seagulls do better, but not by much!', 'Ha! You will make a fine sailor yet. Just not today.', 'I laughed so hard that I nearly fell in the harbor!']
+    };
+
+    // state.skillTalk is shared, so what a hero finds out shows up on every screen.
+    const SKILL_TALK_DICE = 3;
+    let skillTalkOpen = null;   // whose find this device is showing; the newest one unless somebody taps another hero
+    let skillTalkSeen = null;   // how many Skill Plays this device has shown already: { ep, count }
+    const skillTalkPlays = () => state.skillTalk.filter(p => p.ep === state.episodeIndex);
+    const lastBeatOf = ep => EPISODES[ep].prologue.at(-1);
+    // Why this hero can't use Skill Play in the story right now, or '' if they can
+    function skillTalkProblem(hero) {
+      if (state.storyBeatIdx < EPISODES[state.episodeIndex].prologue.length - 1) return 'Save your Skill Play for the last page of the story, when you talk with the townsfolk!';
+      if (skillTalkPlays().some(p => p.who === hero.memberId)) return `${hero.name} already used Skill Play in this story. Your skill works in the fights too!`;
+      return '';
+    }
+    // What a Skill Play found out: { story, who, says }
+    function skillTalkResult(play, before) {
+      const { ep, skill, roll } = play, host = lastBeatOf(ep).speaker;
+      if (roll < 4) {
+        const misses = before.filter(p => p.roll < 4);
+        return { story: SKILL_MISHAPS[skill][(ep + misses.filter(p => p.skill === skill).length) % 3], who: host, says: SKILL_QUIPS[host][(ep + misses.length) % 3] };
+      }
+      const same = before.filter(p => p.roll >= 4 && p.skill === skill).length;
+      const [story, who, says] = same ? [SKILL_TEAMWORK[(same - 1) % 3][0], host, SKILL_TEAMWORK[(same - 1) % 3][1]] : SKILL_TALKS[ep][skill];
+      return { story, who, says };
+    }
+    const skillTalkBonus = roll => (roll === 6 ? 2 : (roll >= 4 ? 1 : 0));
+
+    // Used inside act()
+    function finishSkillTalk(ctx, val) {
+      const hero = state.party.find(h => h.id === ctx.heroId);
+      if (!talkRollCounts(ctx)) return false;
+      state.skillTalk.push({ ep: ctx.ep, who: hero.memberId, skill: hero.skill, roll: val });
+      hero.bonusNextRoll = Math.max(hero.bonusNextRoll || 0, skillTalkBonus(val));   // reading the story again can't pile it up
+    }
+
+    function readSkillTalk(i) {
+      const plays = skillTalkPlays();
+      if (!plays[i]) return;
+      const { story, who, says } = skillTalkResult(plays[i], plays.slice(0, i));
+      readAloud([{ who: 'narrator', text: story }, { who, text: says }]);
+    }
+    window.readSkillTalkAloud = i => { if (state.voiceMode !== 'silent') readSkillTalk(i); };
+
+    function renderSkillTalk() {
+      const plays = skillTalkPlays();
+      if (skillTalkSeen?.ep !== state.episodeIndex || skillTalkSeen.count !== plays.length) skillTalkOpen = null;
+      const open = plays.find(p => p.who === skillTalkOpen) || plays.at(-1);
+      document.getElementById('storySkillButtons').innerHTML = state.party.map(h => {
+        const play = plays.find(p => p.who === h.memberId), mine = canControlHero(h);
+        const note = play ? `${play.roll >= 4 ? '✅ It worked!' : '😄 Good try!'}${play === open ? '' : ' Tap to see it'}` : (mine ? 'Tap to try it' : '🤔 Still to come');
+        return `
+          <button onclick="${play ? `showSkillTalk('${h.memberId}')` : `openSkillPlay('${h.id}')`}" ${play || mine ? '' : 'disabled'}
+            class="w-full text-left rounded-2xl border-2 px-3 py-2 flex items-center gap-3 ${play ? `bg-white ${play === open ? 'border-purple-700' : 'border-stone-300'}` : 'bg-purple-100 border-purple-300' + (mine ? ' hover:border-purple-500' : '')}">
+            <span class="text-2xl leading-none flex-shrink-0">${SKILL_ICONS[h.skill] || '🎲'}</span>
+            <span class="min-w-0">
+              <span class="block text-sm font-extrabold text-amber-950">${h.name}: ${h.skill}</span>
+              <span class="block text-xs font-bold text-purple-800">${note}</span>
+            </span>
+          </button>`;
+      }).join('');
+      // One at a time, so the page stays short enough for the TV
+      document.getElementById('storySkillResults').innerHTML = plays.map((p, i) => {
+        if (p !== open) return '';
+        const { story, who, says } = skillTalkResult(p, plays.slice(0, i)), bonus = skillTalkBonus(p.roll);
+        const talker = EPISODES.flatMap(e => e.prologue).find(b => b.speaker === who)?.name;
+        const name = state.party.find(h => h.memberId === p.who)?.name || p.who;
+        return `
+          <div class="bg-white border-2 border-purple-300 rounded-2xl p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-purple-800">${SKILL_ICONS[p.skill] || '🎲'} ${name} used ${p.skill} and rolled a ${p.roll}${p.roll === 6 ? '. Wow!' : ''}</span>
+              ${state.voiceMode === 'silent' ? '' : `<button onclick="readSkillTalkAloud(${i})" aria-label="Read this aloud" class="px-3 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border border-amber-500 text-xs font-bold flex-shrink-0">🔊</button>`}
+            </div>
+            <p class="text-sm font-semibold text-amber-900 italic">${story}</p>
+            <p class="text-base font-bold text-amber-950">${talker ? `${talker}: ` : ''}“${says}”</p>
+            ${bonus ? `<p class="text-xs font-extrabold text-purple-700">🎲 Head start: ${name} gets +${bonus} ${bonus > 1 ? 'dice' : 'die'} on the next roll!</p>` : ''}
+          </div>`;
+      }).join('');
+    }
+    window.showSkillTalk = who => { skillTalkOpen = who; stopReading(); renderSkillTalk(); };
 
     async function askPrologueGm(playerText) {
       state.prologueChatLog.push({ who: 'player', text: `💬 ${playerText}` });
@@ -7820,8 +8101,23 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       hide:     ['Slip out of sight, so monsters look for somebody else this round.', 'You get +2 dice on your next roll too!'],
       distract: ['Distract the nearest monster, so it misses its next turn.', 'Distract 2 monsters!']
     };
+    // The same for the talk at the start of an episode
+    const SKILL_TALK_GOALS = {
+      Athletics: 'Show how strong you are, and help everybody get going.',
+      Persuasion: 'Get somebody to share a secret.',
+      Stealth: 'Sneak close and listen in on somebody.',
+      Tracking: 'Find a trail, and see where it goes.',
+      Knowledge: 'Remember something that will help the family.',
+      Insight: 'Notice what somebody is feeling but not saying.',
+      Crafting: 'Make something clever for the trip.',
+      Acrobatics: 'Climb, hop, or flip to a spot where you can see more.',
+      Perception: 'Spot a clue that nobody else has seen.'
+    };
     function skillPlayOf(hero) {
       const icon = SKILL_ICONS[hero.skill] || '🎲', bonus = hero.bonusNextRoll || 0;
+      if (state.inStoryPrologue) {
+        return { icon, text: SKILL_TALK_GOALS[hero.skill], note: `🎲 Roll ${SKILL_TALK_DICE} dice. 4 or more works, and you get +1 die on your next roll. A 6: +2 dice!` };
+      }
       if (!fightIsOn()) {
         return { icon, text: `Use it for something tricky in the story. Roll ${1 + hero.dice + bonus} dice.`, note: '4 does easy things, 5 medium things, and 6 hard things' };
       }
@@ -7952,15 +8248,29 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     }
 
     // The Skill Play button shows the hero's skill and what it does. Tapping the skill starts the roll.
-    window.openSkillPlay = () => {
-      const hero = skillPlayer();
-      if (hero) openAbilityModal('skill', hero.id);
+    // On the story page every hero has a button of their own.
+    window.openSkillPlay = (heroId) => {
+      const hero = heroId ? state.party.find(h => h.id === heroId) : skillPlayer();
+      if (!hero) return;
+      const problem = state.inStoryPrologue && skillTalkProblem(hero);
+      if (problem) { showToast(problem); return; }
+      if (state.inStoryPrologue && !canControlHero(hero)) return;
+      openAbilityModal('skill', hero.id);
     };
 
     window.startSkillPlay = () => {
-      const hero = skillPlayer();
+      const hero = state.inStoryPrologue ? state.party.find(h => h.id === abilityWindow?.heroId) : skillPlayer();
       closeAbilityModal();
       if (!hero) return;
+      if (state.inStoryPrologue) {
+        openDiceModal({
+          type: 'talk', heroId: hero.id, ep: state.episodeIndex,
+          title: `${hero.name}'s Skill Play: ${hero.skill}`,
+          desc: `${SKILL_TALK_GOALS[hero.skill]} Roll ${SKILL_TALK_DICE} physical dice and tap your HIGHEST number. 4 or more works, and a 6 is amazing!`,
+          allowCancel: true
+        });
+        return;
+      }
       if (fightIsOn()) { openIdeaModal(hero, SKILL_IDEAS[hero.skill] || 'cheer', ''); return; }
       const bonus = hero.bonusNextRoll || 0;
       openDiceModal({
@@ -8032,10 +8342,15 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     // Keeps the dice window in step with the shared game. A block pops up on the Table Board and
     // on that hero's own iPad (whoever taps first wins); Mommy and Daddy get a button for the others.
     let defenseTimer = null;
+    function talkRollCounts(ctx) {
+      const hero = state.party.find(h => h.id === ctx.heroId);
+      return !!hero && state.inStoryPrologue && state.episodeIndex === ctx.ep && !skillTalkProblem(hero);
+    }
     function syncDiceModal() {
       const open = currentDiceContext;
       const stale = open && (
         open.type === 'defense' ? !defendingHero() || state.pendingDefense.id !== open.defenseId
+        : open.type === 'talk' ? !talkRollCounts(open)
         : open.type !== 'skill' && !heroOnTurn(open.heroId));
       if (stale) { closeDiceModal(); return; }   // comes back here once closed
 
@@ -8069,11 +8384,15 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     window.submitPhysicalRoll = (val) => {
       const ctx = currentDiceContext;
       if (!ctx || val > (ctx.power ? 8 : 6)) return;
-      const resolve = { skill: finishSkillCheck, attack: finishAttack, 'multi-attack': finishMultiAttack, defense: finishDefense, idea: finishIdea }[ctx.type];
+      const resolve = { skill: finishSkillCheck, attack: finishAttack, 'multi-attack': finishMultiAttack, defense: finishDefense, idea: finishIdea, talk: finishSkillTalk }[ctx.type];
       // Save first, then close: closing may bring up the next block
       currentDiceContext = null;
       const counted = act(() => resolve(ctx, val));
       closeDiceModal();
+      if (ctx.type === 'talk' && counted && state.viewMode !== 'story') {   // from the hero card to the story, to see what happened
+        skillTalkSeen = { ep: ctx.ep, count: skillTalkPlays().length - 1 };
+        switchView('story');
+      }
       if (ctx.type === 'idea' && counted) {
         if (state.voiceMode === 'auto') readLatestAloud();
         if (ctx.text) narrateIdea(ctx.text);
@@ -8619,7 +8938,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (hero && w.mode === 'learn' && !freePicks(hero)) w.mode = 'stat';
       const ok = !!hero && (
         w.mode === 'use' ? state.viewMode === 'game' && !!heroOnTurn(hero.id)
-        : w.mode === 'skill' ? ['game', 'ipad'].includes(state.viewMode) && (!fightIsOn() || (!!heroOnTurn(hero.id) && !hero.actedThisTurn))
+        : w.mode === 'skill' ? (state.inStoryPrologue ? ['story', 'ipad'].includes(state.viewMode) && !skillTalkProblem(hero)
+          : ['game', 'ipad'].includes(state.viewMode)) && (!fightIsOn() || (!!heroOnTurn(hero.id) && !hero.actedThisTurn))
         : picksLeft(hero) > 0);
       if (!ok) abilityWindow = null;
       modal.classList.toggle('hidden', !ok);
@@ -9141,6 +9461,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.roomFlags = {};
       state.quest = null;
       state.keepsakes = [];
+      state.skillTalk = [];
       state.storyReached = 0;
       state.currentRegionId = 'rivenshore';
       state.currentTownSpotId = 'inn';
@@ -9257,6 +9578,17 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
       check('Every story question has an answer', () =>
         EPISODES.filter((e, i) => PROLOGUE_ANSWERS[i]?.length !== e.prologueChoices.length).map(e => `Ep ${e.num}`).join(', '));
+      check('Every skill finds something out in every story talk', () => {
+        const skills = [...new Set(CLASSES.map(c => c.skill))], bad = [];
+        EPISODES.forEach((e, i) => skills.forEach(s => {
+          const [story, who, says] = SKILL_TALKS[i]?.[s] || [];
+          if (!story || !VOICES[who] || !says) bad.push(`Ep ${e.num} ${s}`);
+        }));
+        skills.forEach(s => { if (SKILL_MISHAPS[s]?.length !== 3 || !SKILL_TALK_GOALS[s]) bad.push(s); });
+        EPISODES.forEach(e => { if (SKILL_QUIPS[e.prologue.at(-1).speaker]?.length !== 3) bad.push(`Ep ${e.num} low roll`); });
+        if (SKILL_TALKS.some(t => /donut/i.test(JSON.stringify(t)))) bad.push('it gives the ending away');
+        return bad.join(', ');
+      });
       check('A stat point after every episode, an ability after 1 and 3', () => {
         const kept = [state.storyReached, state.victory];
         try {
