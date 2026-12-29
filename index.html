@@ -882,7 +882,7 @@
             <div id="activeHeroMiniAvatar" class="w-14 h-14 flex-shrink-0 rounded-full border-2 border-amber-600 overflow-hidden bg-amber-50"></div>
             <div>
               <h3 id="activeHeroBarTitle" class="text-base font-bold text-amber-950">Jack's Turn</h3>
-              <p id="activeHeroBarSub" class="text-xs text-amber-800">Choose Move, Attack, Power, or Skill Check</p>
+              <p id="activeHeroBarSub" class="text-xs text-amber-800">Choose Move, Attack, Cool Power, or Skill Play</p>
             </div>
           </div>
           <div id="actionButtons" class="flex flex-wrap gap-1.5">
@@ -904,8 +904,8 @@
             <button onclick="usePotionAction()" id="btnPotion" class="btn-green text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
               🧪 Potion
             </button>
-            <button onclick="openSkillCheckModal()" id="btnSkill" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border-2 border-amber-500 font-bold text-xs sm:text-sm text-amber-950">
-              🎲 Skill Check
+            <button onclick="openSkillPlay()" id="btnSkill" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border-2 border-amber-500 font-bold text-xs sm:text-sm text-amber-950">
+              🎲 Skill Play
             </button>
             <button onclick="endHeroTurn()" id="btnEndTurn" class="px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm">
               ⏭️ End Turn
@@ -7575,17 +7575,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
     }
 
-    // The Cool Power button. With one ability to use it starts right away, otherwise the hero chooses.
+    // The Cool Power button always opens the menu, so the hero sees what each power does and picks one.
     window.beginPowerAction = () => {
       const hero = actingHero();
       if (!hero) return;
-      const taps = tapAbilities(hero);
-      if (!taps.length) {
-        showToast(`${abilitiesOf(hero).map(a => a.name).join(' and ')} ${abilitiesOf(hero).length > 1 ? 'work' : 'works'} by itself while you fight!`.replace('work by itself', 'work by themselves'));
-        if (!hero.actedThisTurn) beginAttackAction();
-        return;
-      }
-      if (taps.length === 1 && canUseNow(hero, taps[0]) && !isInstant(taps[0].tap)) { startAbility(taps[0].id); return; }
       openAbilityModal('use', hero.id);
     };
 
@@ -7777,6 +7770,27 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       Athletics: 'cheer', Persuasion: 'distract', Stealth: 'hide', Tracking: 'find', Knowledge: 'find',
       Insight: 'protect', Crafting: 'find', Acrobatics: 'hide', Perception: 'find'
     };
+    const SKILL_ICONS = {
+      Athletics: '💪', Persuasion: '💬', Stealth: '🫥', Tracking: '🐾', Knowledge: '📚',
+      Insight: '🛡️', Crafting: '🛠️', Acrobatics: '🤸', Perception: '👀'
+    };
+    // What the Skill Play window says a skill does in a fight. Keep in step with finishIdea.
+    const SKILL_PLAYS = {
+      find:     ['Search for a hidden Healing Potion. There is one in every room.', 'Everybody gets 1 Heart back too!'],
+      cheer:    ['Get fired up: +2 dice on your next roll.', 'Everyone else gets +1 die too!'],
+      protect:  ['Everyone gets +1 Armor die until the monsters have had their turn.', 'Make that +2 Armor dice!'],
+      hide:     ['Slip out of sight, so monsters look for somebody else this round.', 'You get +2 dice on your next roll too!'],
+      distract: ['Distract the nearest monster, so it misses its next turn.', 'Distract 2 monsters!']
+    };
+    function skillPlayOf(hero) {
+      const icon = SKILL_ICONS[hero.skill] || '🎲', bonus = hero.bonusNextRoll || 0;
+      if (!fightIsOn()) {
+        return { icon, text: `Use it for something tricky in the story. Roll ${1 + hero.dice + bonus} dice.`, note: '4 does easy things, 5 medium things, and 6 hard things' };
+      }
+      const idea = SKILL_IDEAS[hero.skill] || 'cheer', gone = idea === 'find' && state.roomFlags.found;
+      const [text, six] = SKILL_PLAYS[gone ? 'cheer' : idea];
+      return { icon, text: gone ? `The potion in this room is already found. ${text}` : text, note: `🎲 Roll ${3 + bonus} dice. 4 or more works. A 6: ${six}` };
+    }
     function ideaFor(text) {
       const t = text.toLowerCase();
       return Object.keys(IDEAS).find(k => IDEAS[k].words.test(t)) || 'cheer';
@@ -7811,7 +7825,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (!canControlHero(hero)) { showToast(`Great idea! Save it for your turn. It's ${hero.name}'s turn now.`); return false; }
       if (hero.actedThisTurn) { showToast(`${hero.name} already did something this turn. Save that idea for the next one!`); return false; }
       if (donut && /\b(pet|pat|stroke)\b/.test(t)) beginPetDonutAction();
-      else if (/skill check/.test(t)) openSkillCheckModal();
+      else if (/skill (play|check)/.test(t)) openSkillPlay();
       else if (/cool power/.test(t)) beginPowerAction();
       else if (/heal|potion/.test(t)) usePotionAction();
       else if (/blast|attack|\bhit\b|fight/.test(t) && !/distract/.test(t)) beginAttackAction();
@@ -7885,23 +7899,34 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (reply) act(() => pushStory('gm', `🧙‍♂️ ${reply}`));
     }
 
-    window.openSkillCheckModal = () => {
+    function skillPlayer() {
       if (fightIsOn()) {   // in a fight the skill does something
         const acting = actingHero();
-        const mine = !acting || (state.viewMode === 'ipad' && acting.memberId !== shownMemberId()) ? null : acting;
-        if (!mine) { if (acting) showToast(`It's ${acting.name}'s turn right now!`); return; }
-        if (mine.actedThisTurn) { showToast(`${mine.name} already did something this turn!`); return; }
-        openIdeaModal(mine, SKILL_IDEAS[mine.skill] || 'cheer', '');
-        return;
+        if (!acting) return null;
+        if (state.viewMode === 'ipad' && acting.memberId !== shownMemberId()) { showToast(`It's ${acting.name}'s turn right now!`); return null; }
+        if (acting.actedThisTurn) { showToast(`${acting.name} already did something this turn!`); return null; }
+        return acting;
       }
-      const hero = state.viewMode === 'ipad' || isKidDevice()
+      return state.viewMode === 'ipad' || isKidDevice()
         ? state.party.find(h => h.memberId === shownMemberId())
         : (state.party[state.activeHeroIdx] || state.party[0]);
+    }
+
+    // The Skill Play button shows the hero's skill and what it does. Tapping the skill starts the roll.
+    window.openSkillPlay = () => {
+      const hero = skillPlayer();
+      if (hero) openAbilityModal('skill', hero.id);
+    };
+
+    window.startSkillPlay = () => {
+      const hero = skillPlayer();
+      closeAbilityModal();
       if (!hero) return;
+      if (fightIsOn()) { openIdeaModal(hero, SKILL_IDEAS[hero.skill] || 'cheer', ''); return; }
       const bonus = hero.bonusNextRoll || 0;
       openDiceModal({
         type: 'skill', heroId: hero.id,
-        title: `${hero.name}'s Skill Check (${hero.skill})`,
+        title: `${hero.name}'s Skill Play: ${hero.skill}`,
         desc: `Roll ${1 + hero.dice + bonus} physical dice${bonus ? ` (includes bonus +${bonus}!)` : ''} and tap your HIGHEST number (4=Easy, 5=Med, 6=Hard):`,
         allowCancel: true
       });
@@ -8524,7 +8549,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     // -----------------------------------------------------------------------
     // 9B. THE ABILITY WINDOW: choose one to use in a fight, or a new one to learn
     // -----------------------------------------------------------------------
-    let abilityWindow = null;    // { mode: 'use' or 'learn', heroId, picked }
+    let abilityWindow = null;    // { mode: 'use', 'skill', 'learn' or 'stat', heroId, picked }
     window.openAbilityModal = (mode, heroId) => {
       const hero = state.party.find(h => h.id === heroId);
       if (!hero || !canControlHero(hero)) return;
@@ -8546,7 +8571,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const hero = w && state.party.find(h => h.id === w.heroId);
       if (hero && w.mode === 'stat' && !statPicks(hero)) w.mode = 'learn';
       if (hero && w.mode === 'learn' && !freePicks(hero)) w.mode = 'stat';
-      const ok = !!hero && (w.mode !== 'use' ? picksLeft(hero) > 0 : state.viewMode === 'game' && !!heroOnTurn(hero.id));
+      const ok = !!hero && (
+        w.mode === 'use' ? state.viewMode === 'game' && !!heroOnTurn(hero.id)
+        : w.mode === 'skill' ? ['game', 'ipad'].includes(state.viewMode) && (!fightIsOn() || (!!heroOnTurn(hero.id) && !hero.actedThisTurn))
+        : picksLeft(hero) > 0);
       if (!ok) abilityWindow = null;
       modal.classList.toggle('hidden', !ok);
       modal.classList.toggle('flex', ok);
@@ -8554,17 +8582,18 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
       const learning = w.mode === 'learn', known = abilitiesOf(hero);
       if (w.mode === 'stat') { renderStatChoices(hero); return; }
+      if (w.mode === 'skill') { renderSkillPlay(hero); return; }
       document.getElementById('abilityTitle').textContent = learning ? `🌟 ${hero.name}, pick a new ability!` : `✨ ${hero.name}, pick a Cool Power!`;
       document.getElementById('abilityHint').textContent = learning
         ? `The ${hero.className} has 6 abilities. You know ${known.length}, and you can have ${MAX_ABILITIES}.`
-        : 'Tap the one you want to use.';
+        : (known.some(a => a.tap) ? 'Tap the one you want to use.' : `${known.length > 1 ? 'These work' : 'This one works'} by itself while you fight, so go ahead and Attack!`);
       document.getElementById('abilityList').innerHTML = (learning ? ABILITIES[hero.classId] : known).map(a => {
         const has = known.includes(a), usable = learning ? !has : !!a.tap && canUseNow(hero, a);
         const note = learning ? (has ? '✅ You know this one' : abilityKind(a))
           : (a.tap && !isReady(hero, a) ? '💤 Used in this room' : (a.tap && !usable ? '💤 Not again this turn' : abilityKind(a)));
-        const look = w.picked === a.id ? 'bg-purple-200 border-purple-700' : (usable ? 'bg-white border-purple-300 hover:border-purple-500' : 'bg-stone-100 border-stone-300 opacity-70');
+        const look = w.picked === a.id ? 'bg-purple-200 border-purple-700' : (usable ? 'bg-white border-purple-300 hover:border-purple-500' : 'bg-stone-100 border-stone-300' + (!learning && !a.tap ? '' : ' opacity-70'));
         return `
-          <button onclick="${learning ? 'pickAbility' : 'startAbility'}('${a.id}')" ${usable ? '' : 'disabled'} class="ability-choice w-full text-left rounded-2xl border-2 p-3 flex items-center gap-3 ${look}">
+          <button ${!learning && !a.tap ? 'style="opacity:1"' : ''} onclick="${learning ? 'pickAbility' : 'startAbility'}('${a.id}')" ${usable ? '' : 'disabled'} class="ability-choice w-full text-left rounded-2xl border-2 p-3 flex items-center gap-3 ${look}">
             <span class="text-3xl leading-none flex-shrink-0">${a.icon}</span>
             <span class="min-w-0">
               <span class="block text-base font-extrabold text-amber-950">${a.name}</span>
@@ -8578,6 +8607,22 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const choice = ABILITIES[hero.classId].find(a => a.id === w.picked);
       go.disabled = !choice;
       go.textContent = choice ? `🌟 Learn ${choice.name}` : 'Tap one to choose it';
+    }
+
+    function renderSkillPlay(hero) {
+      const play = skillPlayOf(hero);
+      document.getElementById('abilityTitle').textContent = `🎲 ${hero.name}'s Skill Play`;
+      document.getElementById('abilityHint').textContent = fightIsOn() ? 'Tap your skill to use it. It is your action for this turn.' : 'Tap your skill to use it.';
+      document.getElementById('learnAbilityBtn').classList.add('hidden');
+      document.getElementById('abilityList').innerHTML = `
+        <button onclick="startSkillPlay()" class="ability-choice w-full text-left rounded-2xl border-2 p-3 flex items-center gap-3 bg-white border-purple-300 hover:border-purple-500">
+          <span class="text-3xl leading-none flex-shrink-0">${play.icon}</span>
+          <span class="min-w-0">
+            <span class="block text-base font-extrabold text-amber-950">${hero.skill}</span>
+            <span class="block text-sm font-semibold text-amber-900">${play.text}</span>
+            <span class="block text-xs font-bold text-purple-800">${play.note}</span>
+          </span>
+        </button>`;
     }
 
     function renderStatChoices(hero) {
@@ -8795,7 +8840,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         ${heroCardMainButton(hero, isMyTurn)}
         ${learnButton(hero, 'w-full py-3 rounded-2xl text-sm')}
         <div class="grid grid-cols-2 gap-2.5 pt-2">
-          <button onclick="openSkillCheckModal()" class="btn-wood text-white font-bold py-3 rounded-2xl text-sm">🎲 Roll Skill Check</button>
+          <button onclick="openSkillPlay()" class="btn-wood text-white font-bold py-3 rounded-2xl text-sm">🎲 Skill Play</button>
           <button onclick="ipadDrinkPotion()" ${hero.potions <= 0 ? 'disabled' : ''} class="btn-green text-white font-bold py-3 rounded-2xl text-sm disabled:opacity-40">🧪 Drink Potion (${hero.potions})</button>
         </div>
       `;
