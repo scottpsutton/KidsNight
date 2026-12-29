@@ -110,6 +110,8 @@
     #partyStrip .party-art .hero-pose { width: 134%; margin: 0 -17%; top: 50%; transform: translateY(-50%); }
     #partyStrip .party-art .hero-pose.faces-left { transform: translateY(-50%) scaleX(-1); }
     #partyStrip .party-art .hero-pet { right: 13%; }
+    /* Painted attack and Cool Power pictures have 1.4 times the room, for swords and lightning */
+    .hero-pose.pose-attack:not(.from-card):not(.hero-round) .hero-art, .hero-pose.pose-cast:not(.from-card):not(.hero-round) .hero-art { width: 140%; height: 140%; margin: -40% -20% 0; }
     /* Heroes without painted poses: their card picture leans, lies down or hops */
     .from-card.pose-ready .hero-art { transform: rotate(3deg); }
     .from-card.pose-attack .hero-art { transform: translateX(11%) rotate(16deg); }
@@ -2901,17 +2903,17 @@
     // -----------------------------------------------------------------------
     const HERO_ART = {
       'daddy-acrobat': 'e131d2a0', 'daddy-alchemist': 'dc3a9cb5', 'daddy-bard': 'e87fdb8f', 'daddy-brawler': '97978e22', 'daddy-brute': '6ca89537',
-      'daddy-healer': '3bd2aaa5', 'daddy-hunter': '67c8b4fb', 'daddy-knight': 'bd83a72e 9ff558f1', 'daddy-mage': 'a13428d6',
-      'daddy-paladin': '11fc8a18', 'daddy-ranger': '65e055a3', 'daddy-rogue': 'cc26d598', 'daddy-warlock': 'bf9a1984', 'daddy-warrior': '57436326',
-      'jack-acrobat': '1a3ff4d5', 'jack-alchemist': 'f40bbdfa', 'jack-bard': 'dc947241', 'jack-brawler': '3975443d', 'jack-brute': '4549e592',
-      'jack-healer': 'd5b3898e', 'jack-hunter': '3f3ef402', 'jack-knight': '924e6227', 'jack-mage': '2d9aea32', 'jack-paladin': '5cbecd8b',
-      'jack-ranger': 'fbd363d5', 'jack-rogue': '61771762', 'jack-warlock': '254656e0', 'jack-warrior': 'a0e6e415', 'kate-acrobat': '7106b408',
-      'kate-alchemist': 'c46ffeab', 'kate-bard': '41fac667', 'kate-brawler': '52ba366b', 'kate-brute': '7a79fafe', 'kate-healer': 'ea0597d5',
-      'kate-hunter': 'c80f49ce', 'kate-knight': '710f27e2', 'kate-mage': 'ebb7d805', 'kate-paladin': '4128b705', 'kate-ranger': 'd50a607c',
-      'kate-rogue': '2f658d8d', 'kate-warlock': '7a887fba', 'kate-warrior': '6be2fc4b', 'mommy-acrobat': 'ee177f8b', 'mommy-alchemist': '32ed691e',
-      'mommy-bard': 'ea9a6344', 'mommy-brawler': '64288c72', 'mommy-brute': '125ddb58', 'mommy-healer': 'bd5d9af6', 'mommy-hunter': '4b006485',
-      'mommy-knight': '2886e589', 'mommy-mage': 'c061436a', 'mommy-paladin': '23bff214', 'mommy-ranger': '7c8d0f0f', 'mommy-rogue': 'e14af613',
-      'mommy-warlock': 'c3bf1165', 'mommy-warrior': '2c3dc219'
+      'daddy-healer': '3bd2aaa5', 'daddy-hunter': '67c8b4fb', 'daddy-knight': 'bd83a72e', 'daddy-mage': 'a13428d6', 'daddy-paladin': '11fc8a18',
+      'daddy-ranger': '65e055a3', 'daddy-rogue': 'cc26d598', 'daddy-warlock': 'bf9a1984', 'daddy-warrior': '57436326', 'jack-acrobat': '1a3ff4d5',
+      'jack-alchemist': 'f40bbdfa', 'jack-bard': 'dc947241', 'jack-brawler': '3975443d', 'jack-brute': '4549e592', 'jack-healer': 'd5b3898e',
+      'jack-hunter': '3f3ef402', 'jack-knight': '924e6227', 'jack-mage': '2d9aea32', 'jack-paladin': '5cbecd8b', 'jack-ranger': 'fbd363d5',
+      'jack-rogue': '61771762', 'jack-warlock': '254656e0', 'jack-warrior': 'a0e6e415', 'kate-acrobat': '7106b408', 'kate-alchemist': 'c46ffeab',
+      'kate-bard': '41fac667', 'kate-brawler': '52ba366b', 'kate-brute': '7a79fafe', 'kate-healer': 'ea0597d5', 'kate-hunter': 'c80f49ce',
+      'kate-knight': '710f27e2', 'kate-mage': 'ebb7d805 db4918f4', 'kate-paladin': '4128b705', 'kate-ranger': 'd50a607c', 'kate-rogue': '2f658d8d',
+      'kate-warlock': '7a887fba', 'kate-warrior': '6be2fc4b', 'mommy-acrobat': 'ee177f8b', 'mommy-alchemist': '32ed691e', 'mommy-bard': 'ea9a6344',
+      'mommy-brawler': '64288c72', 'mommy-brute': '125ddb58', 'mommy-healer': 'bd5d9af6', 'mommy-hunter': '4b006485', 'mommy-knight': '2886e589',
+      'mommy-mage': 'c061436a', 'mommy-paladin': '23bff214', 'mommy-ranger': '7c8d0f0f', 'mommy-rogue': 'e14af613', 'mommy-warlock': 'c3bf1165',
+      'mommy-warrior': '2c3dc219'
     };
     const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer'];
     const heroArtMissing = new Set();
