@@ -1225,6 +1225,72 @@
       }
     }
 
+    // Safari on an iPad (or the Wi-Fi in between) can hold back the live stream that carries other
+    // people's moves, while the iPad's own moves still go out at once. On touch screens each
+    // update is therefore asked for as its own finished answer instead of one endless one.
+    function openDatabase(app) {
+      if (matchMedia('(pointer: coarse)').matches) {
+        try { return fs.initializeFirestore(app, { experimentalForceLongPolling: true }); } catch (e) {}   // already open
+      }
+      return fs.getFirestore(app);
+    }
+
+    // The safety net: a plain request for the newest game. While the live updates keep up it asks
+    // rarely (the free plan allows 50,000 reads a day); once they fall behind it asks often.
+    let cloudAuth = null, cloudProject = '', catchUpTimer = null, statsTimer = null;
+    let lastBehindAt = 0;
+    const CATCH_UP_FAST_MS = 2500, CATCH_UP_SLOW_MS = 10000;
+    const syncStats = { polls: 0, behind: 0, worstBehindMs: 0, pollMs: 0, saves: 0, saveMs: 0, worstSaveMs: 0, saveFails: 0, live: 0 };
+    function fromRest(v) {
+      if ('mapValue' in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, fromRest(x)]));
+      if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromRest);
+      if ('integerValue' in v) return Number(v.integerValue);
+      if ('nullValue' in v) return null;
+      return Object.values(v)[0];
+    }
+    async function catchUp() {
+      if (!db || document.hidden || !cloudAuth?.currentUser) return;
+      const room = state.roomCode, asked = performance.now();
+      const token = await cloudAuth.currentUser.getIdToken();
+      const res = await fetch(`https://firestore.googleapis.com/v1/projects/${cloudProject}/databases/(default)/documents/artifacts/${appId}/public/data/rooms/${encodeURIComponent(room)}`,
+        { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout?.(8000) });
+      if (!res.ok || room !== state.roomCode) return;
+      const data = fromRest({ mapValue: { fields: (await res.json()).fields || {} } });
+      syncStats.polls += 1;
+      syncStats.pollMs = Math.round(performance.now() - asked);
+      if (data.updatedAt > state.updatedAt) {
+        // Give the live update a moment: it may be arriving right now
+        await new Promise(done => setTimeout(done, 400));
+        if (room !== state.roomCode || data.updatedAt <= state.updatedAt) return;
+        lastBehindAt = Date.now();
+        syncStats.behind += 1;
+        syncStats.worstBehindMs = Math.max(syncStats.worstBehindMs, Date.now() - data.updatedAt);
+        applyIncomingState(data);
+      }
+    }
+    function startCatchUp() {
+      clearTimeout(catchUpTimer);
+      const started = Date.now();
+      const again = async () => {
+        try { await catchUp(); } catch (e) {}
+        const fast = Date.now() - started < 60000 || Date.now() - lastBehindAt < 300000;
+        catchUpTimer = setTimeout(again, fast ? CATCH_UP_FAST_MS : CATCH_UP_SLOW_MS);
+      };
+      catchUpTimer = setTimeout(again, CATCH_UP_FAST_MS);
+      clearInterval(statsTimer);
+      statsTimer = setInterval(shareSyncStats, 60000);
+    }
+    // Timings only, once a minute at most, in a small record beside the game, to find slow devices.
+    let sharedStats = '';
+    function shareSyncStats() {
+      const now = JSON.stringify(syncStats);
+      if (!db || document.hidden || now === sharedStats || !state.started) return;
+      sharedStats = now;
+      const who = state.ipadPlayerName || 'Laptop';
+      const row = { ...syncStats, at: Date.now(), touch: matchMedia('(pointer: coarse)').matches };
+      fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', `${state.roomCode}-SPEED`), { updatedAt: Date.now(), [who]: row }, { merge: true }).catch(() => {});
+    }
+
     async function initCloudSync() {
       setCloudStatus(false, `Room: ${state.roomCode}`);
       loadFromLocal();
@@ -1256,8 +1322,11 @@
           await authMod.signInAnonymously(auth);
         }
         fs = storeMod;
-        db = fs.getFirestore(app);
+        db = openDatabase(app);
+        cloudAuth = auth;
+        cloudProject = cfg.projectId;
         subscribeToRoom(state.roomCode);
+        startCatchUp();
       } catch (err) {
         reportCloudError(err);
       }
@@ -1387,7 +1456,10 @@
           setCloudStatus(true, `Room: ${state.roomCode}`);
           setSyncNote(`✅ iPad sync is on. Every device in Room ${state.roomCode} updates together.`);
         }
-        if (snap.exists()) applyIncomingState(snap.data());
+        if (snap.exists()) {
+          if (snap.data().updatedAt > state.updatedAt) syncStats.live += 1;
+          applyIncomingState(snap.data());
+        }
         else if (!snap.metadata.fromCache && state.party.length && !state.ipadPlayerName && state.viewMode !== 'join') saveToCloud();
       }, reportCloudError);
     }
@@ -1469,13 +1541,18 @@
         savesWaiting -= 1;
         if (lastSaveFailed && savesWaiting > 0) return;   // offline: only the newest save matters
         let expired = false, timer;
+        const sentAt = performance.now();
         try {
           await Promise.race([
             send(() => expired),
             new Promise((_, no) => { timer = setTimeout(() => { expired = true; no(new Error('The save timed out')); }, SAVE_TIMEOUT_MS); })
           ]);
           lastSaveFailed = false;
+          syncStats.saves += 1;
+          syncStats.saveMs = Math.round(performance.now() - sentAt);
+          syncStats.worstSaveMs = Math.max(syncStats.worstSaveMs, syncStats.saveMs);
         } catch (err) {
+          syncStats.saveFails += 1;
           if (!lastSaveFailed && state.ipadPlayerName) showToast('That did not reach the other screens. Check the Wi-Fi!');
           lastSaveFailed = true;
           reportCloudError(err);
