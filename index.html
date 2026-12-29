@@ -93,7 +93,7 @@
     #tacticalGrid .monster-token .monster-art { display: block; width: 88%; height: auto; aspect-ratio: 1; margin: 0 auto -4px; }
     #tacticalGrid .monster-token.is-boss .monster-art { width: 108%; margin: -8% -4% -4px; }
     #tacticalGrid .monster-art { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
-    /* Heroes on the fight board stand full-body, a little taller than their square */
+    /* Heroes on the fight board stand full-body and just fill their square, so nobody covers a neighbour */
     .hero-pose { position: relative; width: 100%; aspect-ratio: 1; }
     .hero-art { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; pointer-events: none; transform-origin: 50% 96%; }
     .hero-pet { position: absolute; right: -4%; bottom: -1%; width: 42%; max-width: none; pointer-events: none; }
@@ -101,10 +101,10 @@
     .hero-pose.faces-left { transform: scaleX(-1); }
     .hero-pose.hero-round { width: 70%; margin: 0 auto; border-radius: 999px; overflow: hidden; border: 2px solid #0369a1; background: #fff; }
     #tacticalGrid .hero-token { width: 100%; margin: -60px 0; position: relative; pointer-events: none; }
-    #tacticalGrid.has-art .hero-token { filter: none; }   /* so a name is never behind the hero in the next row */
+    #tacticalGrid.has-art .hero-token { filter: none; }
     #tacticalGrid .hero-art { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
-    #tacticalGrid .hero-token .hero-pose { width: 122%; margin: -14% -11% -5px; flex-shrink: 0; }
-    #tacticalGrid .hero-token .hero-name { position: relative; z-index: 5; white-space: nowrap; }
+    #tacticalGrid .hero-token .hero-pose { width: 104%; margin: 0 -2%; flex-shrink: 0; }
+    #tacticalGrid .hero-token .hero-name { position: relative; margin-top: -10px; white-space: nowrap; }   /* over the hero's own boots */
     #tacticalGrid .hero-token.is-active .hero-name { background: #f59e0b; color: #fff; }
     #tacticalGrid .hero-token.is-active::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: 4px; height: 34%; border-radius: 50%; background: rgba(251, 191, 36, 0.5); border: 2px solid #f59e0b; }
     #tacticalGrid .monster-art.faces-right { transform: scaleX(-1); }
