@@ -685,7 +685,7 @@
             <div id="npcPromptButtons" class="hidden flex-wrap gap-1.5"></div>
             <form onsubmit="submitMapChat(event)" class="flex gap-1.5 pt-1">
               <input id="mapChatInput" type="text" placeholder="Talk to locals or inspect this place..."
-                class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-amber-700" />
+                class="min-w-0 flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-amber-700" />
               <button type="submit" class="btn-wood text-white font-bold px-3.5 py-1.5 rounded-xl text-xs flex-shrink-0">
                 Ask
               </button>
@@ -754,7 +754,7 @@
               <div id="storyChoiceButtons" class="flex flex-wrap gap-2"></div>
               <form onsubmit="submitPrologueChat(event)" class="flex gap-2">
                 <input id="prologueChatInput" type="text" placeholder="Ask a question or say something in character..."
-                  class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-700" />
+                  class="min-w-0 flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-700" />
                 <button type="submit" class="btn-wood text-white font-bold px-4 py-2 rounded-xl text-sm flex-shrink-0">
                   Say It!
                 </button>
@@ -869,7 +869,7 @@
                 🎙️
               </button>
               <input id="creativeInput" type="text" placeholder="Tell the GM what you want to do..."
-                class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-700" />
+                class="min-w-0 flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-700" />
               <button type="submit" class="btn-wood text-white font-bold px-4 py-2 rounded-xl text-sm flex-shrink-0">
                 Send
               </button>
@@ -1681,6 +1681,9 @@
     let saveChain = Promise.resolve();
     let savesWaiting = 0;
     let lastSaveFailed = false;
+    // Stamps of games that never reached the cloud as they were: somebody else's tap got there first.
+    // A tap made on top of one has to be run again on the shared game, even if that looks older.
+    const replacedStamps = new Set();
     function queueSave(send) {
       savesWaiting += 1;
       saveChain = saveChain.then(async () => {
@@ -1754,7 +1757,7 @@
           const snap = await tx.get(ref);
           if (isExpired()) throw new Error('The save timed out');
           const cloud = snap.exists() ? snap.data() : null;
-          if (!cloud || (cloud.updatedAt || 0) <= base) { outcome = 'saved'; tx.set(ref, payload); return; }
+          if (!cloud || ((cloud.updatedAt || 0) <= base && !replacedStamps.has(base))) { outcome = 'saved'; tx.set(ref, payload); return; }
           applyIncomingState(cloud, true, true);
           if (state.recentActs.includes(actId)) { outcome = 'arrived-earlier'; return; }
           if (!run()) { outcome = 'too-late'; return; }
@@ -1762,7 +1765,7 @@
           if (state.lastEffect) lastPlayedEffectTs = state.lastEffect.ts;   // already played here
           tx.set(ref, stampSave());
         });
-        if (outcome !== 'saved') refreshView();
+        if (outcome !== 'saved') { replacedStamps.add(payload.updatedAt); refreshView(); }
         if (outcome === 'too-late') showToast('Someone else went first! Check the board and try again.');
       });
       return true;
@@ -1972,6 +1975,7 @@
       if (!power) return `${count} physical ${count === 1 ? 'die' : 'dice'}`;
       return count > 1 ? `${count - 1} regular ${count === 2 ? 'die' : 'dice'} and the 8-sided Power Die 🔷` : 'just the 8-sided Power Die 🔷';
     }
+    const aRoll = val => `${val === 8 ? 'an' : 'a'} ${val}`;
     const rolledText = val => val > 6 ? `${val} on the Power Die` : `${val}`;
     function powerDieNote(h, a) {
       if (!hasPowerDie(h.classId, a)) return '';
@@ -5109,7 +5113,7 @@
       hero.hp = before ? kept(before.hp, before.maxHp, hero.maxHp) : hero.maxHp;
       if (before && before.hp > 0) hero.hp = Math.max(1, hero.hp);
       hero.potions = before ? Math.min(before.potions, hero.maxPotions) : hero.maxPotions;
-      if (!inParty && state.monsters.some(m => m.hp > 0)) {   // joining in the middle of a fight
+      if (!inParty && state.monsters.length) {   // joining in the middle of a room
         for (let i = 0; i < state.gridCols * state.gridRows; i++) {
           const x = Math.floor(i / state.gridRows), y = i % state.gridRows;
           if (!isBlockedTerrain(x, y) && !isOccupied(x, y)) { hero.x = x; hero.y = y; break; }
@@ -5134,6 +5138,7 @@
 
     window.removeHero = (idx) => {
       const [hero] = state.party.splice(idx, 1);
+      if (idx < state.activeHeroIdx) state.activeHeroIdx -= 1;   // it stays the same hero's turn
       if (hero) state.bench[hero.memberId] = { ...hero, upgrades: upgradesOf(hero) };
       renderSetup();
       saveToCloud();
@@ -5143,10 +5148,13 @@
     window.quickFillFamilyParty = () => {
       const usual = { Jack: 'brute', Kate: 'mage', Mommy: 'healer', Daddy: 'paladin' };
       const underWay = state.started && state.party.length > 0;
-      const heroes = Object.entries(usual).map(([memberId, classId]) =>
-        (underWay && state.party.find(h => h.memberId === memberId)) || makeHero(memberId, state.bench[memberId]?.classId || classId));
-      if (!underWay) heroes.forEach((h, i) => { h.x = 0; h.y = i + 1; });
-      state.party = heroes;
+      const make = ([memberId, classId]) => makeHero(memberId, state.bench[memberId]?.classId || classId);
+      if (underWay) {   // one at a time, so each finds a square of their own
+        Object.entries(usual).forEach(who => { if (!state.party.some(h => h.memberId === who[0])) state.party.push(make(who)); });
+      } else {
+        state.party = Object.entries(usual).map(make);
+        state.party.forEach((h, i) => { h.x = 0; h.y = i + 1; });
+      }
       state.bench = {};
       renderSetup();
       saveToCloud();
@@ -5970,8 +5978,12 @@
     // 6. STORY PROLOGUE STAGE + STARTING EPISODES
     // -----------------------------------------------------------------------
     function openEpisodePrologue() {
+      state.storyReached = Math.max(state.storyReached, Math.min(EPISODES.length - 1, episodesWon()));   // a win still counts when another episode is opened
       state.inStoryPrologue = true;
       state.victory = null;
+      state.turnPhase = 'hero';
+      state.pendingDefense = null;
+      state.roomFlags = {};
       state.quest = null;
       state.storyBeatIdx = 0;
       state.skillTalk = [];
@@ -5987,6 +5999,7 @@
       state.encounterIndex = 0;
       state.started = true;
       state.storyLog = [];
+      state.victory = null;
       state.storyReached = state.episodeIndex;   // a new story: places open up again as it goes
       openEpisodePrologue();
     };
@@ -6115,8 +6128,12 @@
       });
     };
 
+    // The episode the family is in the middle of (its story, a room or the trophy)
+    function isUnderWay(epIdx) { return state.started && state.party.length > 0 && epIdx === state.episodeIndex && (state.inStoryPrologue || state.monsters.length > 0); }
+
     window.launchEpisodeFromMap = (epIdx) => {
       if (needsGrownUp()) return;
+      if (isUnderWay(epIdx)) { hiddenVictory = null; returnToAdventure(); return; }
       if (state.party.length === 0) {
         quickFillFamilyParty();
       }
@@ -6454,7 +6471,7 @@
               <button onclick="launchEpisodeFromMap(${idx})" ${isKidDevice() ? 'disabled' : ''}
                 class="w-full px-3 py-2 rounded-xl text-left font-bold text-xs flex items-center justify-between gap-2 border-2 transition ${idx === state.episodeIndex ? 'bg-amber-200 border-amber-600 text-amber-950' : 'bg-white border-amber-300 hover:bg-amber-50 text-amber-900'}">
                 <span>${idx === state.episodeIndex ? '⭐ ' : '📖 '}Ep ${ep.num}: ${ep.title}</span>
-                <span class="grown-up-only px-2 py-0.5 rounded-lg bg-amber-800 text-amber-50 text-[10px]">Play!</span>
+                <span class="grown-up-only px-2 py-0.5 rounded-lg bg-amber-800 text-amber-50 text-[10px]">${isUnderWay(idx) ? 'Keep Playing' : 'Play!'}</span>
               </button>
             `).join('')}
           </div>
@@ -6769,6 +6786,7 @@
     }
 
     let lastSceneRead = '';
+    let prologueChatEpisode = null;   // the episode the chat on this device belongs to
     function renderStoryPrologue() {
       const picks = document.getElementById('storyPicks');
       picks.innerHTML = state.party.map(h => learnButton(h, 'px-4 py-2.5 rounded-2xl text-sm')).join('');
@@ -6808,7 +6826,7 @@
       document.getElementById('storyNextBtn').classList.toggle('hidden', isLast);
       const startBtn = document.getElementById('storyStartBattleBtn');
       startBtn.classList.toggle('hidden', !isLast);
-      startBtn.textContent = ep.startLabel || '⚔️ Step Into the Adventure!';
+      startBtn.textContent = state.roomFlags.rereading ? '⚔️ Back to Where We Were!' : ep.startLabel || '⚔️ Step Into the Adventure!';
 
       const interBox = document.getElementById('storyInteractiveBox');
       interBox.classList.toggle('hidden', !isLast);
@@ -6823,6 +6841,7 @@
 
       if (isLast) renderSkillTalk();
 
+      if (prologueChatEpisode !== state.episodeIndex) { prologueChatEpisode = state.episodeIndex; state.prologueChatLog = []; }   // last episode's chat
       const chatBox = document.getElementById('storyChatReplies');
       if (state.prologueChatLog.length > 0) {
         chatBox.classList.remove('hidden');
@@ -7242,6 +7261,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       act(() => {
         if (!state.inStoryPrologue) return false;
         state.inStoryPrologue = false;
+        if (state.roomFlags.rereading) { state.roomFlags = { ...state.roomFlags, rereading: false }; return; }
         state.encounterIndex = 0;
         setUpEncounter(true);
       });
@@ -7392,7 +7412,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       document.getElementById('btnAttack').disabled = !canAct || hero.actedThisTurn;
       const taps = tapAbilities(hero);
       document.getElementById('btnPower').disabled = !canAct || (taps.length ? !taps.some(a => canUseNow(hero, a)) : hero.actedThisTurn);
-      document.getElementById('btnPotion').disabled = !canAct || hero.actedThisTurn || hero.potions <= 0;
+      document.getElementById('btnPotion').disabled = !canAct || (hero.actedThisTurn && aliveMonsters.length > 0) || hero.potions <= 0;
       document.getElementById('btnSkill').disabled = aliveMonsters.length > 0 && (!canAct || hero.actedThisTurn);
       document.getElementById('btnMove').textContent = `🏃 Move (${heroSteps(hero)} sq)`;
       document.getElementById('btnPotion').textContent = `🧪 Potion (${hero.potions})`;
@@ -7489,7 +7509,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     }
     function heroMoves(hero) { return walkable(hero.x, hero.y, heroSteps(hero), { blockedBy: monsterAt }); }
 
-    window.openMenu = () => { const m = document.getElementById('menuModal'); m.classList.remove('hidden'); m.classList.add('flex'); };
+    window.openMenu = () => { updateStorybookCount(); const m = document.getElementById('menuModal'); m.classList.remove('hidden'); m.classList.add('flex'); };
     window.closeMenu = () => { const m = document.getElementById('menuModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
 
     // Smooth gliding: the board is rebuilt on every render, so remember where each
@@ -8050,7 +8070,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.pendingAction = null;
       act(() => {
         const hero = heroOnTurn(heroId), who = state.party.find(h => h.id === drinkerId);
-        if (!hero || hero.actedThisTurn || hero.potions <= 0 || !who || !canDrink(hero, who)) return false;
+        if (!hero || (hero.actedThisTurn && fightIsOn()) || hero.potions <= 0 || !who || !canDrink(hero, who)) return false;
         hero.actedThisTurn = fightIsOn();
         drinkPotion(hero, who);
       });
@@ -8190,7 +8210,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         showEffect({ ...spot, label: '+1 🎲 next!' });
         return;
       }
-      const great = val >= 6, wow = great ? `WOW, a ${val}!` : `A ${val} works!`;
+      const great = val >= 6, wow = great ? `WOW, ${aRoll(val)}!` : `A ${val} works!`;
       const idea = ctx.idea === 'find' && state.roomFlags.found ? 'cheer' : ctx.idea;   // the treasure is gone already
       if (idea === 'find') { findSomething(hero, great); return; }
       if (idea === 'distract') {
@@ -8322,7 +8342,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
     // The hero a monster is attacking right now, if any.
     function defendingHero() {
-      return state.turnPhase === 'monster' && state.pendingDefense
+      return state.turnPhase === 'monster' && state.pendingDefense && !state.inStoryPrologue
         ? state.party.find(h => h.id === state.pendingDefense.heroId) || null
         : null;
     }
@@ -8477,7 +8497,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       roller.bonusNextRoll = 0;
       roller.powerNext = false;
       const msg = val >= 5
-        ? `🎲 ${roller.name} rolled a ${val}${hadSong ? ' (with a bonus!)' : ''}! Great success!`
+        ? `🎲 ${roller.name} rolled ${aRoll(val)}${hadSong ? ' (with a bonus!)' : ''}! Great success!`
         : (val === 4 ? `🎲 ${roller.name} rolled a 4! Easy check passed!` : `🎲 ${roller.name} rolled a ${val}—close try! Tell the GM what happens next.`);
       pushStory('gm', msg);
       if (state.viewMode === 'ipad') showToast(msg);
@@ -8592,7 +8612,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         } else hero.hp = Math.max(0, hero.hp - 1);
         if (withPerk(hero, 'scamper') && hero.hp > 0) {
           const safeSq = findBestScamperSquare(hero, mon);
-          if (safeSq) { hero.x = safeSq.x; hero.y = safeSq.y; extra = ` 🪶 Scamper! ${hero.name} flips 2 squares away!`; scamperLabel = 'SCAMPER! -1 ❤️'; }
+          if (safeSq) { hero.x = safeSq.x; hero.y = safeSq.y; extra += ` 🪶 Scamper! ${hero.name} flips 2 squares away!`; scamperLabel = 'SCAMPER! -1 ❤️'; }
         }
         const burn = near && readyPerk(hero, 'burn');
         const hitText = mon.isDonut
@@ -9272,6 +9292,11 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (!val) return;
       if (val !== state.roomCode) state.updatedAt = 0;   // joining another room: accept whatever is saved there
       state.roomCode = val;
+      try {   // so a reload comes back to this room
+        const u = new URL(window.location.href);
+        u.searchParams.set('room', val);
+        window.history.replaceState(null, '', u);
+      } catch (e) {}
       lastGameSpot = null;
       setCloudStatus(!!db, `Room: ${state.roomCode}`);
       subscribeToRoom(state.roomCode);
@@ -9434,7 +9459,15 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     };
     window.gmReplayPrologue = () => {
       closeParentModal();
-      if (state.started) openEpisodePrologue();
+      if (!state.started) return;
+      if (!state.inStoryPrologue && !state.monsters.length) { openEpisodePrologue(); return; }
+      // Only a look back: the fight (or the trophy) waits, and beginEpisodeCombat goes back to it
+      act(() => {
+        if (!state.inStoryPrologue) state.roomFlags = { ...state.roomFlags, rereading: true };
+        state.inStoryPrologue = true;
+        state.storyBeatIdx = 0;
+      });
+      switchView('story');
     };
     window.returnToSetup = () => {
       if (needsGrownUp()) return;
