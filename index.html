@@ -107,11 +107,9 @@
     #tacticalGrid .hero-token .hero-name { position: relative; z-index: 5; white-space: nowrap; }
     #tacticalGrid .hero-token.is-active .hero-name { background: #f59e0b; color: #fff; }
     #tacticalGrid .hero-token.is-active::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: 4px; height: 34%; border-radius: 50%; background: rgba(251, 191, 36, 0.5); border: 2px solid #f59e0b; }
-    #partyStrip .party-art .hero-pose { width: 134%; margin: 0 -17%; top: 50%; transform: translateY(-50%); }
-    #partyStrip .party-art .hero-pose.faces-left { transform: translateY(-50%) scaleX(-1); }
-    #partyStrip .party-art .hero-pet { right: 13%; }
-    /* Painted attack and Cool Power pictures have 1.4 times the room, for swords and lightning */
-    .hero-pose.pose-attack:not(.from-card):not(.hero-round) .hero-art, .hero-pose.pose-cast:not(.from-card):not(.hero-round) .hero-art { width: 140%; height: 140%; margin: -40% -20% 0; }
+    #tacticalGrid .monster-art.faces-right { transform: scaleX(-1); }
+    /* Painted poses have 1.4 times the room, for swords and lightning */
+    .hero-pose:not(.from-card):not(.hero-round) .hero-art { width: 140%; height: 140%; margin: -40% -20% 0; }
     /* Heroes without painted poses: their card picture leans, lies down or hops */
     .from-card.pose-ready .hero-art { transform: rotate(3deg); }
     .from-card.pose-attack .hero-art { transform: translateX(11%) rotate(16deg); }
@@ -412,7 +410,7 @@
       #partyCard { grid-area: party; padding: 6px; }
       #partyStrip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       #partyStrip > div { padding: 5px; gap: 5px; align-items: flex-start; }
-      #partyStrip .party-art { width: 30px; height: 42px; }
+      #partyStrip .party-art { width: 42px; height: 42px; }
       #partyStrip .party-class, #partyStrip .stat-word { display: none; }
       #partyStrip .text-xs { letter-spacing: -1px; }
       #monsterStrip { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 5px; }
@@ -873,7 +871,7 @@
       <div id="actionBar" class="parchment-card rounded-2xl p-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <div id="activeHeroMiniAvatar" class="w-12 h-12 flex-shrink-0"></div>
+            <div id="activeHeroMiniAvatar" class="w-14 h-14 flex-shrink-0 rounded-full border-2 border-amber-600 overflow-hidden bg-amber-50"></div>
             <div>
               <h3 id="activeHeroBarTitle" class="text-base font-bold text-amber-950">Jack's Turn</h3>
               <p id="activeHeroBarSub" class="text-xs text-amber-800">Choose Move, Attack, Power, or Skill Check</p>
@@ -2903,17 +2901,18 @@
     // -----------------------------------------------------------------------
     const HERO_ART = {
       'daddy-acrobat': 'e131d2a0', 'daddy-alchemist': 'dc3a9cb5', 'daddy-bard': 'e87fdb8f', 'daddy-brawler': '97978e22', 'daddy-brute': '6ca89537',
-      'daddy-healer': '3bd2aaa5', 'daddy-hunter': '67c8b4fb', 'daddy-knight': 'bd83a72e', 'daddy-mage': 'a13428d6', 'daddy-paladin': '11fc8a18',
-      'daddy-ranger': '65e055a3', 'daddy-rogue': 'cc26d598', 'daddy-warlock': 'bf9a1984', 'daddy-warrior': '57436326', 'jack-acrobat': '1a3ff4d5',
-      'jack-alchemist': 'f40bbdfa', 'jack-bard': 'dc947241', 'jack-brawler': '3975443d', 'jack-brute': '4549e592', 'jack-healer': 'd5b3898e',
-      'jack-hunter': '3f3ef402', 'jack-knight': '924e6227', 'jack-mage': '2d9aea32', 'jack-paladin': '5cbecd8b', 'jack-ranger': 'fbd363d5',
-      'jack-rogue': '61771762', 'jack-warlock': '254656e0', 'jack-warrior': 'a0e6e415', 'kate-acrobat': '7106b408', 'kate-alchemist': 'c46ffeab',
-      'kate-bard': '41fac667', 'kate-brawler': '52ba366b', 'kate-brute': '7a79fafe', 'kate-healer': 'ea0597d5', 'kate-hunter': 'c80f49ce',
-      'kate-knight': '710f27e2', 'kate-mage': 'ebb7d805 db4918f4', 'kate-paladin': '4128b705', 'kate-ranger': 'd50a607c', 'kate-rogue': '2f658d8d',
+      'daddy-healer': '3bd2aaa5', 'daddy-hunter': '67c8b4fb', 'daddy-knight': 'bd83a72e e4e48bbd', 'daddy-mage': 'a13428d6',
+      'daddy-paladin': '11fc8a18', 'daddy-ranger': '65e055a3 e642c963', 'daddy-rogue': 'cc26d598', 'daddy-warlock': 'bf9a1984',
+      'daddy-warrior': '57436326', 'jack-acrobat': '1a3ff4d5', 'jack-alchemist': 'f40bbdfa', 'jack-bard': 'dc947241', 'jack-brawler': '3975443d',
+      'jack-brute': '4549e592 20aeae4e', 'jack-healer': 'd5b3898e', 'jack-hunter': '3f3ef402', 'jack-knight': '924e6227 a05500ed',
+      'jack-mage': '2d9aea32', 'jack-paladin': '5cbecd8b', 'jack-ranger': 'fbd363d5 1e80be0c', 'jack-rogue': '61771762', 'jack-warlock': '254656e0',
+      'jack-warrior': 'a0e6e415 308fa992', 'kate-acrobat': '7106b408', 'kate-alchemist': 'c46ffeab', 'kate-bard': '41fac667 680e50e2',
+      'kate-brawler': '52ba366b', 'kate-brute': '7a79fafe', 'kate-healer': 'ea0597d5 9e9237d0', 'kate-hunter': 'c80f49ce', 'kate-knight': '710f27e2',
+      'kate-mage': 'ebb7d805 67f8f83e', 'kate-paladin': '4128b705', 'kate-ranger': 'd50a607c c77e2e50', 'kate-rogue': '2f658d8d',
       'kate-warlock': '7a887fba', 'kate-warrior': '6be2fc4b', 'mommy-acrobat': 'ee177f8b', 'mommy-alchemist': '32ed691e', 'mommy-bard': 'ea9a6344',
-      'mommy-brawler': '64288c72', 'mommy-brute': '125ddb58', 'mommy-healer': 'bd5d9af6', 'mommy-hunter': '4b006485', 'mommy-knight': '2886e589',
-      'mommy-mage': 'c061436a', 'mommy-paladin': '23bff214', 'mommy-ranger': '7c8d0f0f', 'mommy-rogue': 'e14af613', 'mommy-warlock': 'c3bf1165',
-      'mommy-warrior': '2c3dc219'
+      'mommy-brawler': '64288c72', 'mommy-brute': '125ddb58', 'mommy-healer': 'bd5d9af6 1286d728', 'mommy-hunter': '4b006485',
+      'mommy-knight': '2886e589', 'mommy-mage': 'c061436a', 'mommy-paladin': '23bff214 75fef7bf', 'mommy-ranger': '7c8d0f0f b429a8be',
+      'mommy-rogue': 'e14af613', 'mommy-warlock': 'c3bf1165', 'mommy-warrior': '2c3dc219'
     };
     const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer'];
     const heroArtMissing = new Set();
@@ -2929,9 +2928,20 @@
       if (h.hp <= 0) return 'ko';
       return state.monsters.length && state.monsters.every(m => m.hp <= 0) ? 'cheer' : 'ready';
     }
-    function facesLeft(h) {   // toward the nearest monster; the pictures look to the right
-      const near = state.monsters.filter(m => m.hp > 0).sort((a, b) => dist(h.x, h.y, a.x, a.y) - dist(h.x, h.y, b.x, b.y))[0];
-      return !!near && near.x < h.x;
+    // Which way to look from here: toward whoever they are fighting right now, else the nearest one.
+    // Somebody straight above or below says nothing, so then the next nearest decides. null: no idea.
+    function looksLeft(me, others, now) {
+      const near = [now, ...others.filter(o => o.hp > 0).sort((a, b) => dist(me.x, me.y, a.x, a.y) - dist(me.x, me.y, b.x, b.y))].find(o => o && o.x !== me.x);
+      return near ? near.x < me.x : null;
+    }
+    // Hero pictures look to the right, monster pictures to the left
+    function facesLeft(h) {
+      const d = state.pendingDefense;
+      return !!looksLeft(h, state.monsters, d?.heroId === h.id && state.monsters.find(m => m.id === d.monsterId));
+    }
+    function monsterFacesRight(m) {
+      const d = state.pendingDefense;
+      return looksLeft(m, state.party, d?.monsterId === m.id && state.party.find(h => h.id === d.heroId)) === false;
     }
     function renderHeroPose(h, always = '') {
       const now = always ? null : heroPoseNow.get(h.id), pose = always || now?.pose || restingPose(h);
@@ -4420,7 +4430,7 @@
       if (!fx) return;
       if (fx.poseOf) { strikePose(fx.poseOf, fx.pose, fx.left); return; }
       if (fx.petOf) { playPetLeap(fx); return; }
-      if (fx.targetMemberId && fx.kind === 'hit') strikePose(fx.targetId, 'ouch', null, 850);
+      if (fx.targetMemberId && fx.kind === 'hit') strikePose(fx.targetId, 'ouch', typeof fx.fromX === 'number' && fx.fromX !== fx.x ? fx.fromX < fx.x : null, 850);
       if (fx.sfx) playRetroSfx(fx.sfx);
       if (fx.gridShake) pulseAnimClass(document.getElementById('tacticalGrid'), 'ff6-grid-shake', 260);
       const animClass = fx.kind === 'heal' || fx.kind === 'spec' ? 'ff6-heal-glow' : (fx.kind === 'block' ? 'ff6-block-flash' : 'ff6-hit-shake');
@@ -6268,7 +6278,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       document.getElementById('turnBanner').textContent = blocker
         ? `🛡️ ${blocker.name} Is Blocking...`
         : (kid && myTurn ? '⭐ YOUR Turn!' : `⭐ ${hero.name}'s Turn`);
-      document.getElementById('activeHeroMiniAvatar').innerHTML = renderHeroPose(hero);
+      document.getElementById('activeHeroMiniAvatar').innerHTML = renderAvatarSvg(hero.memberId, hero.classId);
       preloadPartyPoses();
       document.getElementById('activeHeroBarTitle').textContent = `${hero.name} the ${hero.className}`;
       document.getElementById('activeHeroBarSub').textContent =
@@ -6519,7 +6529,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
             } else {
               inner = `
                 <div data-token-id="${mHere.id}" class="monster-token ${mHere.isBoss ? 'is-boss' : ''} flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
-                  <div class="w-full text-center text-xl sm:text-2xl leading-none ${mHere.stunned ? 'opacity-60' : ''}">${renderMonsterArt(mHere, '')}</div>
+                  <div class="w-full text-center text-xl sm:text-2xl leading-none ${mHere.stunned ? 'opacity-60' : ''}">${renderMonsterArt(mHere, monsterFacesRight(mHere) ? 'faces-right' : '')}</div>
                   <div class="token-hearts relative text-[9px] leading-none font-bold text-rose-700">${mHere.hp > 0 ? '❤️'.repeat(mHere.hp) : '💥'}</div>
                 </div>
               `;
@@ -6584,8 +6594,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const isTurn = state.turnPhase === 'hero' && i === state.activeHeroIdx;
         return `
           <div data-hero-card="${h.id}" class="relative overflow-visible bg-white rounded-2xl border-2 ${isTurn ? 'border-amber-500 active-turn-ring' : 'border-amber-300'} p-2.5 flex items-center gap-2.5 ${h.hp <= 0 ? 'opacity-60' : ''}">
-            <div class="party-art w-12 h-16 rounded-xl border border-amber-400 overflow-hidden flex-shrink-0 bg-amber-50 cursor-pointer" title="Tap to view full Hero Card" onclick="openCardViewer('${h.memberId}', '${h.classId}', '${h.name} the ${h.className}')">
-              ${renderHeroPose(h)}
+            <div class="party-art w-14 h-14 rounded-xl border border-amber-400 overflow-hidden flex-shrink-0 bg-amber-50 cursor-pointer" title="Tap to view full Hero Card" onclick="openCardViewer('${h.memberId}', '${h.classId}', '${h.name} the ${h.className}')">
+              ${renderAvatarSvg(h.memberId, h.classId)}
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
@@ -7417,7 +7427,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         if (checkSecondWind()) { d.queue = []; d.also = []; }
         defFx = {
           targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y,
-          style: mon.isBoss && !mon.isDonut ? 'heavy-cleave' : 'bite', label: mon.isDonut ? 'BAP! -1 ❤️' : scamperLabel, kind: 'hit',
+          style: mon.isBoss && !mon.isDonut ? 'heavy-cleave' : 'bite', label: mon.isDonut ? 'BAP! -1 ❤️' : scamperLabel, kind: 'hit', fromX: mon.x,
           sfx: mon.isBoss ? 'heavy' : 'hit', gridShake: !!(mon.isBoss && !mon.isDonut)
         };
       } else {
@@ -7636,7 +7646,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         : "Sheriff Ron & Apothecary Susan cheer as you return to Rivenshore! Susan refills everyone's Healing Potions and serves warm stew.";
       document.getElementById('victoryHeroes').innerHTML = state.party.map(h => `
         <div class="flex flex-col items-center gap-0.5">
-          <div class="${h.memberId === state.ipadPlayerName ? 'w-28 h-28' : 'w-24 h-24'}">${renderHeroPose(h, 'cheer')}</div>
+          <div class="${h.memberId === state.ipadPlayerName ? 'w-28 h-28' : 'w-24 h-24'} mt-8">${renderHeroPose(h, 'cheer')}</div>
           <span class="text-xs font-extrabold text-amber-950">${h.name}</span>
         </div>`).join('');
       document.getElementById('victoryClueBox').classList.toggle('hidden', !ep.clue);
