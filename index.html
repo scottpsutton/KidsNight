@@ -104,15 +104,18 @@
     #tacticalGrid.has-art .hero-token { filter: none; }
     #tacticalGrid .hero-art { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
     #tacticalGrid .hero-token .hero-pose { width: 104%; margin: 0 -2%; flex-shrink: 0; }
+    /* Hearts are drawn, not typed: iPads turn a typed heart into a big red emoji, even a lost one */
+    .hearts, #tacticalGrid .hero-plate .hearts { --heart: 13px; display: flex; gap: 1px; max-width: 100%; }
+    .hearts i { flex: 0 1 auto; width: var(--heart); min-width: 0; height: var(--heart); background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23dc2626' d='M12 21 2.6 11.8a6.2 6.2 0 0 1 8.8-8.8l.6.6.6-.6a6.2 6.2 0 0 1 8.8 8.8z'/%3E%3C/svg%3E"); }
+    .hearts i.lost { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23c4b8ac' d='M12 21 2.6 11.8a6.2 6.2 0 0 1 8.8-8.8l.6.6.6-.6a6.2 6.2 0 0 1 8.8 8.8z'/%3E%3C/svg%3E"); }
+    #tacticalGrid .hero-plate .hero-hearts { --heart: 10px; justify-content: center; margin-top: 1px; }
     /* Name and Hearts sit over the hero's own boots, inside their own square */
     #tacticalGrid .hero-plate {
       position: relative; margin-top: -22px; max-width: 100%; padding: 1px 4px; border-radius: 5px; text-align: center; white-space: nowrap;
       background: rgba(255, 255, 255, 0.92); color: #451a03; font-size: 9px; font-weight: 800; line-height: 1;
     }
     #tacticalGrid .hero-plate span { display: block; }
-    @media (max-width: 500px) { #tacticalGrid .hero-plate { font-size: 8px; padding: 1px 2px; } #tacticalGrid .hero-hearts { font-size: 7px !important; } }
-    #tacticalGrid .hero-hearts { color: #dc2626; font-size: 14px; line-height: 0.8; letter-spacing: -0.5px; }
-    #tacticalGrid .hero-hearts i { color: #c4b8ac; font-style: normal; }
+    @media (max-width: 500px) { #tacticalGrid .hero-plate { font-size: 8px; padding: 1px 2px; } #tacticalGrid .hero-hearts { --heart: 7px; } }
     #tacticalGrid .hero-token.is-active .hero-plate { background: #fde68a; box-shadow: 0 0 0 2px #f59e0b; }
     #tacticalGrid .hero-token.is-active::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: 4px; height: 34%; border-radius: 50%; background: rgba(251, 191, 36, 0.5); border: 2px solid #f59e0b; }
     #tacticalGrid .monster-art.faces-right { transform: scaleX(-1); }
@@ -509,6 +512,7 @@
     }
     @media (min-width: 1000px) and (max-width: 1250px) {
       #partyStrip .party-art { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 999px; }
+      #partyStrip .party-hearts { max-width: calc(100% - 32px); }   /* stop before the round portrait */
     }
     /* The family treasure shelf: wooden planks under each row of keepsakes */
     #shelfRows {
@@ -8118,7 +8122,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
                 ${renderHeroPose(hHere)}
                 <div class="hero-plate">
                   <span class="hero-name">${hHere.name}</span>
-                  <span class="hero-hearts">${'♥'.repeat(Math.max(0, hHere.hp))}<i>${'♥'.repeat(Math.max(0, hHere.maxHp - hHere.hp))}</i></span>
+                  ${heartsHtml(hHere, 'hero-hearts')}
                 </div>
               </div>
             `;
@@ -8185,13 +8189,19 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
             <span class="text-2xl flex-shrink-0">${renderMonsterArt(m, 'w-12 h-12')}</span>
             <div class="min-w-0 flex-1">
               <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? (m.distracted ? '❓' : '⚡') : ''}</div>
-              <div class="text-xs">${'❤️'.repeat(Math.max(0, m.hp))}${'🤍'.repeat(Math.max(0, m.maxHp - m.hp))}</div>
+              ${heartsHtml(m, 'my-0.5')}
               <div class="text-[10px] font-bold text-amber-800">Atk ${m.atk}d6 • 🛡️${monsterArmor(m)}d6 ${(m.tricks || []).map(id => TRICKS[id].icon).join('')}</div>
 
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    // Full Hearts, then lost ones in grey, as drawn shapes (see .hearts)
+    function heartsHtml(who, cls = '') {
+      const full = Math.max(0, who.hp), lost = Math.max(0, who.maxHp - full);
+      return `<span class="hearts ${cls}" role="img" aria-label="${full} of ${who.maxHp} Hearts">${'<i></i>'.repeat(full)}${'<i class="lost"></i>'.repeat(lost)}</span>`;
     }
 
     function heroStatus(h) {
@@ -8212,7 +8222,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
                 <span class="font-extrabold text-sm text-amber-950 truncate">${h.name}</span>
                 <span class="party-class text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">${h.className}</span>
               </div>
-              <div class="text-xs mt-0.5">${'❤️'.repeat(Math.max(0, h.hp))}${'🤍'.repeat(Math.max(0, h.maxHp - h.hp))}</div>
+              ${heartsHtml(h, 'party-hearts my-0.5')}
               <div class="text-[11px] font-bold text-amber-800"><span class="stat-word">${h.statType.toUpperCase()} </span><span class="whitespace-nowrap">⚔️${h.dice}</span> <span class="whitespace-nowrap">🛡️${h.armor}</span> <span class="whitespace-nowrap">🧪${h.potions}</span></div>
               ${h.bonusNextRoll ? `<div class="text-[10px] font-extrabold text-purple-700">🎲 +${h.bonusNextRoll} next roll</div>` : ''}
               ${heroStatus(h).map(t => `<div class="text-[10px] font-bold text-purple-800">${t}</div>`).join('')}
