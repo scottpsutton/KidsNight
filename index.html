@@ -258,6 +258,43 @@
       78%  { opacity: 1; transform: translate(-50%, -16px) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -28px) scale(0.9); }
     }
+    /* Dice the game rolls for the enemies, shown just before the enemy attacks or blocks */
+    .enemy-dice { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(28, 12, 4, 0.45); cursor: pointer; }
+    .enemy-dice.is-hidden { display: none; }
+    .enemy-dice-box { max-width: 560px; padding: 14px 22px 16px; border-radius: 24px; border: 4px solid #991b1b; background: #fff7e6; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); text-align: center; color: #451a03; }
+    .enemy-dice-title { font-size: clamp(19px, 3vw, 27px); font-weight: 800; line-height: 1.15; }
+    .enemy-dice-note { margin-top: 3px; font-size: 15px; font-weight: 700; color: #92400e; }
+    .enemy-dice-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
+    .enemy-dice-who { width: 92px; flex: none; font-size: 11px; font-weight: 800; line-height: 1.1; }
+    .enemy-dice-who > div { height: 78px; display: flex; align-items: center; justify-content: center; font-size: 48px; line-height: 1; }
+    .enemy-dice-who img { width: 100%; height: 100%; object-fit: contain; }
+    .enemy-dice-set { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+    .enemy-die { width: 58px; height: 58px; display: block; flex: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); transition: opacity 0.2s, scale 0.2s; }
+    .enemy-dice-sum { min-width: 46px; font-size: 40px; font-weight: 900; line-height: 1; color: #b91c1c; }
+    .enemy-dice.is-rolling .enemy-dice-sum { visibility: hidden; }
+    .enemy-die.is-low { opacity: 0.45; scale: 0.86; }
+    .enemy-die.is-best { scale: 1.12; filter: drop-shadow(0 0 7px #facc15) drop-shadow(0 0 3px #f59e0b); }
+    .enemy-dice-small { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+    .enemy-dice-small.hidden { display: none; }
+    .enemy-dice-small .enemy-die { width: 38px; height: 38px; }
+    .enemy-dice.many .enemy-dice-who { width: 66px; }
+    .enemy-dice.many .enemy-dice-who > div { height: 50px; }
+    .enemy-dice.many .enemy-die { width: 44px; height: 44px; }
+    @media (max-width: 480px) {
+      .enemy-dice-box { padding: 12px 12px 14px; }
+      .enemy-dice-row { gap: 9px; }
+      .enemy-dice-who { width: 70px; }
+      .enemy-dice-who > div { height: 60px; }
+      .enemy-dice-set { gap: 7px; }
+      .enemy-dice .enemy-die { width: 44px; height: 44px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .enemy-dice-box { animation: enemy-dice-in 0.2s ease-out; }
+      .enemy-dice.is-rolling .enemy-die { animation: enemy-die-tumble 0.42s linear infinite; }
+      .enemy-dice.is-rolling .enemy-die:nth-child(even) { animation-direction: reverse; animation-duration: 0.36s; }
+    }
+    @keyframes enemy-dice-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+    @keyframes enemy-die-tumble { 0% { transform: rotate(0deg); } 50% { transform: translateY(-13px) rotate(180deg); } 100% { transform: rotate(360deg); } }
     .pet-leap { position: fixed; z-index: 45; pointer-events: none; text-align: center; }
     .pet-leap img { width: 100%; display: block; filter: drop-shadow(0 4px 5px rgba(58, 38, 24, 0.45)); }
     .pet-leap-emoji { font-size: 44px; line-height: 1.2; }
@@ -999,6 +1036,9 @@
   <!-- ===================================================================== -->
   <!-- MODAL: PHYSICAL DICE INPUT (HIGHEST DIE: 1 - 6, OR 8 WITH THE POWER DIE) -->
   <!-- ===================================================================== -->
+  <!-- The dice the game rolls for the enemies. A tap hurries it along. -->
+  <div id="enemyDice" class="enemy-dice is-hidden" onclick="skipEnemyDice()"></div>
+
   <div id="diceModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
     <div class="parchment-card rounded-3xl max-w-md w-full p-5 text-center space-y-4 border-4 border-amber-600">
       <div>
@@ -1006,6 +1046,7 @@
         <span id="diceModalBadge" class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-amber-200 text-amber-950">Roll Physical Dice!</span>
         <h3 id="diceModalTitle" class="text-2xl font-bold text-amber-950 mt-2">Jack Attacks Giant Rat!</h3>
         <p id="diceModalDesc" class="text-sm font-semibold text-amber-900 mt-1">Roll 2 physical dice on the table, then tap your HIGHEST number:</p>
+        <div id="diceModalEnemy" class="enemy-dice-small hidden"></div>
       </div>
 
       <div id="diceModalGrid" class="grid grid-cols-3 gap-2.5">
@@ -1627,6 +1668,7 @@
 
     // Redraws whatever this device is showing, then plays any effect it has not played yet.
     function refreshView() {
+      if (waitForArmorDice()) return;   // comes back here once the monster's dice have landed
       if (followPending) { followPending = false; shelfOpen = false; followGame(); }
       markFreshKos();
       if (state.viewMode === 'setup') {
@@ -4211,6 +4253,18 @@
           osc.connect(gain).connect(ctx.destination);
           osc.start(now);
           osc.stop(now + dur);
+        } else if (kind === 'dice') {   // rattling, then the dice hit the table
+          [0, 0.09, 0.17, 0.27, 0.36, 0.47, 0.62, 0.7].forEach((at, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(i > 5 ? 210 : 520 + (i * 137) % 260, now + at);
+            gain.gain.setValueAtTime(i > 5 ? 0.16 : 0.08, now + at);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + at + 0.05);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now + at);
+            osc.stop(now + at + 0.06);
+          });
         } else if (kind === 'block') {
           [980, 1480].forEach((freq, i) => {
             const osc = ctx.createOscillator();
@@ -5241,9 +5295,9 @@
     // Keeps a monster that was just knocked out on the board until its animation is over.
     const PET_LEAP_MS = 420;
     let koDelayMs = 0;
-    function markFreshKos() {
-      const fx = state.lastEffect;
-      if (!fx || !fx.ts || fx.ts <= lastPlayedEffectTs) return;
+    const effectIsNew = fx => !!fx && !!fx.ts && fx.ts > lastPlayedEffectTs;
+    function markFreshKos(fx = state.lastEffect, held = false) {
+      if (!held && !effectIsNew(fx)) return;
       koDelayMs = (fx.list || []).some(one => one.petOf) ? PET_LEAP_MS : 0;
       (fx.kos || []).filter(id => !dyingIds.has(id)).forEach(id => {
         dyingIds.add(id);
@@ -5257,8 +5311,11 @@
     let lastEffectPlayedAt = 0;
     function playSyncedEffectIfNew() {
       const fx = state.lastEffect;
-      if (!fx || !fx.ts || fx.ts <= lastPlayedEffectTs) return;
+      if (!effectIsNew(fx)) return;
       lastPlayedEffectTs = fx.ts;
+      playEffects(fx);
+    }
+    function playEffects(fx) {
       lastEffectPlayedAt = Date.now();
       (fx.list || []).forEach(one => {
         if (one.delay) setTimeout(() => playBattleAnimation(one), one.delay);
@@ -5310,7 +5367,7 @@
     }
 
     function playBattleAnimation(fx) {
-      if (!fx) return;
+      if (!fx || fx.armorRoll) return;   // armor dice are shown first, by waitForArmorDice
       if (fx.poseOf) { strikePose(fx.poseOf, fx.pose, fx.left, fx.pose === 'potion' || fx.pose === 'help' ? 1600 : 1100); return; }
       if (fx.petOf) { playPetLeap(fx); return; }
       if (fx.targetMemberId && (fx.kind === 'hit' || fx.kind === 'block')) strikePose(fx.targetId, fx.kind === 'hit' ? 'ouch' : 'block', typeof fx.fromX === 'number' && fx.fromX !== fx.x ? fx.fromX < fx.x : null, 850);
@@ -7753,6 +7810,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     const DEFAULT_GRID_HINT = 'Pick a button: Move, Attack, or Cool Power!';
 
     function renderGame() {
+      if (heldFx) return;   // the monster's armor dice are still rolling: do not give away what happens
       validateGameState();
       const ep = EPISODES[state.episodeIndex] || EPISODES[0];
       const encs = buildEpisodeEncounters(state.episodeIndex);
@@ -8737,12 +8795,120 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     }
 
     function rollDicePool(count) {
-      let best = 1;
-      for (let i = 0; i < Math.max(1, count); i++) {
-        best = Math.max(best, Math.floor(rememberedRandom() * 6) + 1);
-      }
-      return { best };
+      const dice = Array.from({ length: Math.max(1, count) }, () => Math.floor(rememberedRandom() * 6) + 1);
+      return { best: Math.max(...dice), dice };
     }
+
+    // ENEMY DICE: the game rolls for the monsters and shows it on every screen that is watching the fight,
+    // just before the monster does something. Attack dice come up when a monster picks a hero, before that
+    // hero's armor roll. Armor dice come up after a hero's roll; the board waits, so the dice tell what happens.
+    const DICE_TUMBLE_MS = 750, ATTACK_DICE_MS = 2200, ARMOR_DICE_MS = 1700;
+    const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    const watchingFight = () => ['game', 'ipad'].includes(state.viewMode);
+    const dieFace = n => `<rect x="4" y="4" width="92" height="92" rx="20" fill="#dc2626" stroke="#7f1d1d" stroke-width="5"/>${
+      PIPS[n].map(i => `<circle cx="${26 + 24 * (i % 3)}" cy="${26 + 24 * Math.floor(i / 3)}" r="9" fill="#fff"/>`).join('')}`;
+    function diceFaces(dice, landed) {
+      const best = dice.indexOf(Math.max(...dice));
+      return dice.map((n, i) => `<svg viewBox="0 0 100 100" role="img" aria-label="${n}" class="enemy-die ${landed ? (i === best ? 'is-best' : 'is-low') : ''}">${dieFace(n)}</svg>`).join('');
+    }
+
+    let enemyDice = null;   // what is on screen now: { id, done, timers, since }
+    function showEnemyDice({ id, title, note, rolls, ms, done }) {
+      closeEnemyDice();
+      const box = document.getElementById('enemyDice');
+      const rows = rolls.map(r => ({ dice: r.dice, mon: state.monsters.find(m => m.id === r.id) })).filter(r => r.mon);
+      const sets = () => [...box.querySelectorAll('.enemy-dice-set')];
+      box.innerHTML = `
+        <div class="enemy-dice-box">
+          <div class="enemy-dice-title">${escapeHtml(title)}</div>
+          <div class="enemy-dice-note">${escapeHtml(note)}</div>
+          ${rows.map(({ dice, mon }) => `
+            <div class="enemy-dice-row">
+              <div class="enemy-dice-who"><div>${mon.isDonut ? renderDonutCatSvg() : renderMonsterArt(mon, '')}</div>${escapeHtml(diceName(mon))}</div>
+              <div class="enemy-dice-set">${diceFaces(dice.map(() => 1 + Math.floor(Math.random() * 6)))}</div>
+              <div class="enemy-dice-sum">${Math.max(...dice)}</div>
+            </div>`).join('')}
+        </div>`;
+      box.classList.toggle('many', rows.length > 1);
+      box.classList.add('is-rolling');
+      box.classList.remove('is-hidden');
+      playRetroSfx('dice');
+      const tumble = setInterval(() => box.querySelectorAll('.enemy-die').forEach(el => { el.innerHTML = dieFace(1 + Math.floor(Math.random() * 6)); }), 90);
+      enemyDice = {
+        id, done, since: Date.now(), tumble,
+        timers: [
+          setTimeout(() => {
+            clearInterval(tumble);
+            box.classList.remove('is-rolling');
+            sets().forEach((el, i) => { el.innerHTML = diceFaces(rows[i].dice, true); });
+          }, DICE_TUMBLE_MS),
+          setTimeout(closeEnemyDice, ms)
+        ]
+      };
+    }
+    function closeEnemyDice() {
+      if (!enemyDice) return;
+      const { done, timers, tumble } = enemyDice;
+      enemyDice = null;
+      timers.forEach(clearTimeout);
+      clearInterval(tumble);
+      document.getElementById('enemyDice').classList.add('is-hidden');
+      done();
+    }
+    // Not in the first moment, so a double tap on the number buttons does not hide the dice
+    window.skipEnemyDice = () => { if (enemyDice && Date.now() - enemyDice.since > 500) closeEnemyDice(); };
+
+    // A hero attacked: true while the armor dice are rolling. The screen shows what came of it afterwards.
+    let heldFx = null;
+    function waitForArmorDice() {
+      if (heldFx) return true;
+      const fx = state.lastEffect;
+      const roll = effectIsNew(fx) && watchingFight() && (fx.list || []).find(one => one.armorRoll);
+      if (!roll || !roll.armorRoll.some(r => state.monsters.some(m => m.id === r.id))) return false;
+      heldFx = fx;
+      lastPlayedEffectTs = fx.ts;
+      showEnemyDice({
+        id: 'armor', title: roll.title, note: roll.note, rolls: roll.armorRoll, ms: ARMOR_DICE_MS,
+        done: () => {
+          heldFx = null;
+          markFreshKos(fx, true);
+          refreshView();
+          playEffects(fx);
+          syncDiceModal();
+        }
+      });
+      return true;
+    }
+    // Used inside act(): the armor rolls of the monsters that a hero just attacked.
+    function showArmorDice(hero, val, rolls) {
+      const mons = rolls.map(r => state.monsters.find(m => m.id === r.id));
+      showEffect({
+        armorRoll: rolls,
+        title: mons.length > 1 ? 'Can they block it?' : `Can ${diceName(mons[0])} ${mons[0].isDonut ? 'dodge' : 'block'} it?`,
+        note: `${hero.name} rolled ${rolledText(val)}!`
+      });
+    }
+
+    // A monster attacks: true until its dice have been seen here. Then the hero's armor roll may pop up.
+    let attackDice = { id: '', seen: true };
+    function waitForAttackDice(d) {
+      if (attackDice.id !== d.id) {
+        const mine = attackDice = { id: d.id, seen: !d.dice };   // fights saved before this have no dice to show
+        if (!mine.seen) setTimeout(() => {
+          const hero = defendingHero(), mon = state.monsters.find(m => m.id === d.monsterId);
+          const done = () => { mine.seen = true; syncDiceModal(); };
+          if (mine.seen || attackDice !== mine || state.pendingDefense?.id !== d.id) return;
+          if (!hero || !mon || !watchingFight()) { done(); return; }
+          showEnemyDice({
+            id: d.id, title: attackTitle(mon, hero), note: `Get ready to block, ${hero.name}!`,
+            rolls: [{ id: mon.id, dice: d.dice }], ms: ATTACK_DICE_MS, done
+          });
+        }, Math.max(600, lastEffectPlayedAt + 900 - Date.now()));   // let the last hit finish and the monster walk up
+      }
+      return !attackDice.seen;
+    }
+    const diceName = mon => mon.isDonut ? 'Donut' : plainName(mon);
+    const attackTitle = (mon, hero) => mon.isDonut ? `Donut does a grumpy paw-bap at ${hero.name}!` : `${plainName(mon)} attacks ${hero.name}!`;
 
     function openDiceModal(ctx) {
       currentDiceContext = ctx;
@@ -8753,6 +8919,9 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       document.getElementById('diceModalDesc').textContent = ctx.desc;
       document.getElementById('diceCancelBtn').classList.toggle('hidden', !ctx.allowCancel);
       document.getElementById('diceModalBadge').textContent = ctx.power ? '🔷 Power Die!' : 'Roll Physical Dice!';
+      const enemyBox = document.getElementById('diceModalEnemy');
+      enemyBox.classList.toggle('hidden', !ctx.enemyDice);
+      enemyBox.innerHTML = ctx.enemyDice ? diceFaces(ctx.enemyDice, true) : '';
       const grid = document.getElementById('diceModalGrid');
       grid.classList.toggle('grid-cols-3', !ctx.power); grid.classList.toggle('grid-cols-4', !!ctx.power);
       grid.querySelectorAll('.power-face').forEach(b => b.classList.toggle('hidden', !ctx.power));
@@ -8778,10 +8947,12 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const d = state.pendingDefense, hero = defendingHero();
       const mon = d && state.monsters.find(m => m.id === d.monsterId);
       if (!hero || !mon || !canControlHero(hero)) return;
+      attackDice = { id: d.id, seen: true };   // somebody was quicker than the dice
+      if (enemyDice) closeEnemyDice();
       openDiceModal({
         type: 'defense', defenseId: d.id, heroId: hero.id, power: !!d.power,
-        title: mon.isDonut ? `Donut does a grumpy paw-bap at ${hero.name}!` : `${mon.name} attacks ${hero.name}!`,
-        desc: `GM rolled ${d.monsterRoll}! ${hero.name}, roll ${d.power ? `${diceToRoll(d.armorDice, true)} for Armor` : `${d.armorDice} Armor dice`}${d.notes ?? (d.knightGuard ? ' (Knight Guard +1!)' : '')}${d.braced ? ` (standing together +${d.braced}!)` : ''} and tap your HIGHEST number:`,
+        title: attackTitle(mon, hero), enemyDice: d.dice,
+        desc: `${diceName(mon)} rolled ${d.monsterRoll}! ${hero.name}, roll ${d.power ? `${diceToRoll(d.armorDice, true)} for Armor` : `${d.armorDice} Armor dice`}${d.notes ?? (d.knightGuard ? ' (Knight Guard +1!)' : '')}${d.braced ? ` (standing together +${d.braced}!)` : ''} and tap your HIGHEST number:`,
         allowCancel: false
       });
     }
@@ -8794,6 +8965,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       return !!hero && state.inStoryPrologue && state.episodeIndex === ctx.ep && !skillTalkProblem(hero);
     }
     function syncDiceModal() {
+      if (heldFx) return;
+      if (enemyDice && (enemyDice.id !== state.pendingDefense?.id || !watchingFight())) { closeEnemyDice(); return; }   // comes back here too
       const open = currentDiceContext;
       const stale = open && (
         open.type === 'defense' ? !defendingHero() || state.pendingDefense.id !== open.defenseId
@@ -8803,13 +8976,14 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
       clearTimeout(defenseTimer);
       const hero = defendingHero();
-      const popUp = hero && !currentDiceContext && ['game', 'ipad'].includes(state.viewMode) &&
+      if (hero && waitForAttackDice(state.pendingDefense)) return;
+      const popUp = hero && !currentDiceContext && watchingFight() &&
         (!state.ipadPlayerName || state.ipadPlayerName === hero.memberId);
       if (!popUp) return;
       const wait = Math.max(60, lastEffectPlayedAt + 650 - Date.now());   // let the last hit finish first
       const id = state.pendingDefense.id;
       defenseTimer = setTimeout(() => {
-        if (!currentDiceContext && state.pendingDefense?.id === id && ['game', 'ipad'].includes(state.viewMode)) openDefenseModal();
+        if (!currentDiceContext && state.pendingDefense?.id === id && watchingFight()) openDefenseModal();
       }, wait);
     }
 
@@ -8947,6 +9121,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       spendPowerDie(hero, a);
       hero.bonusNextRoll = 0;
       const def = rollDicePool(monsterArmor(mon));
+      showArmorDice(hero, val, [{ id: mon.id, dice: def.dice }]);
       const pet = a?.tap.pet ? getRangerPet(hero.memberId, hero.classId) : null;
       const attacker = pet ? pet.name : hero.name;
       const hitDelay = pet ? PET_LEAP_MS : 0;   // the hit lands when the animal does
@@ -8999,12 +9174,13 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       hero.bonusNextRoll = 0;
       const fxStyle = a.tap.fx || getClassEffectStyle(hero.classId);
       const hitSfx = sfxForStyle(fxStyle);
-      const results = [];
+      const results = [], armorRolls = [];
       showPose(hero, ctx.power ? 'power' : 'cast', state.monsters.find(m => ctx.targets.includes(m.id)));
       ctx.targets.forEach((tid, idx) => {
         const mon = state.monsters.find(m => m.id === tid);
         if (!mon || mon.hp <= 0) return;
         const def = rollDicePool(monsterArmor(mon));
+        armorRolls.push({ id: mon.id, dice: def.dice });
         if (val >= def.best) {
           const { x: hitX, y: hitY, isKo, extra, surprise, label } = landHit(hero, mon, val, { sixAt: ctx.power ? POWER_SIX : 6 });
           results.push(`${mon.name} ${isKo ? "KO'd" : 'HIT'}!${extra}${surprise}`);
@@ -9014,6 +9190,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           showEffect({ targetId: mon.id, x: mon.x, y: mon.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' }, idx * 180);
         }
       });
+      showArmorDice(hero, val, armorRolls);
       pushStory('gm', `${a.icon} ${hero.name}'s ${a.name} (rolled ${rolledText(val)}): ${results.join(' • ')}`);
     }
 
@@ -9102,9 +9279,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const own = perksOf(target).filter(a => a.armor?.(target, mon));
       const notes = [...(guard ? [`${guard.name}'s ${withPerk(guard, 'guard').name}`] : []), ...own.map(a => a.name)].map(n => ` (${n} +1!)`).join('');
       const braced = target.braced || 0;
+      const id = `block-${rememberedRandom()}`, roll = rollDicePool(mon.atk);
       state.pendingDefense = {
-        id: `block-${rememberedRandom()}`, heroId: target.id, monsterId: mon.id,
-        monsterRoll: rollDicePool(mon.atk).best,
+        id, heroId: target.id, monsterId: mon.id,
+        monsterRoll: roll.best, dice: roll.dice,
         armorDice: target.armor + (guard ? 1 : 0) + own.length + braced, notes, braced, power: braced > 0 && !!target.bracedPower, queue, also
       };
     }
