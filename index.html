@@ -126,6 +126,7 @@
     .from-card.pose-ko .hero-art { transform-origin: 50% 50%; transform: translateY(31%) rotate(-90deg); }
     .from-card.pose-ko::after { content: '💫'; position: absolute; left: 2%; top: 38%; font-size: 1em; line-height: 1; }
     #tacticalGrid .pose-cast .hero-art { filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 3px #a5f3fc); }
+    #tacticalGrid .pose-dash + .hero-plate { visibility: hidden; }   /* it would cover the running legs */
     @media (prefers-reduced-motion: no-preference) {
       .pose-attack .hero-art { animation: pose-lunge 0.4s ease-out; }
       .pose-cheer .hero-art { animation: pose-hop 0.7s ease-in-out infinite alternate; }
@@ -3615,35 +3616,38 @@
     // HERO POSES on the fight board. heroes/<hero>-<pose>-<code>.webp
     // The first code is the full-body picture from the hero's card (pose "stand"). The second, if there
     // is one, is a painted set: ready, attack, cast, ouch, ko, cheer. Without it the card picture is
-    // leaned, laid down or bounced instead.
+    // leaned, laid down or bounced instead. The third code is the picture for moving: dash.
     // -----------------------------------------------------------------------
     const HERO_ART = {
-      'daddy-acrobat': 'e131d2a0 cc544014', 'daddy-alchemist': 'dc3a9cb5 63db9774', 'daddy-bard': 'e87fdb8f e4662d4d',
-      'daddy-brawler': '97978e22 741cfe91', 'daddy-brute': '6ca89537 9d1ea25b', 'daddy-healer': '3bd2aaa5 a0de05d3',
-      'daddy-hunter': '67c8b4fb da44b29b', 'daddy-knight': 'bd83a72e a7ff08c8', 'daddy-mage': 'a13428d6 7f161458',
-      'daddy-paladin': '11fc8a18 171bde2e', 'daddy-ranger': '65e055a3 9b74148b', 'daddy-rogue': 'cc26d598 8dced6e4',
-      'daddy-warlock': 'bf9a1984 1b084e9d', 'daddy-warrior': '57436326 01c352c7', 'jack-acrobat': '1a3ff4d5 dd64d544',
-      'jack-alchemist': 'f40bbdfa 1cafda60', 'jack-bard': 'dc947241 699e189c', 'jack-brawler': '3975443d f1e2d950', 'jack-brute': '4549e592 1742109c',
-      'jack-healer': 'd5b3898e 32bc0349', 'jack-hunter': '3f3ef402 bd5d99a7', 'jack-knight': '924e6227 0d9e7767', 'jack-mage': '2d9aea32 3f2347cb',
-      'jack-paladin': '5cbecd8b 061ebe3b', 'jack-ranger': 'fbd363d5 86551516', 'jack-rogue': '61771762 ec1d1a76', 'jack-warlock': '254656e0 d1a23b2a',
-      'jack-warrior': 'a0e6e415 689017c8', 'kate-acrobat': '7106b408 de010095', 'kate-alchemist': 'c46ffeab 0f8c1b0d',
-      'kate-bard': '41fac667 1415ddc4', 'kate-brawler': '52ba366b 3efb26cb', 'kate-brute': '7a79fafe aa24ed2c', 'kate-healer': 'ea0597d5 fcb54aa6',
-      'kate-hunter': 'c80f49ce 5428a173', 'kate-knight': '710f27e2 3adbd29d', 'kate-mage': 'ebb7d805 7d5bd1a5', 'kate-paladin': '4128b705 18136acf',
-      'kate-ranger': 'd50a607c 23f43520', 'kate-rogue': '2f658d8d 31b51dd2', 'kate-warlock': '7a887fba cc1ca4df', 'kate-warrior': '6be2fc4b 651732bb',
-      'mommy-acrobat': 'ee177f8b 685990f6', 'mommy-alchemist': '32ed691e 23aba1a1', 'mommy-bard': 'ea9a6344 4cb993ec',
-      'mommy-brawler': '64288c72 73609eb9', 'mommy-brute': '125ddb58 e7870f19', 'mommy-healer': 'bd5d9af6 9c8ba3ba',
-      'mommy-hunter': '4b006485 a281d8c8', 'mommy-knight': '2886e589 607d6568', 'mommy-mage': 'c061436a aad5452b',
-      'mommy-paladin': '23bff214 76a8131e', 'mommy-ranger': '7c8d0f0f 3a344fd3', 'mommy-rogue': 'e14af613 7992e210',
-      'mommy-warlock': 'c3bf1165 3a0126e8', 'mommy-warrior': '2c3dc219 3536a603'
+      'daddy-acrobat': 'e131d2a0 cc544014 d3825102', 'daddy-alchemist': 'dc3a9cb5 63db9774 0f297bd6', 'daddy-bard': 'e87fdb8f e4662d4d 1e898ac1',
+      'daddy-brawler': '97978e22 741cfe91 8911ca1e', 'daddy-brute': '6ca89537 9d1ea25b c86d44f0', 'daddy-healer': '3bd2aaa5 a0de05d3 cde80f0e',
+      'daddy-hunter': '67c8b4fb da44b29b 4d083a4b', 'daddy-knight': 'bd83a72e a7ff08c8 c973bfe2', 'daddy-mage': 'a13428d6 7f161458 72ea0119',
+      'daddy-paladin': '11fc8a18 171bde2e 2db09882', 'daddy-ranger': '65e055a3 9b74148b 492ac92d', 'daddy-rogue': 'cc26d598 8dced6e4 32f629d2',
+      'daddy-warlock': 'bf9a1984 1b084e9d b6e26234', 'daddy-warrior': '57436326 01c352c7 51d2b77f', 'jack-acrobat': '1a3ff4d5 dd64d544 34f86009',
+      'jack-alchemist': 'f40bbdfa 1cafda60 881db068', 'jack-bard': 'dc947241 699e189c 5a45d29a', 'jack-brawler': '3975443d f1e2d950 490477a1',
+      'jack-brute': '4549e592 1742109c edded455', 'jack-healer': 'd5b3898e 32bc0349 7778ce8e', 'jack-hunter': '3f3ef402 bd5d99a7 e1b0496e',
+      'jack-knight': '924e6227 0d9e7767 413c946e', 'jack-mage': '2d9aea32 3f2347cb 2f1ef7ce', 'jack-paladin': '5cbecd8b 061ebe3b 037c1d79',
+      'jack-ranger': 'fbd363d5 86551516 4f7aa782', 'jack-rogue': '61771762 ec1d1a76 0a220216', 'jack-warlock': '254656e0 d1a23b2a 65c12348',
+      'jack-warrior': 'a0e6e415 689017c8 018f21a4', 'kate-acrobat': '7106b408 de010095 58e134f5', 'kate-alchemist': 'c46ffeab 0f8c1b0d c4d8540d',
+      'kate-bard': '41fac667 1415ddc4 0ab80399', 'kate-brawler': '52ba366b 3efb26cb 175230e3', 'kate-brute': '7a79fafe aa24ed2c e11fcbd6',
+      'kate-healer': 'ea0597d5 fcb54aa6 cfeb7fc3', 'kate-hunter': 'c80f49ce 5428a173 6cb2a76e', 'kate-knight': '710f27e2 3adbd29d 9855c3ea',
+      'kate-mage': 'ebb7d805 7d5bd1a5 728fed81', 'kate-paladin': '4128b705 18136acf a3163a21', 'kate-ranger': 'd50a607c 23f43520 e86a8889',
+      'kate-rogue': '2f658d8d 31b51dd2 ff4dcdb2', 'kate-warlock': '7a887fba cc1ca4df c722b476', 'kate-warrior': '6be2fc4b 651732bb 57a6547d',
+      'mommy-acrobat': 'ee177f8b 685990f6 51aac3d1', 'mommy-alchemist': '32ed691e 23aba1a1 2dc508ab', 'mommy-bard': 'ea9a6344 4cb993ec d9423cd4',
+      'mommy-brawler': '64288c72 73609eb9 02c38a72', 'mommy-brute': '125ddb58 e7870f19 67b5d548', 'mommy-healer': 'bd5d9af6 9c8ba3ba eb8f52c2',
+      'mommy-hunter': '4b006485 a281d8c8 4bc3f4e5', 'mommy-knight': '2886e589 607d6568 514094cb', 'mommy-mage': 'c061436a aad5452b c2bd1e1b',
+      'mommy-paladin': '23bff214 76a8131e 612890d5', 'mommy-ranger': '7c8d0f0f 3a344fd3 b5ce5e37', 'mommy-rogue': 'e14af613 7992e210 c904cd5a',
+      'mommy-warlock': 'c3bf1165 3a0126e8 65593869', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0'
     };
-    const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer'];
+    const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer', 'dash'];
     const heroArtMissing = new Set();
     const heroPoseNow = new Map();   // hero id -> a pose held for a moment: { pose, left, timer }
     const petAway = new Map();       // hero id -> timer, while a Ranger's animal is out biting
 
     function heroArtUrl(h, pose) {
-      const key = `${h.memberId.toLowerCase()}-${h.classId}`, [stand, painted] = (HERO_ART[key] || '').split(' ');
-      const urls = [painted && `heroes/${key}-${pose}-${painted}.webp`, stand && `heroes/${key}-stand-${stand}.webp`];
+      const key = `${h.memberId.toLowerCase()}-${h.classId}`, [stand, painted, run] = (HERO_ART[key] || '').split(' ');
+      if (pose === 'dash' && (!run || heroArtMissing.has(`heroes/${key}-dash-${run}.webp`))) pose = 'ready';
+      const urls = [pose === 'dash' ? `heroes/${key}-dash-${run}.webp` : painted && `heroes/${key}-${pose}-${painted}.webp`, stand && `heroes/${key}-stand-${stand}.webp`];
       return urls.find(u => u && !heroArtMissing.has(u)) || '';
     }
     function restingPose(h) {
@@ -7801,7 +7805,14 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const cell = grid.querySelector('[data-cell="1,1"]').getBoundingClientRect(), origin = grid.querySelector('[data-cell="0,0"]').getBoundingClientRect();
         const [cx, cy] = now.split(',').map(Number);
         const stops = path.map(([x, y]) => ({ translate: `${(x - cx) * (cell.left - origin.left)}px ${(y - cy) * (cell.top - origin.top)}px` }));
-        const anim = el.animate([{ translate: `${dx}px ${dy}px` }, ...stops, { translate: '0px 0px' }], { duration: 340 + 90 * stops.length, easing: stops.length ? 'linear' : 'ease-in-out' });
+        let duration = 340 + 90 * stops.length;
+        const runner = state.party.find(p => p.id === el.dataset.tokenId), held = heroPoseNow.get(runner?.id)?.pose;
+        if (runner && restingPose(runner) === 'ready') {
+          duration = 260 + 110 * (stops.length || Math.hypot(dx, dy) / cell.width);   // long enough to see them run
+          // Someone knocked back or leaping by magic keeps that pose instead
+          if (!held || held === 'dash' || (!old.gliding && held !== 'ouch')) strikePose(runner.id, 'dash', Math.abs(dx) < 3 ? null : dx > 0, duration);
+        }
+        const anim = el.animate([{ translate: `${dx}px ${dy}px` }, ...stops, { translate: '0px 0px' }], { duration, easing: stops.length ? 'linear' : 'ease-in-out' });
         anim.onfinish = () => { delete el.dataset.gliding; el.style.position = ''; el.style.zIndex = ''; };
       });
     }
@@ -9877,6 +9888,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
       check('Every hero has a full-body picture for the fights', () =>
         FAMILY_MEMBERS.flatMap(m => CLASSES.map(c => `${m.id.toLowerCase()}-${c.id}`)).filter(k => !HERO_ART[k]).join(', '));
+      check('Every hero has a painted dash', () => Object.keys(HERO_ART).filter(k => HERO_ART[k].split(' ').length !== 3).join(', '));
       check('Every monster trick is known, and every boss but Donut has one', () => {
         const all = EPISODES.flatMap((_, ep) => buildEpisodeEncounters(ep).flatMap(enc => enc.monsters));
         return all.filter(m => (m.tricks || []).some(t => !TRICKS[t]) || (m.isBoss && !m.isDonut && !m.tricks?.length)).map(m => m.name).join(', ');
