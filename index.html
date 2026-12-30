@@ -140,35 +140,23 @@
     @media (max-width: 480px) {   /* phones: crop the scenery so the squares stay big enough to tap */
       #tacticalGrid.has-art { padding: 1.923%; background-size: 112.98% 117.09%; }
     }
-    /* The boss's treasure chest: the lid tips back, then the prize pops up. --t is how long until it opens (below zero: already open) */
-    .chest { position: relative; width: 100%; pointer-events: none; }
-    .chest svg { display: block; width: 104%; margin: -14% -2% 0; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.5)); }
-    .chest .lid-down, .chest .lid-up { transform-box: fill-box; transform-origin: 50% 100%; }
-    .chest .lid-down { transform-origin: 50% 0; }
-    .chest.is-open .lid-down { display: none; }
-    .chest:not(.is-open) .lid-up { display: none; }
-    .chest-prize {
-      position: absolute; left: 50%; bottom: 80%; z-index: 25; translate: -50% 0; font-size: 26px; line-height: 1;
-      filter: drop-shadow(0 0 5px #fde047) drop-shadow(0 0 2px #fff);
+    /* The boss's treasure chest: it rattles, then pops open. --t is how long until it opens (below zero: already open) */
+    .chest-cell { position: relative; }
+    .chest { position: absolute; left: -7%; bottom: 0; width: 114%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+    .chest img { display: block; width: 100%; transform-origin: 50% 95%; }
+    .chest .chest-shut { position: absolute; left: 0; bottom: 0; visibility: hidden; }
+    .chest.is-full::before {
+      content: ''; position: absolute; left: -15%; right: -15%; top: -12%; bottom: 20%;
+      background: radial-gradient(circle, rgba(255, 226, 110, 0.75), rgba(255, 210, 70, 0) 68%);
     }
-    .chest-name {
-      position: absolute; left: 50%; bottom: -4%; z-index: 25; translate: -50% 0; padding: 1px 5px; border-radius: 5px; white-space: nowrap;
-      background: #fde68a; color: #451a03; font-size: 9px; font-weight: 800; line-height: 1.1;
-    }
-    .chest-name i { font-style: normal; }
-    @media (max-width: 500px) { .chest-prize { font-size: 17px; } .chest-name { font-size: 8px; padding: 1px 3px; } .chest-name i { display: none; } }
     @media (prefers-reduced-motion: no-preference) {
-      .chest.is-opening .lid-down { display: inline; animation: chest-lid-down 0.18s ease-in var(--t) both; }
-      .chest.is-opening .lid-up { animation: chest-lid-up 0.32s cubic-bezier(0.3, 1.6, 0.6, 1) calc(var(--t) + 0.18s) both; }
-      .chest.is-opening svg { animation: chest-rattle 0.5s linear calc(var(--t) - 0.5s) both; }
-      .chest.is-opening .chest-prize { animation: chest-prize 0.8s cubic-bezier(0.3, 1.4, 0.6, 1) calc(var(--t) + 0.3s) both; }
-      .chest.is-opening .chest-name { animation: chest-fade 0.3s linear calc(var(--t) + 0.8s) both; }
+      .chest.is-opening .chest-shut { animation: chest-rattle 0.6s linear calc(var(--t) - 0.6s) both; }
+      .chest.is-opening .chest-now { animation: chest-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) var(--t) both; }
+      .chest.is-opening::before { animation: chest-shine 0.9s ease-out var(--t) both; }
     }
-    @keyframes chest-rattle { 0%, 100% { rotate: 0deg; } 20%, 60% { rotate: -5deg; } 40%, 80% { rotate: 5deg; } }
-    @keyframes chest-lid-down { from { transform: scaleY(1); } 99% { visibility: visible; } to { transform: scaleY(0.1); visibility: hidden; } }
-    @keyframes chest-lid-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-    @keyframes chest-prize { from { opacity: 0; transform: translateY(90%) scale(0.2) rotate(-200deg); } to { opacity: 1; transform: none; } }
-    @keyframes chest-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes chest-rattle { 0% { visibility: visible; rotate: 0deg; } 15%, 55% { rotate: -4deg; } 35%, 75% { rotate: 4deg; } 99% { visibility: visible; rotate: 0deg; } 100% { visibility: hidden; } }
+    @keyframes chest-pop { from { visibility: hidden; transform: scale(1.06, 0.72); } to { visibility: visible; transform: none; } }
+    @keyframes chest-shine { 0% { opacity: 0; scale: 0.3; } 45% { opacity: 1; scale: 1.7; } 100% { opacity: 1; scale: 1; } }
     .cell-move-highlight {
       background-color: rgba(59, 130, 246, 0.28) !important;
       box-shadow: inset 0 0 0 2px #2563eb;
@@ -1193,6 +1181,20 @@
   <!-- ===================================================================== -->
   <!-- MODAL: HERO GEAR (opens above the trophy)                             -->
   <!-- ===================================================================== -->
+  <div id="lootModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-2 sm:p-4" style="z-index:58">
+    <div class="parchment-card rounded-3xl max-w-lg w-full border-4 border-amber-400 overflow-y-auto p-4 space-y-2" style="max-height:calc(100dvh - 16px)">
+      <div class="text-center">
+        <img id="lootChest" alt="An open chest full of treasure" class="mx-auto" style="height:min(150px, 24vh)">
+        <h3 id="lootTitle" class="text-2xl font-bold text-amber-950"></h3>
+        <p id="lootMore" class="text-sm font-bold text-amber-900"></p>
+      </div>
+      <div id="lootPiece"></div>
+      <h4 id="lootAsk" class="text-base font-bold text-amber-950 text-center"></h4>
+      <div id="lootHeroes" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div class="text-center"><button onclick="closeLootModal()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm">Decide later</button></div>
+    </div>
+  </div>
+
   <div id="gearModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-2 sm:p-4" style="z-index:60">
     <div class="parchment-card rounded-3xl max-w-2xl w-full flex flex-col border-4 border-sky-400" style="max-height:calc(100dvh - 16px)">
       <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
@@ -1528,6 +1530,7 @@
       state.roomFlags = data.roomFlags || {};
       state.quest = data.quest && questById(data.quest.id) ? data.quest : null;
       state.keepsakes = Array.isArray(data.keepsakes) ? data.keepsakes : [];
+      state.loot = Array.isArray(data.loot) ? data.loot : [];
       state.skillTalk = Array.isArray(data.skillTalk) ? data.skillTalk : [];
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
@@ -1635,6 +1638,7 @@
       syncQuestModal();
       syncShelfModal();
       syncGearModal();
+      syncLootModal();
     }
 
     function subscribeToRoom(roomCode) {
@@ -1682,6 +1686,7 @@
         roomFlags: s.roomFlags || {},
         quest: s.quest || null,
         keepsakes: s.keepsakes || [],
+        loot: s.loot || [],
         skillTalk: s.skillTalk || [],
         monsters: s.monsters,
         gridCols: s.gridCols,
@@ -2064,7 +2069,8 @@
     const picksLeft = h => statPicks(h) + freePicks(h);
 
     // -----------------------------------------------------------------------
-    // GEAR: every episode's boss drops one piece, made up on the spot for one hero.
+    // GEAR: every episode's boss drops one piece, made up on the spot so it fits the hero who has waited
+    // longest. It waits in state.loot until the family picks who gets it on the loot screen.
     // Weapons and armor fit one way of fighting (melee, ranged or magic); charms fit everybody.
     // A piece lives on the hero who has it: { id: 'ep3', n, slot, fits, powers, name, icon, gold, win }.
     // `once` powers work one time in each room.
@@ -2118,7 +2124,7 @@
     const gearPowersOf = h => wornGear(h).flatMap(g => g.powers.filter(p => GEAR_POWERS[p]).map(p => ({ ...GEAR_POWERS[p], id: `gear-${p}`, name: g.name, icon: g.icon, gear: true })));
     const startPotions = h => h.maxPotions + perkSum(h, 'potions');
     const gearText = g => g.powers.map(p => GEAR_POWERS[p]?.desc).filter(Boolean).join(' ');
-    const allGear = () => [...state.party, ...Object.values(state.bench || {})].flatMap(h => h.gear || []);
+    const allGear = () => [...[...state.party, ...Object.values(state.bench || {})].flatMap(h => h.gear || []), ...state.loot];
 
     // Fills every empty place with something from the bag, golden pieces first
     function wearWhatFits(h) {
@@ -2178,19 +2184,84 @@
 
     // Used inside act(). One piece for each boss, ever: playing an episode again gives nothing new.
     // Bosses the family beat before there was gear still owe them a piece, so those come along too.
+    // Each piece is made for whoever is next in line (forId), counting treasure that is still waiting to be given out.
     function dropBossGear(episode, win) {
       if (!state.party.length) return;
+      const plan = state.party.map(h => ({ ...h, gear: [...(h.gear || [])], worn: { ...h.worn } }));
+      const pretend = g => { const h = plan.find(p => p.id === g.forId) || plan.find(p => gearFits(p, g)); if (h) getGear(h, g); };
+      state.loot.forEach(pretend);
       const reached = Math.max(episode + 1, state.storyReached || 0);
       for (let ep = 0; ep < reached; ep++) {
         const before = allGear();
         if (before.some(g => g.id === `ep${ep + 1}`)) continue;
         const last = Math.max(0, ...before.map(g => g.n));
-        const hero = nextGearHero(state.party, last, rememberedRandom);
-        const g = { id: `ep${ep + 1}`, n: last + 1, win, ...makeGear(hero, ep, rememberedRandom) };
-        getGear(hero, g);
-        pushStory('gm', `🎁 ${ep === episode ? `${bossOf(ep)} is ${ep === EPISODES.length - 1 ? 'purring' : 'beaten'}, and the treasure chest pops open!` : `${bossOf(ep)} left something shiny!`} ${hero.name} gets the ${g.name}. ${gearText(g)}`);
+        const hero = nextGearHero(plan, last, rememberedRandom);
+        const g = { id: `ep${ep + 1}`, n: last + 1, win, forId: hero.id, ...makeGear(hero, ep, rememberedRandom) };
+        state.loot = [...state.loot, g];
+        pretend(g);
+        pushStory('gm', ep === episode ? `🎁 ${bossOf(ep)} is ${ep === EPISODES.length - 1 ? 'purring' : 'beaten'}, and the treasure chest pops open! Something shiny is waiting inside.`
+          : `🎁 ${bossOf(ep)} left something shiny behind, too!`);
       }
     }
+
+    // THE LOOT SCREEN: opens on every device once the boss's room is clear. A grown-up or the Table Board
+    // gives each piece to a hero it fits. "Decide later" only closes it on that device; tapping the chest,
+    // or the button on the trophy screen, brings it back.
+    let lootPutOff = '', lootTimer = 0;
+    const lootFor = g => { const fit = state.party.filter(h => gearFits(h, g)); return fit.length ? fit : state.party; };   // nobody fits after a change of class: anyone may carry it
+    window.openLootModal = () => { lootPutOff = ''; syncLootModal(); };
+    window.closeLootModal = () => { lootPutOff = state.loot[0]?.id || ''; syncLootModal(); };
+    function syncLootModal() {
+      const modal = document.getElementById('lootModal'), g = state.loot[0];
+      let show = !!g && state.started && !state.inStoryPrologue && !fightIsOn() && state.party.length > 0 && g.id !== lootPutOff && ['game', 'ipad'].includes(state.viewMode);
+      const wait = state.viewMode === 'game' ? Math.max(chestOpensAt + 1700 - performance.now(), dyingIds.size ? 900 : 0) : 0;   // let the chest open first
+      clearTimeout(lootTimer);
+      if (show && wait > 0) { show = false; lootTimer = setTimeout(syncLootModal, wait + 30); }
+      modal.classList.toggle('hidden', !show);
+      modal.classList.toggle('flex', show);
+      if (!show) return;
+      const kid = isKidDevice(), last = Math.max(0, ...allGear().map(o => o.n)) - state.loot.length, heroes = lootFor(g);
+      const waits = state.party.map(h => gearWait(h, last)), longest = Math.max(...waits), tied = waits.every(w => w === longest);
+      document.getElementById('lootTitle').textContent = `Treasure from ${bossOf(+g.id.slice(2) - 1)}!`;
+      document.getElementById('lootMore').textContent = state.loot.length > 1 ? `${state.loot.length} treasures to share. Here is the first one:` : '';
+      document.getElementById('lootPiece').innerHTML = gearCard(g);
+      document.getElementById('lootAsk').textContent = kid ? 'Talk it over! Mommy, Daddy or the big screen picks who gets it.' : 'Who should get it?';
+      document.getElementById('lootHeroes').innerHTML = heroes.map(h => {
+        const now = wornGear(h).find(o => o.slot === g.slot);
+        const note = !gearFits(h, g) ? 'Cannot use it now, but can carry it' : now ? `Has: ${now.icon} ${now.name}` : `No ${GEAR_SLOTS[g.slot][1].toLowerCase()} yet`;
+        return `
+        <button ${kid ? 'disabled' : `onclick="giveLoot('${g.id}', '${h.id}')"`} style="opacity:1" class="flex items-center gap-3 rounded-2xl border-2 border-amber-300 bg-white p-2 text-left">
+          <span class="w-12 h-12 flex-shrink-0 rounded-full overflow-hidden">${renderAvatarSvg(h.memberId, h.classId)}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-base font-extrabold text-amber-950">${h.name}</span>
+            <span class="block text-xs font-bold text-sky-950">${note}</span>
+            ${!tied && gearWait(h, last) === longest ? '<span class="block text-xs font-bold text-amber-700">⭐ Has waited longest for new gear</span>' : ''}
+          </span>
+        </button>`;
+      }).join('');
+      const chest = document.getElementById('lootChest');
+      if (!chest.src) chest.src = chestArtUrl('open');
+    }
+    window.giveLoot = (gearId, heroId) => {
+      if (needsGrownUp()) return;
+      let got = null;
+      const given = act(() => {
+        const waiting = state.loot.find(o => o.id === gearId), h = state.party.find(p => p.id === heroId);
+        if (!waiting || !h || fightIsOn()) return false;
+        const { forId, ...g } = waiting;
+        state.loot = state.loot.filter(o => o !== waiting);
+        getGear(h, g);
+        got = [h.name, g.name];
+        pushStory('gm', `🎁 ${h.name} gets the ${g.name}! ${gearText(g)}`);
+      });
+      if (!given) return;
+      showToast(`🎁 ${got[0]} gets the ${got[1]}!`);
+      playRetroSfx('heal');
+      if (state.voiceMode === 'auto') readLatestAloud();
+    };
+    const CHEST_ART = { closed: 'f7005713', open: '28e8ccf8', empty: '539cb61f' };
+    const chestArtUrl = key => `chest/${key}-${CHEST_ART[key]}.webp`;
+
     // THE TREASURE CHEST: it stands behind the boss of every episode, and opens the moment that boss is beaten.
     // It is as solid as a barrel, but low enough to attack over. Its gear carries CHEST_WIN until the episode is won.
     // When an episode is played again, the chest is already open and empty.
@@ -2225,10 +2296,12 @@
     function renderVictoryGear(win) {
       const box = document.getElementById('victoryGear');
       const drops = state.party.flatMap(h => (h.gear || []).filter(g => g.win === win.id).map(g => ({ h, g }))).sort((a, b) => a.g.n - b.g.n);
-      box.classList.toggle('hidden', !drops.length);
-      box.innerHTML = !drops.length ? '' : `
-        <h4 class="text-base font-bold text-amber-950 text-center">🎁 ${drops.length > 1 ? 'Boss treasure!' : `Inside ${bossOf(win.episode)}'s treasure chest!`}</h4>
-        ${drops.map(({ h, g }) => gearCard(g, `<button onclick="openGearModal('${h.id}')" class="px-3 py-2 rounded-lg btn-blue text-white text-xs font-bold">🎒 See ${h.name}'s gear</button>`, `For ${h.name} the ${h.className}!`)).join('')}`;
+      const waiting = state.loot.length > 0;
+      box.classList.toggle('hidden', !drops.length && !waiting);
+      box.innerHTML = !drops.length && !waiting ? '' : `
+        <h4 class="text-base font-bold text-amber-950 text-center">🎁 ${drops.length + state.loot.length > 1 ? 'Boss treasure!' : `Inside ${bossOf(win.episode)}'s treasure chest!`}</h4>
+        ${drops.map(({ h, g }) => gearCard(g, `<button onclick="openGearModal('${h.id}')" class="px-3 py-2 rounded-lg btn-blue text-white text-xs font-bold">🎒 See ${h.name}'s gear</button>`, `For ${h.name} the ${h.className}!`)).join('')}
+        ${waiting ? '<button onclick="openLootModal()" class="w-full px-3 py-3 rounded-xl btn-green text-white text-sm font-bold">🎁 Pick who gets the treasure</button>' : ''}`;
     }
 
     let gearOpen = false, gearHeroId = null;
@@ -3957,6 +4030,7 @@
       victory: null,          // the finished episode whose trophy every screen is showing
       roomFlags: {},          // things that can happen once per room
       quest: null,            // the mini-quest that is open on every screen
+      loot: [],               // boss treasure nobody has been given yet
       keepsakes: [],          // what the family has won for the shelf: { id, gold }
       skillTalk: [],          // Skill Plays used in this episode's opening talk: { ep, who, skill, roll }
 
@@ -7641,6 +7715,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       syncQuestModal();
       syncShelfModal();
       syncGearModal();
+      syncLootModal();
     }
 
     // -----------------------------------------------------------------------
@@ -7686,6 +7761,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         : (kid && myTurn ? '⭐ YOUR Turn!' : `⭐ ${hero.name}'s Turn`);
       document.getElementById('activeHeroMiniAvatar').innerHTML = renderAvatarSvg(hero.memberId, hero.classId);
       preloadPartyPoses();
+      if (isBossRoom()) Object.keys(CHEST_ART).forEach(k => preloadArtUrl(chestArtUrl(k)));
       document.getElementById('activeHeroBarTitle').textContent = `${hero.name} the ${hero.className}`;
       document.getElementById('activeHeroBarSub').textContent =
         kid && !myTurn ? 'Watch the board. The buttons light up when it is your turn!' :
@@ -7869,60 +7945,15 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const g = chestGear(), open = !!g, now = performance.now();
       if (chestSeen.room === lastBoardKey && open && !chestSeen.open) {   // it opens while this device is watching
         const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const wait = calm ? 0 : 1100 + koDelayMs, room = lastBoardKey, owner = chestOwner(g);
+        const wait = calm ? 0 : 1200 + koDelayMs, room = lastBoardKey;
         chestOpensAt = now + wait;
-        setTimeout(() => {
-          if (state.viewMode !== 'game' || lastBoardKey !== room) return;
-          playRetroSfx('song');
-          if (owner) showToast(`🎁 ${owner.name} gets the ${g.name}!`);
-        }, wait + 200);
+        setTimeout(() => { if (state.viewMode === 'game' && lastBoardKey === room) playRetroSfx('song'); }, wait);
       } else if (chestSeen.room !== lastBoardKey) chestOpensAt = -Infinity;
       chestSeen = { room: lastBoardKey, open };
-      // The prize floats over the chest until the family moves on
-      const prize = open && [CHEST_WIN, state.victory?.id].includes(g.win) ? g : null, owner = prize && chestOwner(prize);
-      const opening = open && now < chestOpensAt + 2000;
-      return `
-        <div class="chest ${open ? 'is-open' : ''} ${opening ? 'is-opening' : ''}" style="--t:${opening ? Math.round(chestOpensAt - now) : 0}ms">
-          ${CHEST_SVG}
-          ${prize ? `<span class="chest-prize">${prize.icon}</span>` : ''}
-          ${owner ? `<span class="chest-name"><i>For </i>${owner.name}!</span>` : ''}
-        </div>`;
+      const full = state.loot.includes(g), opening = open && now < chestOpensAt + 1500;
+      const img = (key, cls) => `<img src="${chestArtUrl(key)}" alt="${key === 'closed' ? 'Treasure chest' : 'Open treasure chest'}" class="${cls}" onerror="this.outerHTML='<span class=&quot;text-3xl&quot;>🎁</span>'">`;
+      return `<div class="chest ${full ? 'is-full' : ''} ${opening ? 'is-opening' : ''}" style="--t:${opening ? Math.round(chestOpensAt - now) : 0}ms">${img(!open ? 'closed' : full ? 'open' : 'empty', 'chest-now')}${opening ? img('closed', 'chest-shut') : ''}</div>`;
     }
-    const chestOwner = g => state.party.find(h => (h.gear || []).some(o => o.id === g.id));
-    const CHEST_SVG = `
-      <svg viewBox="0 0 100 92" aria-hidden="true">
-        <defs>
-          <linearGradient id="chWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8692c"/><stop offset="1" stop-color="#6b3410"/></linearGradient>
-          <linearGradient id="chLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a43"/><stop offset="1" stop-color="#8f4a1b"/></linearGradient>
-          <linearGradient id="chGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="0.5" stop-color="#f2b632"/><stop offset="1" stop-color="#b87412"/></linearGradient>
-          <radialGradient id="chGlow" cx="0.5" cy="0.75" r="0.6"><stop offset="0" stop-color="#fff7c2" stop-opacity="0.95"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
-        </defs>
-        <ellipse cx="50" cy="86" rx="44" ry="6" fill="#000" opacity="0.28"/>
-        <g class="lid-up" stroke="#3b1c08" stroke-width="2.5" stroke-linejoin="round">
-          <path d="M10 48 L14 16 Q50 4 86 16 L90 48 Z" fill="url(#chLid)"/>
-          <path d="M17 47 L20 21 Q50 11 80 21 L83 47 Z" fill="#4a2008" stroke-width="1.5"/>
-          <path d="M23 13.5 L31 11.5 L29 48 L19 48 Z M77 13.5 L69 11.5 L71 48 L81 48 Z" fill="url(#chGold)" stroke-width="1.5"/>
-          <ellipse cx="50" cy="38" rx="46" ry="34" fill="url(#chGlow)" stroke="none"/>
-          <path d="M12 50 Q20 38 31 41 Q40 32 50 37 Q61 31 70 40 Q82 38 88 50 Z" fill="url(#chGold)" stroke="#a5640c" stroke-width="1.5"/>
-          <g fill="#ffe99a" stroke="#b87412" stroke-width="1"><circle cx="27" cy="46" r="4.5"/><circle cx="42" cy="43" r="4.5"/><circle cx="60" cy="44" r="4.5"/><circle cx="75" cy="46" r="4.5"/></g>
-          <path d="M50 38 L55 43 L50 49 L45 43 Z" fill="#e0476b" stroke="#8c1d3a" stroke-width="1"/>
-          <path d="M34 39 L38 43 L34 47 L30 43 Z" fill="#4aa8e8" stroke="#1b5b91" stroke-width="1"/>
-        </g>
-        <g stroke="#3b1c08" stroke-width="2.5" stroke-linejoin="round">
-          <path d="M9 48 H91 L88 83 Q50 88 12 83 Z" fill="url(#chWood)"/>
-          <path d="M11 60 Q50 63.500 89 60 M12 71.500 Q50 75.500 88 71.500" fill="none" stroke-width="1.5" opacity="0.65"/>
-          <path d="M19 48 H29 L30 85.300 L21 84.400 Z M81 48 H71 L70 85.300 L79 84.400 Z" fill="url(#chGold)" stroke-width="1.5"/>
-          <path d="M7 45 H93 V52 H7 Z" fill="url(#chGold)" stroke-width="2"/>
-        </g>
-        <g class="lid-down" stroke="#3b1c08" stroke-width="2.5" stroke-linejoin="round">
-          <path d="M8 47 Q8 18 26 15 Q50 11 74 15 Q92 18 92 47 Z" fill="url(#chLid)"/>
-          <path d="M10 35 Q50 31 90 35 M15 25 Q50 20 85 25" fill="none" stroke-width="1.5" opacity="0.55"/>
-          <path d="M19 47 Q18 24 27 14.800 L36 13.700 Q28 24 29 47 Z M81 47 Q82 24 73 14.800 L64 13.700 Q72 24 71 47 Z" fill="url(#chGold)" stroke-width="1.5"/>
-          <path d="M7 42 H93 V49 H7 Z" fill="url(#chGold)" stroke-width="2"/>
-          <path d="M41 40 H59 V56 Q59 63 50 64 Q41 63 41 56 Z" fill="url(#chGold)" stroke-width="2"/>
-          <path d="M50 47 a3.800 3.800 0 0 1 2 7 l1.200 5 h-6.400 l1.200 -5 a3.800 3.800 0 0 1 2 -7 Z" fill="#3b1c08" stroke="none"/>
-        </g>
-      </svg>`;
 
     function renderTacticalGrid() {
       const grid = document.getElementById('tacticalGrid');
@@ -8015,6 +8046,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
             }
           } else if (isChest(x, y)) {
             inner = renderChest();
+            cls += ' chest-cell';
+            if (state.loot.length && !fightIsOn()) { cls += ' cursor-pointer'; clickAttr = 'onclick="openLootModal()"'; }
           } else if (obs) {
             inner = art ? '' : `<span class="text-base sm:text-lg">🛢️</span>`;
           } else if (water) {
@@ -9226,8 +9259,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (leveling) renderLevelUpList();
 
       const next = document.getElementById('nextEpisodeBtn');
-      next.disabled = owed.length > 0;
+      const sharing = !isFinal && state.loot.length > 0;
+      next.disabled = owed.length > 0 || sharing;
       next.textContent = owed.length > 0 ? `⭐ Waiting for ${owed.length > 2 ? 'everyone' : owed.map(h => h.name).join(' and ')} to pick`
+        : sharing ? '🎁 Share the treasure first'
         : (isFinal ? '📖 Open Family Storybook!' : `📖 Start Episode ${ep.num + 1}: ${EPISODES[win.episode + 1].title}`);
       next.classList.toggle('hidden', isKidDevice() && !isFinal);
       document.getElementById('victoryKidHint').classList.toggle('hidden', !isKidDevice() || isFinal);
@@ -9864,6 +9899,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.victory = null;
       state.roomFlags = {};
       state.quest = null;
+      state.loot = [];
       state.keepsakes = [];
       state.skillTalk = [];
       state.storyReached = 0;
