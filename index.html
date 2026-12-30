@@ -140,6 +140,40 @@
     @media (max-width: 480px) {   /* phones: crop the scenery so the squares stay big enough to tap */
       #tacticalGrid.has-art { padding: 1.923%; background-size: 112.98% 117.09%; }
     }
+    /* The boss's treasure chest: it rattles, then pops open. --t is how long until it opens (below zero: already open) */
+    .chest-cell { position: relative; }
+    .chest { position: absolute; left: -7%; bottom: 0; width: 114%; pointer-events: none; }
+    .chest img { display: block; width: 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); transform-origin: 50% 95%; }
+    .chest .chest-shut { position: absolute; left: 0; bottom: 0; visibility: hidden; }
+    /* Golden rays turn slowly behind the closed chest. Only `rotate` and `opacity` change, so iPads do not have to redraw it.
+       --spin keeps them turning smoothly although the board is rebuilt after every tap. */
+    #tacticalGrid { isolation: isolate; }   /* the glow (z-index -1) lies on the floor, under heroes and monsters */
+    .chest-rays, .chest-rays i { position: absolute; display: block; }
+    .chest-rays { left: -52%; right: -52%; top: 50%; aspect-ratio: 1; margin-top: -92%; z-index: -1; }
+    .chest-rays i { inset: 0; border-radius: 50%; }
+    .chest-rays i:first-child { background: radial-gradient(circle, rgba(255, 221, 87, 0.95) 0%, rgba(255, 200, 40, 0.55) 36%, rgba(255, 190, 30, 0) 66%); }
+    .chest-rays i:last-child {
+      background: repeating-conic-gradient(rgba(255, 238, 140, 0) 0deg, rgba(255, 244, 170, 0.95) 11deg, rgba(255, 238, 140, 0) 22deg, rgba(255, 238, 140, 0) 30deg);
+      -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 70%); mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+    }
+    .chest.is-full::before {
+      content: ''; position: absolute; z-index: -1; left: -15%; right: -15%; top: -12%; bottom: 20%;
+      background: radial-gradient(circle, rgba(255, 226, 110, 0.75), rgba(255, 210, 70, 0) 68%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .chest-rays i:last-child { animation: chest-spin 14s linear var(--spin) infinite; will-change: rotate; }
+      .chest-rays i:first-child { animation: chest-breathe 2.8s ease-in-out var(--spin) infinite; }
+      .chest.is-opening .chest-rays { animation: chest-rays-out 0.7s ease-out var(--t) both; }
+      .chest.is-opening .chest-shut { animation: chest-rattle 0.6s linear calc(var(--t) - 0.6s) both; }
+      .chest.is-opening .chest-now { animation: chest-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) var(--t) both; }
+      .chest.is-opening::before { animation: chest-shine 0.9s ease-out var(--t) both; }
+    }
+    @keyframes chest-spin { to { rotate: 360deg; } }
+    @keyframes chest-breathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+    @keyframes chest-rays-out { to { opacity: 0; scale: 1.5; } }
+    @keyframes chest-rattle { 0% { visibility: visible; rotate: 0deg; } 15%, 55% { rotate: -4deg; } 35%, 75% { rotate: 4deg; } 99% { visibility: visible; rotate: 0deg; } 100% { visibility: hidden; } }
+    @keyframes chest-pop { from { visibility: hidden; transform: scale(1.06, 0.72); } to { visibility: visible; transform: none; } }
+    @keyframes chest-shine { 0% { opacity: 0; scale: 0.3; } 45% { opacity: 1; scale: 1.7; } 100% { opacity: 1; scale: 1; } }
     .cell-move-highlight {
       background-color: rgba(59, 130, 246, 0.28) !important;
       box-shadow: inset 0 0 0 2px #2563eb;
@@ -1205,6 +1239,20 @@
   <!-- ===================================================================== -->
   <!-- MODAL: HERO GEAR (opens above the trophy)                             -->
   <!-- ===================================================================== -->
+  <div id="lootModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-2 sm:p-4" style="z-index:58">
+    <div class="parchment-card rounded-3xl max-w-lg w-full border-4 border-amber-400 overflow-y-auto p-4 space-y-2" style="max-height:calc(100dvh - 16px)">
+      <div class="text-center">
+        <img id="lootChest" alt="An open chest full of treasure" class="mx-auto" style="height:min(150px, 24vh)">
+        <h3 id="lootTitle" class="text-2xl font-bold text-amber-950"></h3>
+        <p id="lootMore" class="text-sm font-bold text-amber-900"></p>
+      </div>
+      <div id="lootPiece"></div>
+      <h4 id="lootAsk" class="text-base font-bold text-amber-950 text-center"></h4>
+      <div id="lootHeroes" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div class="text-center"><button onclick="closeLootModal()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm">Decide later</button></div>
+    </div>
+  </div>
+
   <div id="gearModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-2 sm:p-4" style="z-index:60">
     <div class="parchment-card rounded-3xl max-w-2xl w-full flex flex-col border-4 border-sky-400" style="max-height:calc(100dvh - 16px)">
       <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
@@ -1540,6 +1588,7 @@
       state.roomFlags = data.roomFlags || {};
       state.quest = data.quest && questById(data.quest.id) ? data.quest : null;
       state.keepsakes = Array.isArray(data.keepsakes) ? data.keepsakes : [];
+      state.loot = Array.isArray(data.loot) ? data.loot : [];
       state.skillTalk = Array.isArray(data.skillTalk) ? data.skillTalk : [];
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
@@ -1648,6 +1697,7 @@
       syncQuestModal();
       syncShelfModal();
       syncGearModal();
+      syncLootModal();
     }
 
     function subscribeToRoom(roomCode) {
@@ -1695,6 +1745,7 @@
         roomFlags: s.roomFlags || {},
         quest: s.quest || null,
         keepsakes: s.keepsakes || [],
+        loot: s.loot || [],
         skillTalk: s.skillTalk || [],
         monsters: s.monsters,
         gridCols: s.gridCols,
@@ -1793,6 +1844,7 @@
         actionFx = { list: [], kos: [], rolls, next: 0 };
         try {
           if (change() === false) return false;
+          openBossChest();
           state.recentActs = [...state.recentActs, actId].slice(-20);
           if (actionFx.list.length || actionFx.kos.length) {
             state.lastEffect = {
@@ -2076,7 +2128,8 @@
     const picksLeft = h => statPicks(h) + freePicks(h);
 
     // -----------------------------------------------------------------------
-    // GEAR: every episode's boss drops one piece, made up on the spot for one hero.
+    // GEAR: every episode's boss drops one piece, made up on the spot so it fits the hero who has waited
+    // longest. It waits in state.loot until the family picks who gets it on the loot screen.
     // Weapons and armor fit one way of fighting (melee, ranged or magic); charms fit everybody.
     // A piece lives on the hero who has it: { id: 'ep3', n, slot, fits, powers, name, icon, gold, win }.
     // `once` powers work one time in each room.
@@ -2130,7 +2183,7 @@
     const gearPowersOf = h => wornGear(h).flatMap(g => g.powers.filter(p => GEAR_POWERS[p]).map(p => ({ ...GEAR_POWERS[p], id: `gear-${p}`, name: g.name, icon: g.icon, gear: true })));
     const startPotions = h => h.maxPotions + perkSum(h, 'potions');
     const gearText = g => g.powers.map(p => GEAR_POWERS[p]?.desc).filter(Boolean).join(' ');
-    const allGear = () => [...state.party, ...Object.values(state.bench || {})].flatMap(h => h.gear || []);
+    const allGear = () => [...[...state.party, ...Object.values(state.bench || {})].flatMap(h => h.gear || []), ...state.loot];
 
     // Fills every empty place with something from the bag, golden pieces first
     function wearWhatFits(h) {
@@ -2190,18 +2243,100 @@
 
     // Used inside act(). One piece for each boss, ever: playing an episode again gives nothing new.
     // Bosses the family beat before there was gear still owe them a piece, so those come along too.
+    // Each piece is made for whoever is next in line (forId), counting treasure that is still waiting to be given out.
     function dropBossGear(episode, win) {
       if (!state.party.length) return;
+      const plan = state.party.map(h => ({ ...h, gear: [...(h.gear || [])], worn: { ...h.worn } }));
+      const pretend = g => { const h = plan.find(p => p.id === g.forId) || plan.find(p => gearFits(p, g)); if (h) getGear(h, g); };
+      state.loot.forEach(pretend);
       const reached = Math.max(episode + 1, state.storyReached || 0);
       for (let ep = 0; ep < reached; ep++) {
         const before = allGear();
         if (before.some(g => g.id === `ep${ep + 1}`)) continue;
         const last = Math.max(0, ...before.map(g => g.n));
-        const hero = nextGearHero(state.party, last, rememberedRandom);
-        const g = { id: `ep${ep + 1}`, n: last + 1, win, ...makeGear(hero, ep, rememberedRandom) };
-        getGear(hero, g);
-        pushStory('gm', `🎁 ${bossOf(ep)} dropped something shiny! ${hero.name} gets the ${g.name}. ${gearText(g)}`);
+        const hero = nextGearHero(plan, last, rememberedRandom);
+        const g = { id: `ep${ep + 1}`, n: last + 1, win, forId: hero.id, ...makeGear(hero, ep, rememberedRandom) };
+        state.loot = [...state.loot, g];
+        pretend(g);
+        pushStory('gm', ep === episode ? `🎁 ${bossOf(ep)} is ${ep === EPISODES.length - 1 ? 'purring' : 'beaten'}, and the treasure chest pops open! Something shiny is waiting inside.`
+          : `🎁 ${bossOf(ep)} left something shiny behind, too!`);
       }
+    }
+
+    // THE LOOT SCREEN: opens on every device once the boss's room is clear. A grown-up or the Table Board
+    // gives each piece to a hero it fits. "Decide later" only closes it on that device; tapping the chest,
+    // or the button on the trophy screen, brings it back.
+    let lootPutOff = '', lootTimer = 0;
+    const lootFor = g => { const fit = state.party.filter(h => gearFits(h, g)); return fit.length ? fit : state.party; };   // nobody fits after a change of class: anyone may carry it
+    window.openLootModal = () => { lootPutOff = ''; syncLootModal(); };
+    window.closeLootModal = () => { lootPutOff = state.loot[0]?.id || ''; syncLootModal(); };
+    function syncLootModal() {
+      const modal = document.getElementById('lootModal'), g = state.loot[0];
+      let show = !!g && state.started && !state.inStoryPrologue && !fightIsOn() && state.party.length > 0 && g.id !== lootPutOff && ['game', 'ipad'].includes(state.viewMode);
+      const wait = state.viewMode === 'game' ? Math.max(chestOpensAt + 1700 - performance.now(), dyingIds.size ? 900 : 0) : 0;   // let the chest open first
+      clearTimeout(lootTimer);
+      if (show && wait > 0) { show = false; lootTimer = setTimeout(syncLootModal, wait + 30); }
+      modal.classList.toggle('hidden', !show);
+      modal.classList.toggle('flex', show);
+      if (!show) return;
+      const kid = isKidDevice(), last = Math.max(0, ...allGear().map(o => o.n)) - state.loot.length, heroes = lootFor(g);
+      const waits = state.party.map(h => gearWait(h, last)), longest = Math.max(...waits), tied = waits.every(w => w === longest);
+      document.getElementById('lootTitle').textContent = `Treasure from ${bossOf(+g.id.slice(2) - 1)}!`;
+      document.getElementById('lootMore').textContent = state.loot.length > 1 ? `${state.loot.length} treasures to share. Here is the first one:` : '';
+      document.getElementById('lootPiece').innerHTML = gearCard(g);
+      document.getElementById('lootAsk').textContent = kid ? 'Talk it over! Mommy, Daddy or the big screen picks who gets it.' : 'Who should get it?';
+      document.getElementById('lootHeroes').innerHTML = heroes.map(h => {
+        const now = wornGear(h).find(o => o.slot === g.slot);
+        const note = !gearFits(h, g) ? 'Cannot use it now, but can carry it' : now ? `Has: ${now.icon} ${now.name}` : `No ${GEAR_SLOTS[g.slot][1].toLowerCase()} yet`;
+        return `
+        <button ${kid ? 'disabled' : `onclick="giveLoot('${g.id}', '${h.id}')"`} style="opacity:1" class="flex items-center gap-3 rounded-2xl border-2 border-amber-300 bg-white p-2 text-left">
+          <span class="w-12 h-12 flex-shrink-0 rounded-full overflow-hidden">${renderAvatarSvg(h.memberId, h.classId)}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-base font-extrabold text-amber-950">${h.name}</span>
+            <span class="block text-xs font-bold text-sky-950">${note}</span>
+            ${!tied && gearWait(h, last) === longest ? '<span class="block text-xs font-bold text-amber-700">⭐ Has waited longest for new gear</span>' : ''}
+          </span>
+        </button>`;
+      }).join('');
+      const chest = document.getElementById('lootChest');
+      if (!chest.src) chest.src = chestArtUrl('open');
+    }
+    window.giveLoot = (gearId, heroId) => {
+      if (needsGrownUp()) return;
+      let got = null;
+      const given = act(() => {
+        const waiting = state.loot.find(o => o.id === gearId), h = state.party.find(p => p.id === heroId);
+        if (!waiting || !h || fightIsOn()) return false;
+        const { forId, ...g } = waiting;
+        state.loot = state.loot.filter(o => o !== waiting);
+        getGear(h, g);
+        got = [h.name, g.name];
+        pushStory('gm', `🎁 ${h.name} gets the ${g.name}! ${gearText(g)}`);
+      });
+      if (!given) return;
+      showToast(`🎁 ${got[0]} gets the ${got[1]}!`);
+      playRetroSfx('heal');
+      if (state.voiceMode === 'auto') readLatestAloud();
+    };
+    const CHEST_ART = { closed: 'f7005713', open: '28e8ccf8', empty: '539cb61f' };
+    const chestArtUrl = key => `chest/${key}-${CHEST_ART[key]}.webp`;
+
+    // THE TREASURE CHEST: it stands behind the boss of every episode, and opens the moment that boss is beaten.
+    // It is as solid as a barrel, but low enough to attack over. Its gear carries CHEST_WIN until the episode is won.
+    // When an episode is played again, the chest is already open and empty.
+    const CHEST_AT = [7, 2];   // every boss starts the fight right beside it; the self-test checks that
+    const CHEST_WIN = 'chest';
+    const bossRooms = [];
+    function isBossRoom() {
+      const ep = state.episodeIndex;
+      return state.encounterIndex === (bossRooms[ep] ??= buildEpisodeEncounters(ep).length - 1);
+    }
+    const isChest = (x, y) => x === CHEST_AT[0] && y === CHEST_AT[1] && isBossRoom();
+    const chestGear = () => allGear().find(g => g.id === `ep${state.episodeIndex + 1}`);
+    // Runs after every action, inside act(), so it does not matter who or what beat the boss
+    function openBossChest() {
+      if (!state.started || state.inStoryPrologue || !isBossRoom() || chestGear()) return;
+      if (state.monsters.some(m => m.isBoss && m.hp <= 0)) dropBossGear(state.episodeIndex, CHEST_WIN);
     }
     const bossOf = ep => ep === EPISODES.length - 1 ? 'Donut' : plainName(buildEpisodeEncounters(ep).flatMap(e => e.monsters).find(m => m.isBoss));
 
@@ -2220,10 +2355,12 @@
     function renderVictoryGear(win) {
       const box = document.getElementById('victoryGear');
       const drops = state.party.flatMap(h => (h.gear || []).filter(g => g.win === win.id).map(g => ({ h, g }))).sort((a, b) => a.g.n - b.g.n);
-      box.classList.toggle('hidden', !drops.length);
-      box.innerHTML = !drops.length ? '' : `
-        <h4 class="text-base font-bold text-amber-950 text-center">🎁 ${drops.length > 1 ? 'Boss treasure!' : `${bossOf(win.episode)} dropped some gear!`}</h4>
-        ${drops.map(({ h, g }) => gearCard(g, `<button onclick="openGearModal('${h.id}')" class="px-3 py-2 rounded-lg btn-blue text-white text-xs font-bold">🎒 See ${h.name}'s gear</button>`, `For ${h.name} the ${h.className}!`)).join('')}`;
+      const waiting = state.loot.length > 0;
+      box.classList.toggle('hidden', !drops.length && !waiting);
+      box.innerHTML = !drops.length && !waiting ? '' : `
+        <h4 class="text-base font-bold text-amber-950 text-center">🎁 ${drops.length + state.loot.length > 1 ? 'Boss treasure!' : `Inside ${bossOf(win.episode)}'s treasure chest!`}</h4>
+        ${drops.map(({ h, g }) => gearCard(g, `<button onclick="openGearModal('${h.id}')" class="px-3 py-2 rounded-lg btn-blue text-white text-xs font-bold">🎒 See ${h.name}'s gear</button>`, `For ${h.name} the ${h.className}!`)).join('')}
+        ${waiting ? '<button onclick="openLootModal()" class="w-full px-3 py-3 rounded-xl btn-green text-white text-sm font-bold">🎁 Pick who gets the treasure</button>' : ''}`;
     }
 
     let gearOpen = false, gearHeroId = null;
@@ -3659,42 +3796,54 @@
     // The first code is the full-body picture from the hero's card (pose "stand"). The second, if there
     // is one, is a painted set: ready, attack, cast, ouch, ko, cheer. Without it the card picture is
     // leaned, laid down or bounced instead. The third code is the picture for moving: dash.
+    // The fourth is block, power (the Power Die), potion, tired (1 Heart left) and help (a friend gets up).
     // -----------------------------------------------------------------------
     const HERO_ART = {
-      'daddy-acrobat': 'e131d2a0 cc544014 d3825102', 'daddy-alchemist': 'dc3a9cb5 63db9774 0f297bd6', 'daddy-bard': 'e87fdb8f e4662d4d 1e898ac1',
-      'daddy-brawler': '97978e22 741cfe91 8911ca1e', 'daddy-brute': '6ca89537 9d1ea25b c86d44f0', 'daddy-healer': '3bd2aaa5 a0de05d3 cde80f0e',
-      'daddy-hunter': '67c8b4fb da44b29b 4d083a4b', 'daddy-knight': 'bd83a72e a7ff08c8 c973bfe2', 'daddy-mage': 'a13428d6 7f161458 72ea0119',
-      'daddy-paladin': '11fc8a18 171bde2e 2db09882', 'daddy-ranger': '65e055a3 9b74148b 492ac92d', 'daddy-rogue': 'cc26d598 8dced6e4 32f629d2',
-      'daddy-warlock': 'bf9a1984 1b084e9d b6e26234', 'daddy-warrior': '57436326 01c352c7 51d2b77f', 'jack-acrobat': '1a3ff4d5 dd64d544 34f86009',
-      'jack-alchemist': 'f40bbdfa 1cafda60 881db068', 'jack-bard': 'dc947241 699e189c 5a45d29a', 'jack-brawler': '3975443d f1e2d950 490477a1',
-      'jack-brute': '4549e592 1742109c edded455', 'jack-healer': 'd5b3898e 32bc0349 7778ce8e', 'jack-hunter': '3f3ef402 bd5d99a7 e1b0496e',
-      'jack-knight': '924e6227 0d9e7767 413c946e', 'jack-mage': '2d9aea32 3f2347cb 2f1ef7ce', 'jack-paladin': '5cbecd8b 061ebe3b 037c1d79',
-      'jack-ranger': 'fbd363d5 86551516 4f7aa782', 'jack-rogue': '61771762 ec1d1a76 0a220216', 'jack-warlock': '254656e0 d1a23b2a 65c12348',
-      'jack-warrior': 'a0e6e415 689017c8 018f21a4', 'kate-acrobat': '7106b408 de010095 58e134f5', 'kate-alchemist': 'c46ffeab 0f8c1b0d c4d8540d',
-      'kate-bard': '41fac667 1415ddc4 0ab80399', 'kate-brawler': '52ba366b 3efb26cb 175230e3', 'kate-brute': '7a79fafe aa24ed2c e11fcbd6',
-      'kate-healer': 'ea0597d5 fcb54aa6 cfeb7fc3', 'kate-hunter': 'c80f49ce 5428a173 6cb2a76e', 'kate-knight': '710f27e2 3adbd29d 9855c3ea',
-      'kate-mage': 'ebb7d805 7d5bd1a5 728fed81', 'kate-paladin': '4128b705 18136acf a3163a21', 'kate-ranger': 'd50a607c 23f43520 e86a8889',
-      'kate-rogue': '2f658d8d 31b51dd2 ff4dcdb2', 'kate-warlock': '7a887fba cc1ca4df c722b476', 'kate-warrior': '6be2fc4b 651732bb 57a6547d',
-      'mommy-acrobat': 'ee177f8b 685990f6 51aac3d1', 'mommy-alchemist': '32ed691e 23aba1a1 2dc508ab', 'mommy-bard': 'ea9a6344 4cb993ec d9423cd4',
-      'mommy-brawler': '64288c72 73609eb9 02c38a72', 'mommy-brute': '125ddb58 e7870f19 67b5d548', 'mommy-healer': 'bd5d9af6 9c8ba3ba eb8f52c2',
-      'mommy-hunter': '4b006485 a281d8c8 4bc3f4e5', 'mommy-knight': '2886e589 607d6568 514094cb', 'mommy-mage': 'c061436a aad5452b c2bd1e1b',
-      'mommy-paladin': '23bff214 76a8131e 612890d5', 'mommy-ranger': '7c8d0f0f 3a344fd3 b5ce5e37', 'mommy-rogue': 'e14af613 7992e210 c904cd5a',
-      'mommy-warlock': 'c3bf1165 3a0126e8 65593869', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0'
+      'daddy-acrobat': 'e131d2a0 cc544014 d3825102 0394eee7', 'daddy-alchemist': 'dc3a9cb5 63db9774 0f297bd6 c2470622',
+      'daddy-bard': 'e87fdb8f e4662d4d 1e898ac1 64f9a0ec', 'daddy-brawler': '97978e22 741cfe91 8911ca1e 0799f3e4',
+      'daddy-brute': '6ca89537 9d1ea25b c86d44f0 4fbd7138', 'daddy-healer': '3bd2aaa5 a0de05d3 cde80f0e a1550683',
+      'daddy-hunter': '67c8b4fb da44b29b 4d083a4b 617104f8', 'daddy-knight': 'bd83a72e a7ff08c8 c973bfe2 a1223ccc',
+      'daddy-mage': 'a13428d6 7f161458 72ea0119 c1fbda11', 'daddy-paladin': '11fc8a18 171bde2e 2db09882 5602da61',
+      'daddy-ranger': '65e055a3 9b74148b 492ac92d a77d0c95', 'daddy-rogue': 'cc26d598 8dced6e4 32f629d2 1436740f',
+      'daddy-warlock': 'bf9a1984 1b084e9d b6e26234 164bd7e7', 'daddy-warrior': '57436326 01c352c7 51d2b77f 380614fc',
+      'jack-acrobat': '1a3ff4d5 dd64d544 34f86009 ae1ee366', 'jack-alchemist': 'f40bbdfa 1cafda60 881db068 0ad5fb5a',
+      'jack-bard': 'dc947241 699e189c 5a45d29a 81d70559', 'jack-brawler': '3975443d f1e2d950 490477a1 f1da8f8c',
+      'jack-brute': '4549e592 1742109c edded455 501c0cf2', 'jack-healer': 'd5b3898e 32bc0349 7778ce8e 34689a6a',
+      'jack-hunter': '3f3ef402 bd5d99a7 e1b0496e 17b882b5', 'jack-knight': '924e6227 0d9e7767 413c946e f1d0681f',
+      'jack-mage': '2d9aea32 3f2347cb 2f1ef7ce d1df9915', 'jack-paladin': '5cbecd8b 061ebe3b 037c1d79 a450361d',
+      'jack-ranger': 'fbd363d5 86551516 4f7aa782 21739e90', 'jack-rogue': '61771762 ec1d1a76 0a220216 b50d5b57',
+      'jack-warlock': '254656e0 d1a23b2a 65c12348 6ae124b7', 'jack-warrior': 'a0e6e415 689017c8 018f21a4 d7af3586',
+      'kate-acrobat': '7106b408 de010095 58e134f5 647a8d91', 'kate-alchemist': 'c46ffeab 0f8c1b0d c4d8540d 36c83a94',
+      'kate-bard': '41fac667 1415ddc4 0ab80399 47495a2b', 'kate-brawler': '52ba366b 3efb26cb 175230e3 42c47625',
+      'kate-brute': '7a79fafe aa24ed2c e11fcbd6 e629dc69', 'kate-healer': 'ea0597d5 fcb54aa6 cfeb7fc3 0d854d3a',
+      'kate-hunter': 'c80f49ce 5428a173 6cb2a76e a98d6cfe', 'kate-knight': '710f27e2 3adbd29d 9855c3ea 88e0df0c',
+      'kate-mage': 'ebb7d805 7d5bd1a5 728fed81 e5d82bb1', 'kate-paladin': '4128b705 18136acf a3163a21 8becdc91',
+      'kate-ranger': 'd50a607c 23f43520 e86a8889 f4ef3c3d', 'kate-rogue': '2f658d8d 31b51dd2 ff4dcdb2 957a7b12',
+      'kate-warlock': '7a887fba cc1ca4df c722b476 a1c24ed9', 'kate-warrior': '6be2fc4b 651732bb 57a6547d e9cf79e5',
+      'mommy-acrobat': 'ee177f8b 685990f6 51aac3d1 776136b2', 'mommy-alchemist': '32ed691e 23aba1a1 2dc508ab 040b76ab',
+      'mommy-bard': 'ea9a6344 4cb993ec d9423cd4 1fe2fb73', 'mommy-brawler': '64288c72 73609eb9 02c38a72 de69c4b7',
+      'mommy-brute': '125ddb58 e7870f19 67b5d548 e7ab0a22', 'mommy-healer': 'bd5d9af6 9c8ba3ba eb8f52c2 9337d6bc',
+      'mommy-hunter': '4b006485 a281d8c8 4bc3f4e5 42d3f691', 'mommy-knight': '2886e589 607d6568 514094cb 84aa641d',
+      'mommy-mage': 'c061436a aad5452b c2bd1e1b 7ebe256c', 'mommy-paladin': '23bff214 76a8131e 612890d5 335b8e19',
+      'mommy-ranger': '7c8d0f0f 3a344fd3 b5ce5e37 b7283644', 'mommy-rogue': 'e14af613 7992e210 c904cd5a 676cd399',
+      'mommy-warlock': 'c3bf1165 3a0126e8 65593869 fa0044f2', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0 f6de5128'
     };
-    const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer', 'dash'];
+    const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer', 'dash', 'block', 'power', 'potion', 'tired', 'help'];
+    const POSE_SET = { dash: 2, block: 3, power: 3, potion: 3, tired: 3, help: 3 };   // which code in HERO_ART; all others 1
+    const POSE_INSTEAD = { power: 'cast' };                                            // while a picture is missing; all others ready
     const heroArtMissing = new Set();
     const heroPoseNow = new Map();   // hero id -> a pose held for a moment: { pose, left, timer }
     const petAway = new Map();       // hero id -> timer, while a Ranger's animal is out biting
 
     function heroArtUrl(h, pose) {
-      const key = `${h.memberId.toLowerCase()}-${h.classId}`, [stand, painted, run] = (HERO_ART[key] || '').split(' ');
-      if (pose === 'dash' && (!run || heroArtMissing.has(`heroes/${key}-dash-${run}.webp`))) pose = 'ready';
-      const urls = [pose === 'dash' ? `heroes/${key}-dash-${run}.webp` : painted && `heroes/${key}-${pose}-${painted}.webp`, stand && `heroes/${key}-stand-${stand}.webp`];
+      const key = `${h.memberId.toLowerCase()}-${h.classId}`, codes = (HERO_ART[key] || '').split(' '), [stand] = codes;
+      const painted = p => { const code = codes[POSE_SET[p] || 1]; return code && `heroes/${key}-${p}-${code}.webp`; };
+      const urls = [painted(pose), POSE_SET[pose] && painted(POSE_INSTEAD[pose] || 'ready'), stand && `heroes/${key}-stand-${stand}.webp`];
       return urls.find(u => u && !heroArtMissing.has(u)) || '';
     }
     function restingPose(h) {
       if (h.hp <= 0) return 'ko';
-      return state.monsters.length && state.monsters.every(m => m.hp <= 0) ? 'cheer' : 'ready';
+      return state.monsters.length && state.monsters.every(m => m.hp <= 0) ? 'cheer' : h.hp === 1 ? 'tired' : 'ready';
     }
     // Which way to look from here: toward whoever they are fighting right now, else the nearest one.
     // Somebody straight above or below says nothing, so then the next nearest decides. null: no idea.
@@ -3952,6 +4101,7 @@
       victory: null,          // the finished episode whose trophy every screen is showing
       roomFlags: {},          // things that can happen once per room
       quest: null,            // the mini-quest that is open on every screen
+      loot: [],               // boss treasure nobody has been given yet
       keepsakes: [],          // what the family has won for the shelf: { id, gold }
       skillTalk: [],          // Skill Plays used in this episode's opening talk: { ep, who, skill, roll }
 
@@ -5218,9 +5368,9 @@
 
     function playBattleAnimation(fx) {
       if (!fx || fx.armorRoll) return;   // armor dice are shown first, by waitForArmorDice
-      if (fx.poseOf) { strikePose(fx.poseOf, fx.pose, fx.left); return; }
+      if (fx.poseOf) { strikePose(fx.poseOf, fx.pose, fx.left, fx.pose === 'potion' || fx.pose === 'help' ? 1600 : 1100); return; }
       if (fx.petOf) { playPetLeap(fx); return; }
-      if (fx.targetMemberId && fx.kind === 'hit') strikePose(fx.targetId, 'ouch', typeof fx.fromX === 'number' && fx.fromX !== fx.x ? fx.fromX < fx.x : null, 850);
+      if (fx.targetMemberId && (fx.kind === 'hit' || fx.kind === 'block')) strikePose(fx.targetId, fx.kind === 'hit' ? 'ouch' : 'block', typeof fx.fromX === 'number' && fx.fromX !== fx.x ? fx.fromX < fx.x : null, 850);
       if (fx.sfx) playRetroSfx(fx.sfx);
       if (fx.gridShake) pulseAnimClass(document.getElementById('tacticalGrid'), 'ff6-grid-shake', 260);
       const animClass = fx.kind === 'heal' || fx.kind === 'spec' ? 'ff6-heal-glow' : (fx.kind === 'block' ? 'ff6-block-flash' : 'ff6-hit-shake');
@@ -7651,6 +7801,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       syncQuestModal();
       syncShelfModal();
       syncGearModal();
+      syncLootModal();
     }
 
     // -----------------------------------------------------------------------
@@ -7697,6 +7848,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         : (kid && myTurn ? '⭐ YOUR Turn!' : `⭐ ${hero.name}'s Turn`);
       document.getElementById('activeHeroMiniAvatar').innerHTML = renderAvatarSvg(hero.memberId, hero.classId);
       preloadPartyPoses();
+      if (isBossRoom()) Object.keys(CHEST_ART).forEach(k => preloadArtUrl(chestArtUrl(k)));
       document.getElementById('activeHeroBarTitle').textContent = `${hero.name} the ${hero.className}`;
       document.getElementById('activeHeroBarSub').textContent =
         kid && !myTurn ? 'Watch the board. The buttons light up when it is your turn!' :
@@ -7746,7 +7898,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     function isWall(x, y) { return state.walls.some(w => w[0] === x && w[1] === y); }
     function isObstacle(x, y) { return state.obstacles.some(o => o[0] === x && o[1] === y); }
     function isWater(x, y) { return inRoomList(ROOM_WATER, x, y); }
-    function isBlockedTerrain(x, y) { return isWall(x, y) || isObstacle(x, y) || isWater(x, y); }
+    function isBlockedTerrain(x, y) { return isWall(x, y) || isObstacle(x, y) || isWater(x, y) || isChest(x, y); }
     // Walls and tall things stop attacks as well as feet
     function isTall(x, y) { return (isWall(x, y) || isObstacle(x, y)) && !inRoomList(ROOM_LOW, x, y); }
     // Nobody squeezes diagonally between two tall things, or hops diagonally over a stream
@@ -7865,7 +8017,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const stops = path.map(([x, y]) => ({ translate: `${(x - cx) * (cell.left - origin.left)}px ${(y - cy) * (cell.top - origin.top)}px` }));
         let duration = 340 + 90 * stops.length;
         const runner = state.party.find(p => p.id === el.dataset.tokenId), held = heroPoseNow.get(runner?.id)?.pose;
-        if (runner && restingPose(runner) === 'ready') {
+        if (runner && ['ready', 'tired'].includes(restingPose(runner))) {
           duration = 260 + 110 * (stops.length || Math.hypot(dx, dy) / cell.width);   // long enough to see them run
           // Someone knocked back or leaping by magic keeps that pose instead
           if (!held || held === 'dash' || (!old.gliding && held !== 'ouch')) strikePose(runner.id, 'dash', Math.abs(dx) < 3 ? null : dx > 0, duration);
@@ -7873,6 +8025,21 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const anim = el.animate([{ translate: `${dx}px ${dy}px` }, ...stops, { translate: '0px 0px' }], { duration, easing: stops.length ? 'linear' : 'ease-in-out' });
         anim.onfinish = () => { delete el.dataset.gliding; el.style.position = ''; el.style.zIndex = ''; };
       });
+    }
+
+    let chestSeen = { room: '', open: false }, chestOpensAt = -Infinity;
+    function renderChest() {
+      const g = chestGear(), open = !!g, now = performance.now();
+      if (chestSeen.room === lastBoardKey && open && !chestSeen.open) {   // it opens while this device is watching
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const wait = calm ? 0 : 1200 + koDelayMs, room = lastBoardKey;
+        chestOpensAt = now + wait;
+        setTimeout(() => { if (state.viewMode === 'game' && lastBoardKey === room) playRetroSfx('song'); }, wait);
+      } else if (chestSeen.room !== lastBoardKey) chestOpensAt = -Infinity;
+      chestSeen = { room: lastBoardKey, open };
+      const full = state.loot.includes(g), opening = open && now < chestOpensAt + 1500;
+      const img = (key, cls) => `<img src="${chestArtUrl(key)}" alt="${key === 'closed' ? 'Treasure chest' : 'Open treasure chest'}" class="${cls}" onerror="this.outerHTML='<span class=&quot;text-3xl&quot;>🎁</span>'">`;
+      return `<div class="chest ${full ? 'is-full' : ''} ${opening ? 'is-opening' : ''}" style="--t:${opening ? Math.round(chestOpensAt - now) : 0}ms;--spin:-${Math.round(now % 14000)}ms">${!open || opening ? '<span class="chest-rays"><i></i><i></i></span>' : ''}${img(!open ? 'closed' : full ? 'open' : 'empty', 'chest-now')}${opening ? img('closed', 'chest-shut') : ''}</div>`;
     }
 
     function renderTacticalGrid() {
@@ -7964,6 +8131,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
                 </div>
               `;
             }
+          } else if (isChest(x, y)) {
+            inner = renderChest();
+            cls += ' chest-cell';
+            if (state.loot.length && !fightIsOn()) { cls += ' cursor-pointer'; clickAttr = 'onclick="openLootModal()"'; }
           } else if (obs) {
             inner = art ? '' : `<span class="text-base sm:text-lg">🛢️</span>`;
           } else if (water) {
@@ -8278,7 +8449,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         if (power) markUsed(hero, { id: 'powerDie' });
         const who = tap.all ? (tap.range ? lucky.map(h => h.name).join(' and ') : 'Every hero') : (lucky[0].id === hero.id ? 'their own hero' : lucky[0].name);
         const n = tap.amount, dice = n > 1 ? 'dice' : 'die';
-        showPose(hero, 'cast', lucky.length === 1 ? lucky[0] : null);
+        const lifts = tap.do === 'heal' && lucky.length === 1 && lucky[0].hp <= 0;
+        showPose(hero, lifts ? 'help' : power ? 'power' : 'cast', lucky.length === 1 ? lucky[0] : null);
         lucky.forEach((h, i) => {
           const spot = { targetId: h.id, targetMemberId: h.memberId, x: h.x, y: h.y };
           if (tap.do === 'heal') {
@@ -8393,6 +8565,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const healed = Math.min(POTION_HEARTS, who.maxHp - who.hp), hearts = `${healed} Heart${healed === 1 ? '' : 's'}`;
       giver.potions -= 1;
       who.hp += healed;
+      if (wasDown) showPose(giver, 'help', who); else showPose(who, 'potion');
       pushStory('gm', giver.id === who.id
         ? `🧪 ${giver.name} drinks one of Apothecary Susan's Healing Potions and gets ${hearts} back!`
         : `🧪 ${giver.name} shares a Healing Potion with ${who.name}, who ${wasDown ? `hops back up with ${hearts}` : `gets ${hearts} back`}!`);
@@ -8952,7 +9125,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const pet = a?.tap.pet ? getRangerPet(hero.memberId, hero.classId) : null;
       const attacker = pet ? pet.name : hero.name;
       const hitDelay = pet ? PET_LEAP_MS : 0;   // the hit lands when the animal does
-      showPose(hero, a ? 'cast' : 'attack', mon);
+      showPose(hero, ctx.power ? 'power' : a ? 'cast' : 'attack', mon);
       if (pet) showEffect({ petOf: hero.memberId, fromX: hero.x, fromY: hero.y, toX: mon.x, toY: mon.y });
       const fxStyle = mon.isDonut ? 'purr' : a?.tap.fx || getClassEffectStyle(hero.classId);
       const hitSfx = mon.isDonut ? 'purr' : sfxForStyle(fxStyle);
@@ -9002,7 +9175,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const fxStyle = a.tap.fx || getClassEffectStyle(hero.classId);
       const hitSfx = sfxForStyle(fxStyle);
       const results = [], armorRolls = [];
-      showPose(hero, 'cast', state.monsters.find(m => ctx.targets.includes(m.id)));
+      showPose(hero, ctx.power ? 'power' : 'cast', state.monsters.find(m => ctx.targets.includes(m.id)));
       ctx.targets.forEach((tid, idx) => {
         const mon = state.monsters.find(m => m.id === tid);
         if (!mon || mon.hp <= 0) return;
@@ -9032,7 +9205,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         markUsed(hero, shrug);
         const how = shrug.shrugOff.replace('Your animal buddy', getRangerPet(hero.memberId, hero.classId)?.name || 'An animal buddy');
         pushStory('gm', `${shrug.icon} ${shrug.name}! ${mon.name} rolled ${d.monsterRoll} vs ${val}, but ${hero.name} is fine. ${how}!`);
-        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: `${shrug.icon} ${shrug.name}!`, kind: 'block', sfx: 'block' };
+        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: `${shrug.icon} ${shrug.name}!`, kind: 'block', fromX: mon.x, sfx: 'block' };
       } else if (hits) {
         // Never Fall and Guardian Angel: up with 1 Heart, one time in each room
         const angel = hero.hp <= 1 && (readyPerk(hero, 'neverFall') ? hero : state.party.find(h => h.hp > 0 && readyPerk(h, 'guardian')));
@@ -9062,7 +9235,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         };
       } else {
         pushStory('gm', `🛡️ Nice block! ${hero.name}'s Armor (${rolledText(val)}) stopped ${mon.name}'s attack (${d.monsterRoll})!`);
-        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' };
+        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: 'BLOCK!', kind: 'block', fromX: mon.x, sfx: 'block' };
         const counter = val >= 6 && near && withPerk(hero, 'counter');
         if (counter) hitBack(hero, mon, counter, 'slash');
       }
@@ -9252,7 +9425,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           text: `${state.party.map(h => h.name).join(', ')} triumphed in ${ep.title}! ${ep.clue || ''}`
         });
         state.party.forEach(h => { h.lastUpgrade = null; });
-        dropBossGear(episode, state.victory.id);
+        dropBossGear(episode, CHEST_WIN);   // only if the chest has not opened yet
+        allGear().forEach(g => { if (g.win === CHEST_WIN) g.win = state.victory.id; });
       });
       hiddenVictory = null;
       syncVictoryModal();
@@ -9294,8 +9468,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (leveling) renderLevelUpList();
 
       const next = document.getElementById('nextEpisodeBtn');
-      next.disabled = owed.length > 0;
+      const sharing = !isFinal && state.loot.length > 0;
+      next.disabled = owed.length > 0 || sharing;
       next.textContent = owed.length > 0 ? `⭐ Waiting for ${owed.length > 2 ? 'everyone' : owed.map(h => h.name).join(' and ')} to pick`
+        : sharing ? '🎁 Share the treasure first'
         : (isFinal ? '📖 Open Family Storybook!' : `📖 Start Episode ${ep.num + 1}: ${EPISODES[win.episode + 1].title}`);
       next.classList.toggle('hidden', isKidDevice() && !isFinal);
       document.getElementById('victoryKidHint').classList.toggle('hidden', !isKidDevice() || isFinal);
@@ -9932,6 +10108,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.victory = null;
       state.roomFlags = {};
       state.quest = null;
+      state.loot = [];
       state.keepsakes = [];
       state.skillTalk = [];
       state.storyReached = 0;
@@ -10058,6 +10235,27 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         }));
         return wet.join('; ');
       });
+      check('Every boss has a treasure chest right behind it, and it traps nobody', () => {
+        const bad = [];
+        EPISODES.forEach((_, ep) => {
+          const encs = buildEpisodeEncounters(ep), enc = encs.at(-1), boss = enc.monsters.find(m => m.isBoss), [cx, cy] = CHEST_AT;
+          const water = ROOM_WATER[`${ep + 1}-${encs.length}`] || [];
+          const solid = new Set([...enc.walls, ...enc.obstacles, ...water].map(c => c.join()));
+          if (!boss || boss.y !== cy || boss.x !== cx - 1) bad.push(`Ep ${ep + 1}: the boss is not in front of it`);
+          if (solid.has(CHEST_AT.join()) || [...enc.monsters, enc.extra, ...enc.heroSpawns.map(([x, y]) => ({ x, y }))].some(m => m && m.x === cx && m.y === cy)) bad.push(`Ep ${ep + 1}: something is in its place`);
+          solid.add(CHEST_AT.join());
+          const seen = new Set([enc.heroSpawns[0].join()]), queue = [enc.heroSpawns[0]];
+          while (queue.length) {
+            const [x, y] = queue.pop();
+            [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].forEach(c => {
+              if (c[0] < 0 || c[1] < 0 || c[0] >= enc.cols || c[1] >= enc.rows || solid.has(c.join()) || seen.has(c.join())) return;
+              seen.add(c.join()); queue.push(c);
+            });
+          }
+          if (seen.size + solid.size !== enc.cols * enc.rows) bad.push(`Ep ${ep + 1}: a square is cut off`);
+        });
+        return bad.join('; ');
+      });
       check('Every monster in every room has a painted picture', () => {
         const missing = new Set();
         EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach(enc =>
@@ -10066,7 +10264,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
       check('Every hero has a full-body picture for the fights', () =>
         FAMILY_MEMBERS.flatMap(m => CLASSES.map(c => `${m.id.toLowerCase()}-${c.id}`)).filter(k => !HERO_ART[k]).join(', '));
-      check('Every hero has a painted dash', () => Object.keys(HERO_ART).filter(k => HERO_ART[k].split(' ').length !== 3).join(', '));
+      check('Every hero has every painted pose', () => Object.keys(HERO_ART).filter(k => HERO_ART[k].split(' ').length !== 4).join(', '));
       check('Every monster trick is known, and every boss but Donut has one', () => {
         const all = EPISODES.flatMap((_, ep) => buildEpisodeEncounters(ep).flatMap(enc => enc.monsters));
         return all.filter(m => (m.tricks || []).some(t => !TRICKS[t]) || (m.isBoss && !m.isDonut && !m.tricks?.length)).map(m => m.name).join(', ');
