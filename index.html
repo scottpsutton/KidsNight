@@ -3617,42 +3617,54 @@
     // The first code is the full-body picture from the hero's card (pose "stand"). The second, if there
     // is one, is a painted set: ready, attack, cast, ouch, ko, cheer. Without it the card picture is
     // leaned, laid down or bounced instead. The third code is the picture for moving: dash.
+    // The fourth is block, power (the Power Die), potion, tired (1 Heart left) and help (a friend gets up).
     // -----------------------------------------------------------------------
     const HERO_ART = {
-      'daddy-acrobat': 'e131d2a0 cc544014 d3825102', 'daddy-alchemist': 'dc3a9cb5 63db9774 0f297bd6', 'daddy-bard': 'e87fdb8f e4662d4d 1e898ac1',
-      'daddy-brawler': '97978e22 741cfe91 8911ca1e', 'daddy-brute': '6ca89537 9d1ea25b c86d44f0', 'daddy-healer': '3bd2aaa5 a0de05d3 cde80f0e',
-      'daddy-hunter': '67c8b4fb da44b29b 4d083a4b', 'daddy-knight': 'bd83a72e a7ff08c8 c973bfe2', 'daddy-mage': 'a13428d6 7f161458 72ea0119',
-      'daddy-paladin': '11fc8a18 171bde2e 2db09882', 'daddy-ranger': '65e055a3 9b74148b 492ac92d', 'daddy-rogue': 'cc26d598 8dced6e4 32f629d2',
-      'daddy-warlock': 'bf9a1984 1b084e9d b6e26234', 'daddy-warrior': '57436326 01c352c7 51d2b77f', 'jack-acrobat': '1a3ff4d5 dd64d544 34f86009',
-      'jack-alchemist': 'f40bbdfa 1cafda60 881db068', 'jack-bard': 'dc947241 699e189c 5a45d29a', 'jack-brawler': '3975443d f1e2d950 490477a1',
-      'jack-brute': '4549e592 1742109c edded455', 'jack-healer': 'd5b3898e 32bc0349 7778ce8e', 'jack-hunter': '3f3ef402 bd5d99a7 e1b0496e',
-      'jack-knight': '924e6227 0d9e7767 413c946e', 'jack-mage': '2d9aea32 3f2347cb 2f1ef7ce', 'jack-paladin': '5cbecd8b 061ebe3b 037c1d79',
-      'jack-ranger': 'fbd363d5 86551516 4f7aa782', 'jack-rogue': '61771762 ec1d1a76 0a220216', 'jack-warlock': '254656e0 d1a23b2a 65c12348',
-      'jack-warrior': 'a0e6e415 689017c8 018f21a4', 'kate-acrobat': '7106b408 de010095 58e134f5', 'kate-alchemist': 'c46ffeab 0f8c1b0d c4d8540d',
-      'kate-bard': '41fac667 1415ddc4 0ab80399', 'kate-brawler': '52ba366b 3efb26cb 175230e3', 'kate-brute': '7a79fafe aa24ed2c e11fcbd6',
-      'kate-healer': 'ea0597d5 fcb54aa6 cfeb7fc3', 'kate-hunter': 'c80f49ce 5428a173 6cb2a76e', 'kate-knight': '710f27e2 3adbd29d 9855c3ea',
-      'kate-mage': 'ebb7d805 7d5bd1a5 728fed81', 'kate-paladin': '4128b705 18136acf a3163a21', 'kate-ranger': 'd50a607c 23f43520 e86a8889',
-      'kate-rogue': '2f658d8d 31b51dd2 ff4dcdb2', 'kate-warlock': '7a887fba cc1ca4df c722b476', 'kate-warrior': '6be2fc4b 651732bb 57a6547d',
-      'mommy-acrobat': 'ee177f8b 685990f6 51aac3d1', 'mommy-alchemist': '32ed691e 23aba1a1 2dc508ab', 'mommy-bard': 'ea9a6344 4cb993ec d9423cd4',
-      'mommy-brawler': '64288c72 73609eb9 02c38a72', 'mommy-brute': '125ddb58 e7870f19 67b5d548', 'mommy-healer': 'bd5d9af6 9c8ba3ba eb8f52c2',
-      'mommy-hunter': '4b006485 a281d8c8 4bc3f4e5', 'mommy-knight': '2886e589 607d6568 514094cb', 'mommy-mage': 'c061436a aad5452b c2bd1e1b',
-      'mommy-paladin': '23bff214 76a8131e 612890d5', 'mommy-ranger': '7c8d0f0f 3a344fd3 b5ce5e37', 'mommy-rogue': 'e14af613 7992e210 c904cd5a',
-      'mommy-warlock': 'c3bf1165 3a0126e8 65593869', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0'
+      'daddy-acrobat': 'e131d2a0 cc544014 d3825102 0394eee7', 'daddy-alchemist': 'dc3a9cb5 63db9774 0f297bd6 c2470622',
+      'daddy-bard': 'e87fdb8f e4662d4d 1e898ac1 64f9a0ec', 'daddy-brawler': '97978e22 741cfe91 8911ca1e 0799f3e4',
+      'daddy-brute': '6ca89537 9d1ea25b c86d44f0 4fbd7138', 'daddy-healer': '3bd2aaa5 a0de05d3 cde80f0e a1550683',
+      'daddy-hunter': '67c8b4fb da44b29b 4d083a4b 617104f8', 'daddy-knight': 'bd83a72e a7ff08c8 c973bfe2 a1223ccc',
+      'daddy-mage': 'a13428d6 7f161458 72ea0119 c1fbda11', 'daddy-paladin': '11fc8a18 171bde2e 2db09882 5602da61',
+      'daddy-ranger': '65e055a3 9b74148b 492ac92d a77d0c95', 'daddy-rogue': 'cc26d598 8dced6e4 32f629d2 1436740f',
+      'daddy-warlock': 'bf9a1984 1b084e9d b6e26234 164bd7e7', 'daddy-warrior': '57436326 01c352c7 51d2b77f 380614fc',
+      'jack-acrobat': '1a3ff4d5 dd64d544 34f86009 ae1ee366', 'jack-alchemist': 'f40bbdfa 1cafda60 881db068 0ad5fb5a',
+      'jack-bard': 'dc947241 699e189c 5a45d29a 81d70559', 'jack-brawler': '3975443d f1e2d950 490477a1 f1da8f8c',
+      'jack-brute': '4549e592 1742109c edded455 501c0cf2', 'jack-healer': 'd5b3898e 32bc0349 7778ce8e 34689a6a',
+      'jack-hunter': '3f3ef402 bd5d99a7 e1b0496e 17b882b5', 'jack-knight': '924e6227 0d9e7767 413c946e f1d0681f',
+      'jack-mage': '2d9aea32 3f2347cb 2f1ef7ce d1df9915', 'jack-paladin': '5cbecd8b 061ebe3b 037c1d79 a450361d',
+      'jack-ranger': 'fbd363d5 86551516 4f7aa782 21739e90', 'jack-rogue': '61771762 ec1d1a76 0a220216 b50d5b57',
+      'jack-warlock': '254656e0 d1a23b2a 65c12348 6ae124b7', 'jack-warrior': 'a0e6e415 689017c8 018f21a4 d7af3586',
+      'kate-acrobat': '7106b408 de010095 58e134f5 647a8d91', 'kate-alchemist': 'c46ffeab 0f8c1b0d c4d8540d 36c83a94',
+      'kate-bard': '41fac667 1415ddc4 0ab80399 47495a2b', 'kate-brawler': '52ba366b 3efb26cb 175230e3 42c47625',
+      'kate-brute': '7a79fafe aa24ed2c e11fcbd6 e629dc69', 'kate-healer': 'ea0597d5 fcb54aa6 cfeb7fc3 0d854d3a',
+      'kate-hunter': 'c80f49ce 5428a173 6cb2a76e a98d6cfe', 'kate-knight': '710f27e2 3adbd29d 9855c3ea 88e0df0c',
+      'kate-mage': 'ebb7d805 7d5bd1a5 728fed81 e5d82bb1', 'kate-paladin': '4128b705 18136acf a3163a21 8becdc91',
+      'kate-ranger': 'd50a607c 23f43520 e86a8889 f4ef3c3d', 'kate-rogue': '2f658d8d 31b51dd2 ff4dcdb2 957a7b12',
+      'kate-warlock': '7a887fba cc1ca4df c722b476 a1c24ed9', 'kate-warrior': '6be2fc4b 651732bb 57a6547d e9cf79e5',
+      'mommy-acrobat': 'ee177f8b 685990f6 51aac3d1 776136b2', 'mommy-alchemist': '32ed691e 23aba1a1 2dc508ab 040b76ab',
+      'mommy-bard': 'ea9a6344 4cb993ec d9423cd4 1fe2fb73', 'mommy-brawler': '64288c72 73609eb9 02c38a72 de69c4b7',
+      'mommy-brute': '125ddb58 e7870f19 67b5d548 e7ab0a22', 'mommy-healer': 'bd5d9af6 9c8ba3ba eb8f52c2 9337d6bc',
+      'mommy-hunter': '4b006485 a281d8c8 4bc3f4e5 42d3f691', 'mommy-knight': '2886e589 607d6568 514094cb 84aa641d',
+      'mommy-mage': 'c061436a aad5452b c2bd1e1b 7ebe256c', 'mommy-paladin': '23bff214 76a8131e 612890d5 335b8e19',
+      'mommy-ranger': '7c8d0f0f 3a344fd3 b5ce5e37 b7283644', 'mommy-rogue': 'e14af613 7992e210 c904cd5a 676cd399',
+      'mommy-warlock': 'c3bf1165 3a0126e8 65593869 fa0044f2', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0 f6de5128'
     };
-    const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer', 'dash'];
+    const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer', 'dash', 'block', 'power', 'potion', 'tired', 'help'];
+    const POSE_SET = { dash: 2, block: 3, power: 3, potion: 3, tired: 3, help: 3 };   // which code in HERO_ART; all others 1
+    const POSE_INSTEAD = { power: 'cast' };                                            // while a picture is missing; all others ready
     const heroArtMissing = new Set();
     const heroPoseNow = new Map();   // hero id -> a pose held for a moment: { pose, left, timer }
     const petAway = new Map();       // hero id -> timer, while a Ranger's animal is out biting
 
     function heroArtUrl(h, pose) {
-      const key = `${h.memberId.toLowerCase()}-${h.classId}`, [stand, painted, run] = (HERO_ART[key] || '').split(' ');
-      if (pose === 'dash' && (!run || heroArtMissing.has(`heroes/${key}-dash-${run}.webp`))) pose = 'ready';
-      const urls = [pose === 'dash' ? `heroes/${key}-dash-${run}.webp` : painted && `heroes/${key}-${pose}-${painted}.webp`, stand && `heroes/${key}-stand-${stand}.webp`];
+      const key = `${h.memberId.toLowerCase()}-${h.classId}`, codes = (HERO_ART[key] || '').split(' '), [stand] = codes;
+      const painted = p => { const code = codes[POSE_SET[p] || 1]; return code && `heroes/${key}-${p}-${code}.webp`; };
+      const urls = [painted(pose), POSE_SET[pose] && painted(POSE_INSTEAD[pose] || 'ready'), stand && `heroes/${key}-stand-${stand}.webp`];
       return urls.find(u => u && !heroArtMissing.has(u)) || '';
     }
     function restingPose(h) {
       if (h.hp <= 0) return 'ko';
-      return state.monsters.length && state.monsters.every(m => m.hp <= 0) ? 'cheer' : 'ready';
+      return state.monsters.length && state.monsters.every(m => m.hp <= 0) ? 'cheer' : h.hp === 1 ? 'tired' : 'ready';
     }
     // Which way to look from here: toward whoever they are fighting right now, else the nearest one.
     // Somebody straight above or below says nothing, so then the next nearest decides. null: no idea.
@@ -5161,9 +5173,9 @@
 
     function playBattleAnimation(fx) {
       if (!fx) return;
-      if (fx.poseOf) { strikePose(fx.poseOf, fx.pose, fx.left); return; }
+      if (fx.poseOf) { strikePose(fx.poseOf, fx.pose, fx.left, fx.pose === 'potion' || fx.pose === 'help' ? 1600 : 1100); return; }
       if (fx.petOf) { playPetLeap(fx); return; }
-      if (fx.targetMemberId && fx.kind === 'hit') strikePose(fx.targetId, 'ouch', typeof fx.fromX === 'number' && fx.fromX !== fx.x ? fx.fromX < fx.x : null, 850);
+      if (fx.targetMemberId && (fx.kind === 'hit' || fx.kind === 'block')) strikePose(fx.targetId, fx.kind === 'hit' ? 'ouch' : 'block', typeof fx.fromX === 'number' && fx.fromX !== fx.x ? fx.fromX < fx.x : null, 850);
       if (fx.sfx) playRetroSfx(fx.sfx);
       if (fx.gridShake) pulseAnimClass(document.getElementById('tacticalGrid'), 'ff6-grid-shake', 260);
       const animClass = fx.kind === 'heal' || fx.kind === 'spec' ? 'ff6-heal-glow' : (fx.kind === 'block' ? 'ff6-block-flash' : 'ff6-hit-shake');
@@ -7807,7 +7819,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const stops = path.map(([x, y]) => ({ translate: `${(x - cx) * (cell.left - origin.left)}px ${(y - cy) * (cell.top - origin.top)}px` }));
         let duration = 340 + 90 * stops.length;
         const runner = state.party.find(p => p.id === el.dataset.tokenId), held = heroPoseNow.get(runner?.id)?.pose;
-        if (runner && restingPose(runner) === 'ready') {
+        if (runner && ['ready', 'tired'].includes(restingPose(runner))) {
           duration = 260 + 110 * (stops.length || Math.hypot(dx, dy) / cell.width);   // long enough to see them run
           // Someone knocked back or leaping by magic keeps that pose instead
           if (!held || held === 'dash' || (!old.gliding && held !== 'ouch')) strikePose(runner.id, 'dash', Math.abs(dx) < 3 ? null : dx > 0, duration);
@@ -8220,7 +8232,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         if (power) markUsed(hero, { id: 'powerDie' });
         const who = tap.all ? (tap.range ? lucky.map(h => h.name).join(' and ') : 'Every hero') : (lucky[0].id === hero.id ? 'their own hero' : lucky[0].name);
         const n = tap.amount, dice = n > 1 ? 'dice' : 'die';
-        showPose(hero, 'cast', lucky.length === 1 ? lucky[0] : null);
+        const lifts = tap.do === 'heal' && lucky.length === 1 && lucky[0].hp <= 0;
+        showPose(hero, lifts ? 'help' : power ? 'power' : 'cast', lucky.length === 1 ? lucky[0] : null);
         lucky.forEach((h, i) => {
           const spot = { targetId: h.id, targetMemberId: h.memberId, x: h.x, y: h.y };
           if (tap.do === 'heal') {
@@ -8335,6 +8348,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const healed = Math.min(POTION_HEARTS, who.maxHp - who.hp), hearts = `${healed} Heart${healed === 1 ? '' : 's'}`;
       giver.potions -= 1;
       who.hp += healed;
+      if (wasDown) showPose(giver, 'help', who); else showPose(who, 'potion');
       pushStory('gm', giver.id === who.id
         ? `🧪 ${giver.name} drinks one of Apothecary Susan's Healing Potions and gets ${hearts} back!`
         : `🧪 ${giver.name} shares a Healing Potion with ${who.name}, who ${wasDown ? `hops back up with ${hearts}` : `gets ${hearts} back`}!`);
@@ -8777,7 +8791,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const pet = a?.tap.pet ? getRangerPet(hero.memberId, hero.classId) : null;
       const attacker = pet ? pet.name : hero.name;
       const hitDelay = pet ? PET_LEAP_MS : 0;   // the hit lands when the animal does
-      showPose(hero, a ? 'cast' : 'attack', mon);
+      showPose(hero, ctx.power ? 'power' : a ? 'cast' : 'attack', mon);
       if (pet) showEffect({ petOf: hero.memberId, fromX: hero.x, fromY: hero.y, toX: mon.x, toY: mon.y });
       const fxStyle = mon.isDonut ? 'purr' : a?.tap.fx || getClassEffectStyle(hero.classId);
       const hitSfx = mon.isDonut ? 'purr' : sfxForStyle(fxStyle);
@@ -8827,7 +8841,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const fxStyle = a.tap.fx || getClassEffectStyle(hero.classId);
       const hitSfx = sfxForStyle(fxStyle);
       const results = [];
-      showPose(hero, 'cast', state.monsters.find(m => ctx.targets.includes(m.id)));
+      showPose(hero, ctx.power ? 'power' : 'cast', state.monsters.find(m => ctx.targets.includes(m.id)));
       ctx.targets.forEach((tid, idx) => {
         const mon = state.monsters.find(m => m.id === tid);
         if (!mon || mon.hp <= 0) return;
@@ -8855,7 +8869,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         markUsed(hero, shrug);
         const how = shrug.shrugOff.replace('Your animal buddy', getRangerPet(hero.memberId, hero.classId)?.name || 'An animal buddy');
         pushStory('gm', `${shrug.icon} ${shrug.name}! ${mon.name} rolled ${d.monsterRoll} vs ${val}, but ${hero.name} is fine. ${how}!`);
-        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: `${shrug.icon} ${shrug.name}!`, kind: 'block', sfx: 'block' };
+        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: `${shrug.icon} ${shrug.name}!`, kind: 'block', fromX: mon.x, sfx: 'block' };
       } else if (hits) {
         // Never Fall and Guardian Angel: up with 1 Heart, one time in each room
         const angel = hero.hp <= 1 && (readyPerk(hero, 'neverFall') ? hero : state.party.find(h => h.hp > 0 && readyPerk(h, 'guardian')));
@@ -8885,7 +8899,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         };
       } else {
         pushStory('gm', `🛡️ Nice block! ${hero.name}'s Armor (${rolledText(val)}) stopped ${mon.name}'s attack (${d.monsterRoll})!`);
-        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: 'BLOCK!', kind: 'block', sfx: 'block' };
+        defFx = { targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'block', label: 'BLOCK!', kind: 'block', fromX: mon.x, sfx: 'block' };
         const counter = val >= 6 && near && withPerk(hero, 'counter');
         if (counter) hitBack(hero, mon, counter, 'slash');
       }
@@ -9888,7 +9902,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
       check('Every hero has a full-body picture for the fights', () =>
         FAMILY_MEMBERS.flatMap(m => CLASSES.map(c => `${m.id.toLowerCase()}-${c.id}`)).filter(k => !HERO_ART[k]).join(', '));
-      check('Every hero has a painted dash', () => Object.keys(HERO_ART).filter(k => HERO_ART[k].split(' ').length !== 3).join(', '));
+      check('Every hero has every painted pose', () => Object.keys(HERO_ART).filter(k => HERO_ART[k].split(' ').length !== 4).join(', '));
       check('Every monster trick is known, and every boss but Donut has one', () => {
         const all = EPISODES.flatMap((_, ep) => buildEpisodeEncounters(ep).flatMap(enc => enc.monsters));
         return all.filter(m => (m.tricks || []).some(t => !TRICKS[t]) || (m.isBoss && !m.isDonut && !m.tricks?.length)).map(m => m.name).join(', ');
