@@ -7722,13 +7722,13 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     // DIFFICULTY: what every monster but Donut gets on top of its plain numbers in buildEpisodeEncounters().
     // This is the one place to make fights easier or harder. Episode 1 stays gentle, because heroes have
     // no upgrades yet, and so does a hero playing alone.
-    const MAX_MONSTER_DICE = 5;
+    const MAX_MONSTER_DICE = 6;
     function challengeFor(epNum, heroes) {
       if (heroes <= 1) return { dice: 0, hearts: 0, bossHearts: 0 };
-      const dice = epNum >= 5 ? 2 : (epNum >= 2 ? 1 : 0);
+      const dice = epNum >= 5 ? 3 : (epNum >= 2 ? 2 : 0);
       if (heroes === 2) return { dice, hearts: 0, bossHearts: epNum >= 6 ? 1 : 0 };
       if (epNum === 1) return { dice, hearts: heroes >= 4 ? 1 : 0, bossHearts: 1 };
-      return { dice, hearts: epNum >= 7 ? 2 : 1, bossHearts: heroes >= 4 ? 3 : 2 };
+      return { dice, hearts: epNum >= 7 ? 2 : 1, bossHearts: heroes >= 4 ? 4 : 3 };
     }
 
     // Used inside act(): puts the heroes and monsters of the current room on the board.
