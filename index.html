@@ -7728,7 +7728,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const dice = epNum >= 5 ? 3 : (epNum >= 2 ? 2 : 0);
       if (heroes === 2) return { dice, hearts: 0, bossHearts: epNum >= 6 ? 1 : 0 };
       if (epNum === 1) return { dice, hearts: heroes >= 4 ? 1 : 0, bossHearts: 1 };
-      return { dice, hearts: epNum >= 7 ? 2 : 1, bossHearts: heroes >= 4 ? 4 : 3 };
+      return { dice, hearts: epNum >= 9 ? 3 : (epNum >= 4 ? 2 : 1), bossHearts: heroes >= 4 ? 4 : 3 };
     }
 
     // Used inside act(): puts the heroes and monsters of the current room on the board.
@@ -7777,6 +7777,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         h.usedAbilities = [];
         h.braced = 0;
         h.bracedPower = false;
+        h.attackedRound = 0;
         h.bonusNextRoll = Math.max(h.bonusNextRoll || 0, perkSum(h, 'roomBonus'));
         if (isEpisodeStart) {
           h.hp = h.maxHp;
@@ -9298,6 +9299,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const own = perksOf(target).filter(a => a.armor?.(target, mon));
       const notes = [...(guard ? [`${guard.name}'s ${withPerk(guard, 'guard').name}`] : []), ...own.map(a => a.name)].map(n => ` (${n} +1!)`).join('');
       const braced = target.braced || 0;
+      target.attackedRound = (target.attackedRound || 0) + 1;
       const id = `block-${rememberedRandom()}`, roll = rollDicePool(mon.atk);
       state.pendingDefense = {
         id, heroId: target.id, monsterId: mon.id,
@@ -9362,7 +9364,6 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const standing = state.party.filter(h => h.hp > 0);
         const seen = standing.filter(h => !h.hidden);
         const targets = seen.length ? seen : standing;   // if everyone hides, somebody gets found
-        const nearest = () => [...targets].sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y))[0];
         if (!targets.length) break;
         if (has(mon, 'scared') && !mon.fled && mon.hp === 1 && mon.maxHp > 1) {
           mon.fled = true;
@@ -9370,21 +9371,37 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           pushStory('gm', `😱 "Eeek!" ${plainName(mon)} runs away to catch its breath!`);
           continue;
         }
-        walkMonsterToward(mon, nearest());
+        const target = pickTarget(mon, targets);
+        walkMonsterToward(mon, target);
 
         const reach = monsterReach(mon);
-        const inReach = targets.filter(h => canHit(mon, h, reach))
-          .sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y));
+        const inReach = fairOrder(targets.filter(h => canHit(mon, h, reach)));
+        if (inReach.includes(target)) inReach.unshift(...inReach.splice(inReach.indexOf(target), 1));
         if (inReach.length) {
           const hits = has(mon, 'breath') || has(mon, 'stomps') ? 2 : 1;
           startAttack(mon, inReach[0], queue, inReach.slice(1, hits).map(h => h.id));
           return;
         }
-        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${nearest().name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${nearest().name}!`);
+        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${target.name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${target.name}!`);
       }
       state.turnPhase = 'hero';
-      state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; h.hidden = false; h.braced = 0; h.bracedPower = false; });
+      state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; h.hidden = false; h.braced = 0; h.bracedPower = false; h.attackedRound = 0; });
       state.activeHeroIdx = Math.max(0, state.party.findIndex(h => h.hp > 0));
+    }
+
+    // Used inside act(): who a monster goes for. Not just the nearest hero, or the one in front (often the
+    // Knight) would take nearly every attack. Of the heroes it can get to this turn, it picks whoever has been
+    // attacked least this round, and leaves ties to chance.
+    function fairOrder(heroes) {
+      return heroes.map(h => ({ h, luck: rememberedRandom() }))
+        .sort((a, b) => (a.h.attackedRound || 0) - (b.h.attackedRound || 0) || a.luck - b.luck)
+        .map(o => o.h);
+    }
+    function pickTarget(mon, heroes) {
+      const reach = monsterReach(mon), stops = monsterStops(mon);
+      const canGet = heroes.filter(h => canHit(mon, h, reach) || stops.some(p => canHit(p, h, reach)));
+      if (canGet.length) return fairOrder(canGet)[0];
+      return [...heroes].sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y))[0];
     }
 
     // Where a monster could stop this turn, and how many steps away each square is.
