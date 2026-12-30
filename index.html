@@ -142,18 +142,35 @@
     }
     /* The boss's treasure chest: it rattles, then pops open. --t is how long until it opens (below zero: already open) */
     .chest-cell { position: relative; }
-    .chest { position: absolute; left: -7%; bottom: 0; width: 114%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
-    .chest img { display: block; width: 100%; transform-origin: 50% 95%; }
+    .chest { position: absolute; left: -7%; bottom: 0; width: 114%; pointer-events: none; }
+    .chest img { display: block; width: 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); transform-origin: 50% 95%; }
     .chest .chest-shut { position: absolute; left: 0; bottom: 0; visibility: hidden; }
+    /* Golden rays turn slowly behind the closed chest. Only `rotate` and `opacity` change, so iPads do not have to redraw it.
+       --spin keeps them turning smoothly although the board is rebuilt after every tap. */
+    #tacticalGrid { isolation: isolate; }   /* the glow (z-index -1) lies on the floor, under heroes and monsters */
+    .chest-rays, .chest-rays i { position: absolute; display: block; }
+    .chest-rays { left: -52%; right: -52%; top: 50%; aspect-ratio: 1; margin-top: -92%; z-index: -1; }
+    .chest-rays i { inset: 0; border-radius: 50%; }
+    .chest-rays i:first-child { background: radial-gradient(circle, rgba(255, 221, 87, 0.95) 0%, rgba(255, 200, 40, 0.55) 36%, rgba(255, 190, 30, 0) 66%); }
+    .chest-rays i:last-child {
+      background: repeating-conic-gradient(rgba(255, 238, 140, 0) 0deg, rgba(255, 244, 170, 0.95) 11deg, rgba(255, 238, 140, 0) 22deg, rgba(255, 238, 140, 0) 30deg);
+      -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 70%); mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+    }
     .chest.is-full::before {
-      content: ''; position: absolute; left: -15%; right: -15%; top: -12%; bottom: 20%;
+      content: ''; position: absolute; z-index: -1; left: -15%; right: -15%; top: -12%; bottom: 20%;
       background: radial-gradient(circle, rgba(255, 226, 110, 0.75), rgba(255, 210, 70, 0) 68%);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .chest-rays i:last-child { animation: chest-spin 14s linear var(--spin) infinite; will-change: rotate; }
+      .chest-rays i:first-child { animation: chest-breathe 2.8s ease-in-out var(--spin) infinite; }
+      .chest.is-opening .chest-rays { animation: chest-rays-out 0.7s ease-out var(--t) both; }
       .chest.is-opening .chest-shut { animation: chest-rattle 0.6s linear calc(var(--t) - 0.6s) both; }
       .chest.is-opening .chest-now { animation: chest-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) var(--t) both; }
       .chest.is-opening::before { animation: chest-shine 0.9s ease-out var(--t) both; }
     }
+    @keyframes chest-spin { to { rotate: 360deg; } }
+    @keyframes chest-breathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+    @keyframes chest-rays-out { to { opacity: 0; scale: 1.5; } }
     @keyframes chest-rattle { 0% { visibility: visible; rotate: 0deg; } 15%, 55% { rotate: -4deg; } 35%, 75% { rotate: 4deg; } 99% { visibility: visible; rotate: 0deg; } 100% { visibility: hidden; } }
     @keyframes chest-pop { from { visibility: hidden; transform: scale(1.06, 0.72); } to { visibility: visible; transform: none; } }
     @keyframes chest-shine { 0% { opacity: 0; scale: 0.3; } 45% { opacity: 1; scale: 1.7; } 100% { opacity: 1; scale: 1; } }
@@ -7952,7 +7969,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       chestSeen = { room: lastBoardKey, open };
       const full = state.loot.includes(g), opening = open && now < chestOpensAt + 1500;
       const img = (key, cls) => `<img src="${chestArtUrl(key)}" alt="${key === 'closed' ? 'Treasure chest' : 'Open treasure chest'}" class="${cls}" onerror="this.outerHTML='<span class=&quot;text-3xl&quot;>🎁</span>'">`;
-      return `<div class="chest ${full ? 'is-full' : ''} ${opening ? 'is-opening' : ''}" style="--t:${opening ? Math.round(chestOpensAt - now) : 0}ms">${img(!open ? 'closed' : full ? 'open' : 'empty', 'chest-now')}${opening ? img('closed', 'chest-shut') : ''}</div>`;
+      return `<div class="chest ${full ? 'is-full' : ''} ${opening ? 'is-opening' : ''}" style="--t:${opening ? Math.round(chestOpensAt - now) : 0}ms;--spin:-${Math.round(now % 14000)}ms">${!open || opening ? '<span class="chest-rays"><i></i><i></i></span>' : ''}${img(!open ? 'closed' : full ? 'open' : 'empty', 'chest-now')}${opening ? img('closed', 'chest-shut') : ''}</div>`;
     }
 
     function renderTacticalGrid() {
