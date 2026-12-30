@@ -2120,14 +2120,15 @@
     }
 
     // Makes up a piece this hero can use, for the emptiest place they have. If all three places are
-    // taken, it is golden (two powers), so it is always worth having.
+    // taken, it is golden (two powers), so it is always worth having. One or two heroes share all the
+    // drops, so theirs are never golden: fights would get too easy.
     function makeGear(h, ep, random) {
       const pick = list => list[Math.floor(random() * list.length)];
       const worn = wornGear(h), slots = Object.keys(GEAR_SLOTS);
       const empty = slots.filter(slot => !worn.some(g => g.slot === slot));
       const plain = slots.filter(slot => worn.some(g => g.slot === slot && !g.gold));
       const slot = pick(empty.length ? empty : (plain.length ? plain : slots));
-      const gold = !empty.length || (ep >= 5 && random() < 0.25);
+      const gold = state.party.length > 2 && (!empty.length || (ep >= 5 && random() < 0.25));
       // Not what they are wearing already, and nothing their class can do by itself (except extra dice and steps, which add up)
       const stacks = ['attack', 'armor', 'steps', 'potions', 'roomBonus'], effect = p => Object.keys(p).find(k => !['slot', 'words', 'names', 'desc', 'once', 'notFor'].includes(k));
       const known = new Set(ABILITIES[h.classId].flatMap(a => Object.keys(a)).filter(k => !stacks.includes(k)));
