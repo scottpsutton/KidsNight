@@ -7499,6 +7499,18 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
     window.resumeCampaign = returnToAdventure;
 
+    // DIFFICULTY: what every monster but Donut gets on top of its plain numbers in buildEpisodeEncounters().
+    // This is the one place to make fights easier or harder. Episode 1 stays gentle, because heroes have
+    // no upgrades yet, and so does a hero playing alone.
+    const MAX_MONSTER_DICE = 5;
+    function challengeFor(epNum, heroes) {
+      if (heroes <= 1) return { dice: 0, hearts: 0, bossHearts: 0 };
+      const dice = epNum >= 5 ? 2 : (epNum >= 2 ? 1 : 0);
+      if (heroes === 2) return { dice, hearts: 0, bossHearts: epNum >= 6 ? 1 : 0 };
+      if (epNum === 1) return { dice, hearts: heroes >= 4 ? 1 : 0, bossHearts: 1 };
+      return { dice, hearts: epNum >= 7 ? 2 : 1, bossHearts: heroes >= 4 ? 3 : 2 };
+    }
+
     // Used inside act(): puts the heroes and monsters of the current room on the board.
     function setUpEncounter(isEpisodeStart = false) {
       const ep = EPISODES[state.episodeIndex];
@@ -7511,15 +7523,19 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.gridRows = enc.rows;
       state.walls = enc.walls;
       state.obstacles = enc.obstacles;
-      // A big party meets one more monster, and a boss with a few more Hearts
+      // A family of four meets one more monster
       const heroes = state.party.length;
       const foes = enc.extra && heroes >= 4 ? [...enc.monsters, enc.extra] : enc.monsters;
-      const bossBonus = Math.max(0, Math.min(heroes - 2, state.episodeIndex < 3 ? 1 : 2));
-      const toughSkin = heroes >= 3 && state.episodeIndex >= 6 ? 1 : 0;   // from Episode 7, for a bigger family
-      state.monsters = foes.map((m, i) => {
-        const hp = m.hp + (m.isDonut ? 0 : (m.isBoss ? bossBonus : 0) + toughSkin);
-        const helper = m.helper && heroes <= 2 ? { ...m.helper, hp: 1, maxHp: 1 } : m.helper;   // go easy on a small party
-        return { ...m, ...(helper && { helper }), hp, maxHp: hp, id: 'mon-' + Date.now() + '-' + i, stunned: false };
+      const tough = challengeFor(state.episodeIndex + 1, heroes);
+      const toughen = m => {
+        if (m.isDonut) return m;
+        const hp = m.hp + tough.hearts + (m.isBoss ? tough.bossHearts : 0);
+        return { ...m, hp, maxHp: hp, atk: Math.min(MAX_MONSTER_DICE, m.atk + tough.dice) };
+      };
+      state.monsters = foes.map((foe, i) => {
+        const m = toughen(foe);
+        const helper = m.helper && (heroes <= 2 ? { ...m.helper, hp: 1, maxHp: 1 } : toughen(m.helper));   // go easy on a small party
+        return { ...m, ...(helper && { helper }), id: 'mon-' + Date.now() + '-' + i, stunned: false };
       });
       state.turnPhase = 'hero';
       state.activeHeroIdx = 0;
