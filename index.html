@@ -90,6 +90,10 @@
     .monster-art { object-fit: contain; max-width: none; pointer-events: none; }
     /* Monsters are sized by their square, and the negative margin keeps them from stretching the row */
     #tacticalGrid .monster-token { width: 100%; margin: -40px 0; position: relative; }
+    #tacticalGrid .mad-badge { position: absolute; top: 2%; right: 0; width: 36%; min-width: 18px; max-width: 30px; aspect-ratio: 1; border-radius: 50%; border: 2px solid #be123c; background: #fff; z-index: 3; pointer-events: none; }
+    #tacticalGrid .mad-badge .card-art-wrap { border-radius: 50%; }
+    #tacticalGrid .mad-badge b { position: absolute; left: -7px; bottom: -5px; font-size: 11px; line-height: 1; }
+    @media (max-width: 500px) { #tacticalGrid .mad-badge { min-width: 16px; top: -8%; right: -10%; border-width: 1px; } #tacticalGrid .mad-badge b { display: none; } }
     #tacticalGrid .monster-token .monster-art { display: block; width: 88%; height: auto; aspect-ratio: 1; margin: 0 auto -4px; }
     #tacticalGrid .monster-token.is-boss .monster-art { width: 108%; margin: -8% -4% -4px; }
     #tacticalGrid .monster-art { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
@@ -491,7 +495,7 @@
       #actionBar { grid-area: actions; padding: 8px 10px; }
       #actionButtons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 6px; width: 100%; }
       #actionButtons button { padding: 9px 4px; font-size: 13px; white-space: nowrap; }
-      #monsterTricks { max-height: 4.2em; overflow-y: auto; }
+      #monsterTricks { max-height: 5.6em; overflow-y: auto; }
       #partyCard { grid-area: party; padding: 6px; }
       #partyStrip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       #partyStrip > div { padding: 5px; gap: 5px; align-items: flex-start; }
@@ -2061,6 +2065,11 @@
     CLASSES.forEach(c => Object.assign(ABILITIES[c.id][0], { name: c.powerName, desc: c.powerDesc }));
     const MAX_ABILITIES = 3;
 
+    // The tanks have this on top of what they learn. It is free, so they never have to choose between it and an attack.
+    const TANKS = ['knight', 'warrior', 'paladin'];
+    const isTank = h => TANKS.includes(h.classId);
+    const SHOUT = { id: 'shout', icon: '📣', name: 'Over Here!', once: true, tap: { do: 'shout', free: true },
+      desc: 'Every enemy gets mad at you and goes after you on its next turn. It does not use up your turn.' };
     const starterOf = h => ABILITIES[h.classId]?.[0];
     // The first one, plus what this hero has learned for this class. Older saves have learned nothing yet.
     function abilitiesOf(h) {
@@ -7722,13 +7731,13 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     // DIFFICULTY: what every monster but Donut gets on top of its plain numbers in buildEpisodeEncounters().
     // This is the one place to make fights easier or harder. Episode 1 stays gentle, because heroes have
     // no upgrades yet, and so does a hero playing alone.
-    const MAX_MONSTER_DICE = 5;
+    const MAX_MONSTER_DICE = 6;
     function challengeFor(epNum, heroes) {
       if (heroes <= 1) return { dice: 0, hearts: 0, bossHearts: 0 };
-      const dice = epNum >= 5 ? 2 : (epNum >= 2 ? 1 : 0);
+      const dice = epNum >= 5 ? 3 : (epNum >= 2 ? 2 : 0);
       if (heroes === 2) return { dice, hearts: 0, bossHearts: epNum >= 6 ? 1 : 0 };
       if (epNum === 1) return { dice, hearts: heroes >= 4 ? 1 : 0, bossHearts: 1 };
-      return { dice, hearts: epNum >= 7 ? 2 : 1, bossHearts: heroes >= 4 ? 3 : 2 };
+      return { dice, hearts: epNum >= 9 ? 3 : (epNum >= 4 ? 2 : 1), bossHearts: heroes >= 4 ? 4 : 3 };
     }
 
     // Used inside act(): puts the heroes and monsters of the current room on the board.
@@ -7777,6 +7786,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         h.usedAbilities = [];
         h.braced = 0;
         h.bracedPower = false;
+        h.attackedRound = 0;
         h.bonusNextRoll = Math.max(h.bonusNextRoll || 0, perkSum(h, 'roomBonus'));
         if (isEpisodeStart) {
           h.hp = h.maxHp;
@@ -7866,7 +7876,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       document.getElementById('activeHeroBarSub').textContent =
         kid && !myTurn ? 'Watch the board. The buttons light up when it is your turn!' :
         `${hero.attackName} (${heroRange(hero)} sq) • ${abilitiesOf(hero).length > 1
-          ? abilitiesOf(hero).map(a => `${a.icon} ${a.name}`).join(' • ')
+          ? powersOf(hero).map(a => `${a.icon} ${a.name}`).join(' • ')
           : `Power: ${hero.powerName} — ${describePower(hero.memberId, hero)}`}`;
 
       const canAct = myTurn && hero.hp > 0;
@@ -8133,6 +8143,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
                   <div class="w-full">
                     ${renderDonutCatSvg(mHere.hp <= 0)}
                   </div>
+                  ${madBadge(mHere)}
                   <div class="relative whitespace-nowrap text-[9px] leading-none font-bold text-pink-700 bg-white/90 px-1 rounded">${mHere.hp > 0 ? '😾'.repeat(mHere.hp) : '😻'}</div>
                 </div>
               `;
@@ -8140,6 +8151,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
               inner = `
                 <div data-token-id="${mHere.id}" class="monster-token ${mHere.isBoss ? 'is-boss' : ''} flex flex-col items-center ${dyingIds.has(mHere.id) ? 'ff6-ko-dissolve' : ''}" style="animation-delay:${koDelayMs}ms !important">
                   <div class="w-full text-center text-xl sm:text-2xl leading-none ${mHere.stunned ? 'opacity-60' : ''}">${renderMonsterArt(mHere, monsterFacesRight(mHere) ? 'faces-right' : '')}</div>
+                  ${madBadge(mHere)}
                   <div class="token-hearts relative text-[9px] leading-none font-bold text-rose-700">${mHere.hp > 0 ? '❤️'.repeat(mHere.hp) : '💥'}</div>
                 </div>
               `;
@@ -8161,11 +8173,17 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       glideMovedTokens(grid, before);
     }
 
+    // The face of whoever this enemy is after, on its token
+    function madBadge(mon) {
+      const h = madAt(mon);
+      return h ? `<div class="mad-badge" role="img" aria-label="After ${h.name}">${renderAvatarSvg(h.memberId, h.classId)}<b>😠</b></div>` : '';
+    }
+
     function renderMonsters() {
       const strip = document.getElementById('monsterStrip');
       const visible = state.monsters.filter(m => m.hp > 0 || dyingIds.has(m.id));
       const kinds = [...new Map(visible.map(m => [m.name, m])).values()];   // two rats share one line
-      document.getElementById('monsterTricks').innerHTML = kinds.flatMap(m => (m.tricks || []).map(id =>
+      document.getElementById('monsterTricks').innerHTML = (visible.some(madAt) ? '<div>😠 Enemies go after whoever hurts them or heals the most.</div>' : '') + kinds.flatMap(m => (m.tricks || []).map(id =>
         `<div>${TRICKS[id].icon} ${plainName(m)}: ${TRICKS[id].text}</div>`)).join('');
       if (visible.length === 0) {
         strip.innerHTML = `<div class="col-span-full text-center py-3 text-sm font-bold text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-300">🎉 Room cleared! ${isKidDevice() ? 'A grown-up can open the next room!' : 'Click the green button above to continue!'}</div>`;
@@ -8191,7 +8209,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
               <div class="font-extrabold text-xs text-amber-950 truncate">${m.name} ${m.stunned ? (m.distracted ? '❓' : '⚡') : ''}</div>
               ${heartsHtml(m, 'my-0.5')}
               <div class="text-[10px] font-bold text-amber-800">Atk ${m.atk}d6 • 🛡️${monsterArmor(m)}d6 ${(m.tricks || []).map(id => TRICKS[id].icon).join('')}</div>
-
+              ${madAt(m) ? `<div class="text-[11px] font-extrabold text-rose-700">😠 After ${madAt(m).name}</div>` : ''}
             </div>
           </div>
         `;
@@ -8272,8 +8290,9 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (!['heal', 'boost', 'brace'].includes(tap.do) || (tap.range && dist(hero.x, hero.y, who.x, who.y) > tap.range)) return false;
       return tap.do !== 'heal' || who.hp < who.maxHp;
     }
-    function tapAbilities(hero) { return abilitiesOf(hero).filter(a => a.tap); }
-    function canUseNow(hero, a) { return isReady(hero, a) && !(a.tap.do === 'leap' ? hero.movedThisTurn : hero.actedThisTurn); }
+    const powersOf = hero => [...abilitiesOf(hero), ...(isTank(hero) ? [SHOUT] : [])];
+    function tapAbilities(hero) { return powersOf(hero).filter(a => a.tap); }
+    function canUseNow(hero, a) { return isReady(hero, a) && !(a.tap.free ? !fightIsOn() : a.tap.do === 'leap' ? hero.movedThisTurn : hero.actedThisTurn); }
     function pendingAbility(hero) { return tapAbilities(hero).find(a => a.id === state.pendingAbility); }
 
     window.clearGridSelection = () => {
@@ -8422,6 +8441,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const a = hero && tapAbilities(hero).find(b => b.id === id);
       if (!a || !canUseNow(hero, a)) return;
       closeAbilityModal();
+      if (a === SHOUT) { shoutOverHere(); return; }
       const tap = tapOf(hero, a), hint = document.getElementById('gridHint');
       if (tap.do === 'leap') {
         state.pendingAction = 'leap';
@@ -8447,6 +8467,39 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.multiTargets = [];
       renderGame();
     };
+
+    // ANGER: enemies go after whoever they are angriest at. 1 point for every Heart a hero takes from that enemy (2 from
+    // a tank), and 1 from every enemy for each Heart a hero heals. An enemy that gets to attack someone calms down about them.
+    function makeAngry(mon, hero, points) {
+      if (!points || mon.hp <= 0) return;
+      mon.anger = { ...mon.anger, [hero.id]: (mon.anger?.[hero.id] || 0) + points };
+      mon.angerLast = hero.id;   // the latest one wins a tie
+    }
+    function angerFromHealing(hero, hearts) {
+      if (fightIsOn()) state.monsters.forEach(m => makeAngry(m, hero, hearts));
+    }
+    const angerAt = (mon, h) => mon.shoutBy === h.id ? 99 : (mon.anger?.[h.id] || 0);
+    const byAnger = mon => (a, b) => angerAt(mon, b) - angerAt(mon, a) || (b.id === mon.angerLast) - (a.id === mon.angerLast);
+    // Who this enemy is after right now, for the board. Nobody until somebody makes it angry.
+    function madAt(mon) {
+      if (mon.hp <= 0) return null;
+      const h = state.party.filter(o => o.hp > 0 && !o.hidden).sort(byAnger(mon))[0];
+      return h && angerAt(mon, h) ? h : null;
+    }
+    function shoutOverHere() {
+      const heroId = actingHero()?.id;
+      act(() => {
+        const hero = heroOnTurn(heroId);
+        if (!hero || !isTank(hero) || !canUseNow(hero, SHOUT)) return false;
+        markUsed(hero, SHOUT);
+        hero.hidden = false;
+        const foes = state.monsters.filter(m => m.hp > 0);
+        foes.forEach(m => { m.shoutBy = hero.id; });
+        showPose(hero, 'cheer');
+        showEffect({ targetId: hero.id, targetMemberId: hero.memberId, x: hero.x, y: hero.y, style: 'song', label: '📣 OVER HERE!', kind: 'spec', sfx: 'song' });
+        pushStory('gm', `📣 "Over here!" ${hero.name} shouts and waves. ${foes.length > 1 ? 'Every enemy turns' : `${plainName(foes[0])} turns`} around, looking very grumpy!`);
+      });
+    }
 
     window.selectPowerAlly = (allyId) => helpFriends(state.pendingAbility, allyId);
 
@@ -8475,6 +8528,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           if (tap.do === 'heal') {
             const back = Math.min(n, h.maxHp - h.hp);
             h.hp += back;
+            angerFromHealing(hero, back);
             showEffect({ ...spot, style: 'heal', label: `+${back} ❤️`, kind: 'heal', sfx: i ? null : 'heal' }, i * 120);
           } else if (tap.do === 'brace') {
             h.braced = Math.max(h.braced || 0, n);
@@ -8584,6 +8638,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const healed = Math.min(POTION_HEARTS, who.maxHp - who.hp), hearts = `${healed} Heart${healed === 1 ? '' : 's'}`;
       giver.potions -= 1;
       who.hp += healed;
+      angerFromHealing(giver, healed);
       if (wasDown) showPose(giver, 'help', who); else showPose(who, 'potion');
       pushStory('gm', giver.id === who.id
         ? `🧪 ${giver.name} drinks one of Apothecary Susan's Healing Potions and gets ${hearts} back!`
@@ -8591,6 +8646,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const near = withPerk(giver, 'splash') ? state.party.filter(h => h.id !== who.id && h.hp < h.maxHp && dist(h.x, h.y, who.x, who.y) <= 1) : [];
       near.forEach((h, i) => {
         h.hp += 1;
+        angerFromHealing(giver, 1);
         showEffect({ targetId: h.id, targetMemberId: h.memberId, x: h.x, y: h.y, style: 'heal', label: '+1 ❤️', kind: 'heal' }, 150 + i * 120);
       });
       if (near.length) pushStory('gm', `💦 ${withPerk(giver, 'splash').name}! ${near.map(h => h.name).join(' and ')} ${near.length > 1 ? 'get' : 'gets'} 1 Heart too!`);
@@ -9066,7 +9122,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     }
     // Used inside act(): a hero's hit lands, with everything their abilities add to it.
     function landHit(hero, mon, val, { stunOnHit = false, sixAt = 6 } = {}) {
-      const x = mon.x, y = mon.y, real = !mon.isDonut, six = real && val >= sixAt;
+      const x = mon.x, y = mon.y, before = mon.hp, real = !mon.isDonut, six = real && val >= sixAt;
       const sixes = six ? { double: sixPerk(hero, 'sixDouble'), heal: sixPerk(hero, 'sixHeal'), stun: sixPerk(hero, 'sixStun') } : {};
       const spend = a => { if (a.once) markUsed(hero, a); };
       const hearts = sixes.double ? 2 : 1;
@@ -9075,7 +9131,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (hearts > 1) { spend(sixes.double); extra += ` ${sixes.double.icon} ${sixes.double.name.replace(/!$/, '')}! That took 2 Hearts!`; label = 'WOW! -2 ❤️'; }
       if (sixes.heal) {
         healed = state.party.find(a => a.hp < a.maxHp && dist(hero.x, hero.y, a.x, a.y) <= 1) || null;
-        if (healed) { spend(sixes.heal); healed.hp += 1; extra += ` ${sixes.heal.icon} ${sixes.heal.name.toUpperCase()} healed ${healed.name}!`; label = sixes.heal.gear ? label : 'RADIANT! -1 ❤️'; }
+        if (healed) { spend(sixes.heal); healed.hp += 1; angerFromHealing(hero, 1); extra += ` ${sixes.heal.icon} ${sixes.heal.name.toUpperCase()} healed ${healed.name}!`; label = sixes.heal.gear ? label : 'RADIANT! -1 ❤️'; }
       }
       const zap = sixes.stun;
       if (mon.hp > 0 && real && (zap || stunOnHit)) {
@@ -9096,6 +9152,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           extra += ` 🧱 WALL SLAM! ${mon.name} bumps into something and loses 1 more Heart!`; label = 'SLAM! -2 ❤️';
         }
       }
+      makeAngry(mon, hero, (before - mon.hp) * (isTank(hero) ? 2 : 1));
       if (mon.hp === 0 && real) {
         if (withPerk(hero, 'koBonus')) { hero.bonusNextRoll = (hero.bonusNextRoll || 0) + 1; extra += ` ${withPerk(hero, 'koBonus').icon} ${withPerk(hero, 'koBonus').name}: +1 die on ${hero.name}'s next roll!`; }
         const snack = readyPerk(hero, 'koHeal');
@@ -9270,6 +9327,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     function hitBack(hero, mon, a, style) {
       const { x, y } = mon;
       const surprise = hurtMonster(mon), isKo = mon.hp === 0;
+      makeAngry(mon, hero, isTank(hero) ? 2 : 1);
       pushStory('gm', `${a.icon} ${a.name}! ${mon.name} loses 1 Heart${isKo ? " and is KO'd" : ''}!${surprise}`);
       showEffect({ targetId: mon.id, x, y, style, label: isKo ? 'KO! 💥' : '-1 ❤️', kind: isKo ? 'spec' : 'hit', sfx: isKo ? 'ko' : sfxForStyle(style), isKo }, 260);
     }
@@ -9298,6 +9356,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const own = perksOf(target).filter(a => a.armor?.(target, mon));
       const notes = [...(guard ? [`${guard.name}'s ${withPerk(guard, 'guard').name}`] : []), ...own.map(a => a.name)].map(n => ` (${n} +1!)`).join('');
       const braced = target.braced || 0;
+      target.attackedRound = (target.attackedRound || 0) + 1;
+      if (mon.anger?.[target.id]) mon.anger = { ...mon.anger, [target.id]: 0 };   // it got its turn, so it calms down
       const id = `block-${rememberedRandom()}`, roll = rollDicePool(mon.atk);
       state.pendingDefense = {
         id, heroId: target.id, monsterId: mon.id,
@@ -9362,7 +9422,6 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const standing = state.party.filter(h => h.hp > 0);
         const seen = standing.filter(h => !h.hidden);
         const targets = seen.length ? seen : standing;   // if everyone hides, somebody gets found
-        const nearest = () => [...targets].sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y))[0];
         if (!targets.length) break;
         if (has(mon, 'scared') && !mon.fled && mon.hp === 1 && mon.maxHp > 1) {
           mon.fled = true;
@@ -9370,21 +9429,40 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           pushStory('gm', `😱 "Eeek!" ${plainName(mon)} runs away to catch its breath!`);
           continue;
         }
-        walkMonsterToward(mon, nearest());
+        const target = pickTarget(mon, targets);
+        walkMonsterToward(mon, target);
 
         const reach = monsterReach(mon);
-        const inReach = targets.filter(h => canHit(mon, h, reach))
-          .sort((a, b) => dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y));
+        const inReach = attackOrder(mon, targets.filter(h => canHit(mon, h, reach)));
+        if (inReach.includes(target)) inReach.unshift(...inReach.splice(inReach.indexOf(target), 1));
         if (inReach.length) {
           const hits = has(mon, 'breath') || has(mon, 'stomps') ? 2 : 1;
           startAttack(mon, inReach[0], queue, inReach.slice(1, hits).map(h => h.id));
           return;
         }
-        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${nearest().name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${nearest().name}!`);
+        pushStory('gm', mon.isDonut ? `🐱 Donut struts closer to ${target.name}, pretending not to want pets!` : `👾 ${mon.name} scurries closer to ${target.name}!`);
       }
       state.turnPhase = 'hero';
-      state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; h.hidden = false; h.braced = 0; h.bracedPower = false; });
+      state.monsters.forEach(m => { m.shoutBy = null; });
+      state.party.forEach(h => { h.movedThisTurn = false; h.actedThisTurn = false; h.hidden = false; h.braced = 0; h.bracedPower = false; h.attackedRound = 0; });
       state.activeHeroIdx = Math.max(0, state.party.findIndex(h => h.hp > 0));
+    }
+
+    // Used inside act(): who a monster goes for. Of the heroes it can get to this turn, the one it is angriest at
+    // (see ANGER), then whoever has been attacked least this round, then chance. So that nobody is picked on, a hero
+    // who was attacked twice this round is left alone if anyone else is in reach, unless they asked for it with a shout.
+    const MAX_PICKED_ON = 2;
+    function attackOrder(mon, heroes) {
+      const enough = h => mon.shoutBy !== h.id && (h.attackedRound || 0) >= MAX_PICKED_ON;
+      return heroes.map(h => ({ h, luck: rememberedRandom() }))
+        .sort((a, b) => enough(a.h) - enough(b.h) || byAnger(mon)(a.h, b.h) || (a.h.attackedRound || 0) - (b.h.attackedRound || 0) || a.luck - b.luck)
+        .map(o => o.h);
+    }
+    function pickTarget(mon, heroes) {
+      const reach = monsterReach(mon), stops = monsterStops(mon);
+      const canGet = heroes.filter(h => canHit(mon, h, reach) || stops.some(p => canHit(p, h, reach)));
+      if (canGet.length) return attackOrder(mon, canGet)[0];
+      return [...heroes].sort((a, b) => byAnger(mon)(a, b) || dist(mon.x, mon.y, a.x, a.y) - dist(mon.x, mon.y, b.x, b.y))[0];
     }
 
     // Where a monster could stop this turn, and how many steps away each square is.
@@ -9598,7 +9676,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       modal.classList.toggle('flex', ok);
       if (!ok) return;
 
-      const learning = w.mode === 'learn', known = abilitiesOf(hero);
+      const learning = w.mode === 'learn', known = learning ? abilitiesOf(hero) : powersOf(hero);
       if (w.mode === 'stat') { renderStatChoices(hero); return; }
       if (w.mode === 'skill') { renderSkillPlay(hero); return; }
       document.getElementById('abilityTitle').textContent = learning ? `🌟 ${hero.name}, pick a new ability!` : `✨ ${hero.name}, pick a Cool Power!`;
@@ -9853,7 +9931,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
             ${hero.bonusNextRoll ? `<p class="text-xs font-extrabold text-purple-700">🎵 Bonus: +${hero.bonusNextRoll} dice on your next roll!</p>` : ''}
             ${heroStatus(hero).map(t => `<p class="text-xs font-extrabold text-purple-700">${t}</p>`).join('')}
             ${hero.pet ? `<p class="text-xs font-bold text-emerald-700">🐾 ${hero.pet}: turns 1 blocked attack per room into a hit${hero.petUsed ? ' (resting now)' : ''}</p>` : ''}
-            ${abilitiesOf(hero).map(a => `<p class="text-xs text-amber-900">${a.icon} <strong>${a.name}:</strong> ${abilityText(hero.memberId, hero.classId, a)}${a.once ? (isReady(hero, a) ? ' Once in each room.' : ' (used in this room)') : ''}${hasPowerDie(hero.classId, a) ? ` <span class="font-bold text-indigo-800">${powerDieReady(hero, a) ? powerDieNote(hero, a) : '🔷 Power Die used in this room'}.</span>` : ''}</p>`).join('')}
+            ${powersOf(hero).map(a => `<p class="text-xs text-amber-900">${a.icon} <strong>${a.name}:</strong> ${abilityText(hero.memberId, hero.classId, a)}${a.once ? (isReady(hero, a) ? ' Once in each room.' : ' (used in this room)') : ''}${hasPowerDie(hero.classId, a) ? ` <span class="font-bold text-indigo-800">${powerDieReady(hero, a) ? powerDieNote(hero, a) : '🔷 Power Die used in this room'}.</span>` : ''}</p>`).join('')}
             ${gearPowersOf(hero).map(a => `<p class="text-xs text-sky-950">${a.icon} <strong>${a.name}:</strong> ${a.desc}${a.once && !isReady(hero, a) ? ' (used in this room)' : ''}</p>`).join('')}
           </div>
         </div>
