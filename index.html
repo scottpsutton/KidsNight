@@ -140,6 +140,35 @@
     @media (max-width: 480px) {   /* phones: crop the scenery so the squares stay big enough to tap */
       #tacticalGrid.has-art { padding: 1.923%; background-size: 112.98% 117.09%; }
     }
+    /* The boss's treasure chest: the lid tips back, then the prize pops up. --t is how long until it opens (below zero: already open) */
+    .chest { position: relative; width: 100%; pointer-events: none; }
+    .chest svg { display: block; width: 104%; margin: -14% -2% 0; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.5)); }
+    .chest .lid-down, .chest .lid-up { transform-box: fill-box; transform-origin: 50% 100%; }
+    .chest .lid-down { transform-origin: 50% 0; }
+    .chest.is-open .lid-down { display: none; }
+    .chest:not(.is-open) .lid-up { display: none; }
+    .chest-prize {
+      position: absolute; left: 50%; bottom: 80%; z-index: 25; translate: -50% 0; font-size: 26px; line-height: 1;
+      filter: drop-shadow(0 0 5px #fde047) drop-shadow(0 0 2px #fff);
+    }
+    .chest-name {
+      position: absolute; left: 50%; bottom: -4%; z-index: 25; translate: -50% 0; padding: 1px 5px; border-radius: 5px; white-space: nowrap;
+      background: #fde68a; color: #451a03; font-size: 9px; font-weight: 800; line-height: 1.1;
+    }
+    .chest-name i { font-style: normal; }
+    @media (max-width: 500px) { .chest-prize { font-size: 17px; } .chest-name { font-size: 8px; padding: 1px 3px; } .chest-name i { display: none; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .chest.is-opening .lid-down { display: inline; animation: chest-lid-down 0.18s ease-in var(--t) both; }
+      .chest.is-opening .lid-up { animation: chest-lid-up 0.32s cubic-bezier(0.3, 1.6, 0.6, 1) calc(var(--t) + 0.18s) both; }
+      .chest.is-opening svg { animation: chest-rattle 0.5s linear calc(var(--t) - 0.5s) both; }
+      .chest.is-opening .chest-prize { animation: chest-prize 0.8s cubic-bezier(0.3, 1.4, 0.6, 1) calc(var(--t) + 0.3s) both; }
+      .chest.is-opening .chest-name { animation: chest-fade 0.3s linear calc(var(--t) + 0.8s) both; }
+    }
+    @keyframes chest-rattle { 0%, 100% { rotate: 0deg; } 20%, 60% { rotate: -5deg; } 40%, 80% { rotate: 5deg; } }
+    @keyframes chest-lid-down { from { transform: scaleY(1); } 99% { visibility: visible; } to { transform: scaleY(0.1); visibility: hidden; } }
+    @keyframes chest-lid-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes chest-prize { from { opacity: 0; transform: translateY(90%) scale(0.2) rotate(-200deg); } to { opacity: 1; transform: none; } }
+    @keyframes chest-fade { from { opacity: 0; } to { opacity: 1; } }
     .cell-move-highlight {
       background-color: rgba(59, 130, 246, 0.28) !important;
       box-shadow: inset 0 0 0 2px #2563eb;
@@ -1751,6 +1780,7 @@
         actionFx = { list: [], kos: [], rolls, next: 0 };
         try {
           if (change() === false) return false;
+          openBossChest();
           state.recentActs = [...state.recentActs, actId].slice(-20);
           if (actionFx.list.length || actionFx.kos.length) {
             state.lastEffect = {
@@ -2158,8 +2188,25 @@
         const hero = nextGearHero(state.party, last, rememberedRandom);
         const g = { id: `ep${ep + 1}`, n: last + 1, win, ...makeGear(hero, ep, rememberedRandom) };
         getGear(hero, g);
-        pushStory('gm', `🎁 ${bossOf(ep)} dropped something shiny! ${hero.name} gets the ${g.name}. ${gearText(g)}`);
+        pushStory('gm', `🎁 ${ep === episode ? `${bossOf(ep)} is ${ep === EPISODES.length - 1 ? 'purring' : 'beaten'}, and the treasure chest pops open!` : `${bossOf(ep)} left something shiny!`} ${hero.name} gets the ${g.name}. ${gearText(g)}`);
       }
+    }
+    // THE TREASURE CHEST: it stands behind the boss of every episode, and opens the moment that boss is beaten.
+    // It is as solid as a barrel, but low enough to attack over. Its gear carries CHEST_WIN until the episode is won.
+    // When an episode is played again, the chest is already open and empty.
+    const CHEST_AT = [7, 2];   // every boss starts the fight right beside it; the self-test checks that
+    const CHEST_WIN = 'chest';
+    const bossRooms = [];
+    function isBossRoom() {
+      const ep = state.episodeIndex;
+      return state.encounterIndex === (bossRooms[ep] ??= buildEpisodeEncounters(ep).length - 1);
+    }
+    const isChest = (x, y) => x === CHEST_AT[0] && y === CHEST_AT[1] && isBossRoom();
+    const chestGear = () => allGear().find(g => g.id === `ep${state.episodeIndex + 1}`);
+    // Runs after every action, inside act(), so it does not matter who or what beat the boss
+    function openBossChest() {
+      if (!state.started || state.inStoryPrologue || !isBossRoom() || chestGear()) return;
+      if (state.monsters.some(m => m.isBoss && m.hp <= 0)) dropBossGear(state.episodeIndex, CHEST_WIN);
     }
     const bossOf = ep => ep === EPISODES.length - 1 ? 'Donut' : plainName(buildEpisodeEncounters(ep).flatMap(e => e.monsters).find(m => m.isBoss));
 
@@ -2180,7 +2227,7 @@
       const drops = state.party.flatMap(h => (h.gear || []).filter(g => g.win === win.id).map(g => ({ h, g }))).sort((a, b) => a.g.n - b.g.n);
       box.classList.toggle('hidden', !drops.length);
       box.innerHTML = !drops.length ? '' : `
-        <h4 class="text-base font-bold text-amber-950 text-center">🎁 ${drops.length > 1 ? 'Boss treasure!' : `${bossOf(win.episode)} dropped some gear!`}</h4>
+        <h4 class="text-base font-bold text-amber-950 text-center">🎁 ${drops.length > 1 ? 'Boss treasure!' : `Inside ${bossOf(win.episode)}'s treasure chest!`}</h4>
         ${drops.map(({ h, g }) => gearCard(g, `<button onclick="openGearModal('${h.id}')" class="px-3 py-2 rounded-lg btn-blue text-white text-xs font-bold">🎒 See ${h.name}'s gear</button>`, `For ${h.name} the ${h.className}!`)).join('')}`;
     }
 
@@ -7688,7 +7735,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     function isWall(x, y) { return state.walls.some(w => w[0] === x && w[1] === y); }
     function isObstacle(x, y) { return state.obstacles.some(o => o[0] === x && o[1] === y); }
     function isWater(x, y) { return inRoomList(ROOM_WATER, x, y); }
-    function isBlockedTerrain(x, y) { return isWall(x, y) || isObstacle(x, y) || isWater(x, y); }
+    function isBlockedTerrain(x, y) { return isWall(x, y) || isObstacle(x, y) || isWater(x, y) || isChest(x, y); }
     // Walls and tall things stop attacks as well as feet
     function isTall(x, y) { return (isWall(x, y) || isObstacle(x, y)) && !inRoomList(ROOM_LOW, x, y); }
     // Nobody squeezes diagonally between two tall things, or hops diagonally over a stream
@@ -7817,6 +7864,66 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
     }
 
+    let chestSeen = { room: '', open: false }, chestOpensAt = -Infinity;
+    function renderChest() {
+      const g = chestGear(), open = !!g, now = performance.now();
+      if (chestSeen.room === lastBoardKey && open && !chestSeen.open) {   // it opens while this device is watching
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const wait = calm ? 0 : 1100 + koDelayMs, room = lastBoardKey, owner = chestOwner(g);
+        chestOpensAt = now + wait;
+        setTimeout(() => {
+          if (state.viewMode !== 'game' || lastBoardKey !== room) return;
+          playRetroSfx('song');
+          if (owner) showToast(`🎁 ${owner.name} gets the ${g.name}!`);
+        }, wait + 200);
+      } else if (chestSeen.room !== lastBoardKey) chestOpensAt = -Infinity;
+      chestSeen = { room: lastBoardKey, open };
+      // The prize floats over the chest until the family moves on
+      const prize = open && [CHEST_WIN, state.victory?.id].includes(g.win) ? g : null, owner = prize && chestOwner(prize);
+      const opening = open && now < chestOpensAt + 2000;
+      return `
+        <div class="chest ${open ? 'is-open' : ''} ${opening ? 'is-opening' : ''}" style="--t:${opening ? Math.round(chestOpensAt - now) : 0}ms">
+          ${CHEST_SVG}
+          ${prize ? `<span class="chest-prize">${prize.icon}</span>` : ''}
+          ${owner ? `<span class="chest-name"><i>For </i>${owner.name}!</span>` : ''}
+        </div>`;
+    }
+    const chestOwner = g => state.party.find(h => (h.gear || []).some(o => o.id === g.id));
+    const CHEST_SVG = `
+      <svg viewBox="0 0 100 92" aria-hidden="true">
+        <defs>
+          <linearGradient id="chWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8692c"/><stop offset="1" stop-color="#6b3410"/></linearGradient>
+          <linearGradient id="chLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a43"/><stop offset="1" stop-color="#8f4a1b"/></linearGradient>
+          <linearGradient id="chGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="0.5" stop-color="#f2b632"/><stop offset="1" stop-color="#b87412"/></linearGradient>
+          <radialGradient id="chGlow" cx="0.5" cy="0.75" r="0.6"><stop offset="0" stop-color="#fff7c2" stop-opacity="0.95"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="50" cy="86" rx="44" ry="6" fill="#000" opacity="0.28"/>
+        <g class="lid-up" stroke="#3b1c08" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M10 48 L14 16 Q50 4 86 16 L90 48 Z" fill="url(#chLid)"/>
+          <path d="M17 47 L20 21 Q50 11 80 21 L83 47 Z" fill="#4a2008" stroke-width="1.5"/>
+          <path d="M23 13.5 L31 11.5 L29 48 L19 48 Z M77 13.5 L69 11.5 L71 48 L81 48 Z" fill="url(#chGold)" stroke-width="1.5"/>
+          <ellipse cx="50" cy="38" rx="46" ry="34" fill="url(#chGlow)" stroke="none"/>
+          <path d="M12 50 Q20 38 31 41 Q40 32 50 37 Q61 31 70 40 Q82 38 88 50 Z" fill="url(#chGold)" stroke="#a5640c" stroke-width="1.5"/>
+          <g fill="#ffe99a" stroke="#b87412" stroke-width="1"><circle cx="27" cy="46" r="4.5"/><circle cx="42" cy="43" r="4.5"/><circle cx="60" cy="44" r="4.5"/><circle cx="75" cy="46" r="4.5"/></g>
+          <path d="M50 38 L55 43 L50 49 L45 43 Z" fill="#e0476b" stroke="#8c1d3a" stroke-width="1"/>
+          <path d="M34 39 L38 43 L34 47 L30 43 Z" fill="#4aa8e8" stroke="#1b5b91" stroke-width="1"/>
+        </g>
+        <g stroke="#3b1c08" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M9 48 H91 L88 83 Q50 88 12 83 Z" fill="url(#chWood)"/>
+          <path d="M11 60 Q50 63.500 89 60 M12 71.500 Q50 75.500 88 71.500" fill="none" stroke-width="1.5" opacity="0.65"/>
+          <path d="M19 48 H29 L30 85.300 L21 84.400 Z M81 48 H71 L70 85.300 L79 84.400 Z" fill="url(#chGold)" stroke-width="1.5"/>
+          <path d="M7 45 H93 V52 H7 Z" fill="url(#chGold)" stroke-width="2"/>
+        </g>
+        <g class="lid-down" stroke="#3b1c08" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M8 47 Q8 18 26 15 Q50 11 74 15 Q92 18 92 47 Z" fill="url(#chLid)"/>
+          <path d="M10 35 Q50 31 90 35 M15 25 Q50 20 85 25" fill="none" stroke-width="1.5" opacity="0.55"/>
+          <path d="M19 47 Q18 24 27 14.800 L36 13.700 Q28 24 29 47 Z M81 47 Q82 24 73 14.800 L64 13.700 Q72 24 71 47 Z" fill="url(#chGold)" stroke-width="1.5"/>
+          <path d="M7 42 H93 V49 H7 Z" fill="url(#chGold)" stroke-width="2"/>
+          <path d="M41 40 H59 V56 Q59 63 50 64 Q41 63 41 56 Z" fill="url(#chGold)" stroke-width="2"/>
+          <path d="M50 47 a3.800 3.800 0 0 1 2 7 l1.200 5 h-6.400 l1.200 -5 a3.800 3.800 0 0 1 2 -7 Z" fill="#3b1c08" stroke="none"/>
+        </g>
+      </svg>`;
+
     function renderTacticalGrid() {
       const grid = document.getElementById('tacticalGrid');
       const before = captureTokenPositions(grid);
@@ -7906,6 +8013,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
                 </div>
               `;
             }
+          } else if (isChest(x, y)) {
+            inner = renderChest();
           } else if (obs) {
             inner = art ? '' : `<span class="text-base sm:text-lg">🛢️</span>`;
           } else if (water) {
@@ -9074,7 +9183,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           text: `${state.party.map(h => h.name).join(', ')} triumphed in ${ep.title}! ${ep.clue || ''}`
         });
         state.party.forEach(h => { h.lastUpgrade = null; });
-        dropBossGear(episode, state.victory.id);
+        dropBossGear(episode, CHEST_WIN);   // only if the chest has not opened yet
+        allGear().forEach(g => { if (g.win === CHEST_WIN) g.win = state.victory.id; });
       });
       hiddenVictory = null;
       syncVictoryModal();
@@ -9879,6 +9989,27 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           if (who.some(c => water.includes(c.join()))) wet.push(`Ep ${ep + 1} room ${room + 1}`);
         }));
         return wet.join('; ');
+      });
+      check('Every boss has a treasure chest right behind it, and it traps nobody', () => {
+        const bad = [];
+        EPISODES.forEach((_, ep) => {
+          const encs = buildEpisodeEncounters(ep), enc = encs.at(-1), boss = enc.monsters.find(m => m.isBoss), [cx, cy] = CHEST_AT;
+          const water = ROOM_WATER[`${ep + 1}-${encs.length}`] || [];
+          const solid = new Set([...enc.walls, ...enc.obstacles, ...water].map(c => c.join()));
+          if (!boss || boss.y !== cy || boss.x !== cx - 1) bad.push(`Ep ${ep + 1}: the boss is not in front of it`);
+          if (solid.has(CHEST_AT.join()) || [...enc.monsters, enc.extra, ...enc.heroSpawns.map(([x, y]) => ({ x, y }))].some(m => m && m.x === cx && m.y === cy)) bad.push(`Ep ${ep + 1}: something is in its place`);
+          solid.add(CHEST_AT.join());
+          const seen = new Set([enc.heroSpawns[0].join()]), queue = [enc.heroSpawns[0]];
+          while (queue.length) {
+            const [x, y] = queue.pop();
+            [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].forEach(c => {
+              if (c[0] < 0 || c[1] < 0 || c[0] >= enc.cols || c[1] >= enc.rows || solid.has(c.join()) || seen.has(c.join())) return;
+              seen.add(c.join()); queue.push(c);
+            });
+          }
+          if (seen.size + solid.size !== enc.cols * enc.rows) bad.push(`Ep ${ep + 1}: a square is cut off`);
+        });
+        return bad.join('; ');
       });
       check('Every monster in every room has a painted picture', () => {
         const missing = new Set();
