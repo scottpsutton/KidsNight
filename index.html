@@ -8317,21 +8317,23 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
     };
 
+    const POTION_HEARTS = 2;
     // Used inside act()
     function drinkPotion(giver, who) {
       const wasDown = who.hp <= 0;
+      const healed = Math.min(POTION_HEARTS, who.maxHp - who.hp), hearts = `${healed} Heart${healed === 1 ? '' : 's'}`;
       giver.potions -= 1;
-      who.hp = who.maxHp;
+      who.hp += healed;
       pushStory('gm', giver.id === who.id
-        ? `🧪 ${giver.name} drinks one of Apothecary Susan's Healing Potions and pops right back to full Hearts!`
-        : `🧪 ${giver.name} shares a Healing Potion with ${who.name}, who ${wasDown ? 'hops back up' : 'pops right back'} to full Hearts!`);
+        ? `🧪 ${giver.name} drinks one of Apothecary Susan's Healing Potions and gets ${hearts} back!`
+        : `🧪 ${giver.name} shares a Healing Potion with ${who.name}, who ${wasDown ? `hops back up with ${hearts}` : `gets ${hearts} back`}!`);
       const near = withPerk(giver, 'splash') ? state.party.filter(h => h.id !== who.id && h.hp < h.maxHp && dist(h.x, h.y, who.x, who.y) <= 1) : [];
       near.forEach((h, i) => {
         h.hp += 1;
         showEffect({ targetId: h.id, targetMemberId: h.memberId, x: h.x, y: h.y, style: 'heal', label: '+1 ❤️', kind: 'heal' }, 150 + i * 120);
       });
       if (near.length) pushStory('gm', `💦 ${withPerk(giver, 'splash').name}! ${near.map(h => h.name).join(' and ')} ${near.length > 1 ? 'get' : 'gets'} 1 Heart too!`);
-      showEffect({ targetId: who.id, targetMemberId: who.memberId, x: who.x, y: who.y, style: 'heal', label: 'FULL ❤️!', kind: 'heal', sfx: 'heal' });
+      showEffect({ targetId: who.id, targetMemberId: who.memberId, x: who.x, y: who.y, style: 'heal', label: `+${healed} ❤️`, kind: 'heal', sfx: 'heal' });
     }
 
     // -----------------------------------------------------------------------
