@@ -126,6 +126,7 @@
     .from-card.pose-ko .hero-art { transform-origin: 50% 50%; transform: translateY(31%) rotate(-90deg); }
     .from-card.pose-ko::after { content: '💫'; position: absolute; left: 2%; top: 38%; font-size: 1em; line-height: 1; }
     #tacticalGrid .pose-cast .hero-art { filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 3px #a5f3fc); }
+    #diceModal > div { max-height: calc(100dvh - 16px); overflow-y: auto; }   /* a phone held sideways */
     #tacticalGrid .pose-dash + .hero-plate { visibility: hidden; }   /* it would cover the running legs */
     @media (prefers-reduced-motion: no-preference) {
       .pose-attack .hero-art { animation: pose-lunge 0.4s ease-out; }
@@ -147,6 +148,7 @@
     .chest .chest-shut { position: absolute; left: 0; bottom: 0; visibility: hidden; }
     /* Golden rays turn slowly behind the closed chest. Only `rotate` and `opacity` change, so iPads do not have to redraw it.
        --spin keeps them turning smoothly although the board is rebuilt after every tap. */
+    #gameView { overflow-x: clip; }         /* the chest stands at the edge: its glow must not make the page slide sideways */
     #tacticalGrid { isolation: isolate; }   /* the glow (z-index -1) lies on the floor, under heroes and monsters */
     .chest-rays, .chest-rays i { position: absolute; display: block; }
     .chest-rays { left: -52%; right: -52%; top: 50%; aspect-ratio: 1; margin-top: -92%; z-index: -1; }
@@ -2266,14 +2268,17 @@
     // THE LOOT SCREEN: opens on every device once the boss's room is clear. A grown-up or the Table Board
     // gives each piece to a hero it fits. "Decide later" only closes it on that device; tapping the chest,
     // or the button on the trophy screen, brings it back.
-    let lootPutOff = '', lootTimer = 0;
+    let lootPutOff = '', lootTimer = 0, lootSince = -Infinity;
     const lootFor = g => { const fit = state.party.filter(h => gearFits(h, g)); return fit.length ? fit : state.party; };   // nobody fits after a change of class: anyone may carry it
     window.openLootModal = () => { lootPutOff = ''; syncLootModal(); };
     window.closeLootModal = () => { lootPutOff = state.loot[0]?.id || ''; syncLootModal(); };
     function syncLootModal() {
       const modal = document.getElementById('lootModal'), g = state.loot[0];
       let show = !!g && state.started && !state.inStoryPrologue && !fightIsOn() && state.party.length > 0 && g.id !== lootPutOff && ['game', 'ipad'].includes(state.viewMode);
-      const wait = state.viewMode === 'game' ? Math.max(chestOpensAt + 1700 - performance.now(), dyingIds.size ? 900 : 0) : 0;   // let the chest open first
+      if (!g) { lootPutOff = ''; lootSince = -Infinity; }   // a new campaign starts with a new ep1 piece
+      else if (lootSince < 0) lootSince = performance.now();
+      const wait = Math.max((state.viewMode === 'game' ? chestOpensAt + 1700 : lootSince + 2900) - performance.now(),   // let the chest open first,
+        state.viewMode === 'game' && dyingIds.size ? 900 : 0);                                                         // on the big screen if this is a hero card
       clearTimeout(lootTimer);
       if (show && wait > 0) { show = false; lootTimer = setTimeout(syncLootModal, wait + 30); }
       modal.classList.toggle('hidden', !show);
@@ -5545,7 +5550,7 @@
       const kept = (now, oldMax, newMax) => Math.max(0, Math.min(newMax, newMax - (oldMax - now)));
       hero.hp = before ? kept(before.hp, before.maxHp, hero.maxHp) : hero.maxHp;
       if (before && before.hp > 0) hero.hp = Math.max(1, hero.hp);
-      hero.potions = before ? Math.min(before.potions, hero.maxPotions) : hero.maxPotions;
+      hero.potions = before ? Math.min(before.potions, startPotions(hero)) : startPotions(hero);
       if (!inParty && state.monsters.length) {   // joining in the middle of a room
         for (let i = 0; i < state.gridCols * state.gridRows; i++) {
           const x = Math.floor(i / state.gridRows), y = i % state.gridRows;
@@ -7727,7 +7732,11 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const ep = EPISODES[state.episodeIndex];
       const encs = buildEpisodeEncounters(state.episodeIndex);
       const enc = encs[state.encounterIndex] || encs[0];
-      if (isEpisodeStart) state.victory = null;
+      if (isEpisodeStart) {
+        state.victory = null;
+        // A chest from an episode the family left early does not belong on this episode's trophy
+        allGear().forEach(g => { if (g.win === CHEST_WIN && g.id !== `ep${state.episodeIndex + 1}`) g.win = null; });
+      }
       state.roomFlags = {};
 
       state.gridCols = enc.cols;
