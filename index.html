@@ -497,12 +497,12 @@
       #actionButtons button { padding: 9px 4px; font-size: 13px; white-space: nowrap; }
       #monsterTricks { max-height: 5.6em; overflow-y: auto; }
       #partyCard { grid-area: party; padding: 6px; }
-      #partyStrip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      #partyStrip { grid-template-columns: repeat(var(--party-cols, 4), minmax(0, 1fr)); gap: 6px; }
       #partyStrip > div { padding: 5px; gap: 5px; align-items: flex-start; }
       #partyStrip .party-art { width: 42px; height: 42px; }
       #partyStrip .party-class, #partyStrip .stat-word { display: none; }
       #partyStrip .text-xs { letter-spacing: -1px; }
-      #monsterStrip { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 5px; }
+      #monsterStrip { grid-template-columns: repeat(auto-fit, minmax(var(--foe-width, 105px), 1fr)); gap: 5px; }
       #monsterStrip > div { padding: 3px 5px; gap: 4px; }
       #monsterStrip .monster-art { width: 34px; height: 34px; }
       body.in-fight main { padding-top: 8px; padding-bottom: 8px; max-width: 1700px; }
@@ -517,6 +517,12 @@
     @media (min-width: 1000px) and (max-width: 1250px) {
       #partyStrip .party-art { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 999px; }
       #partyStrip .party-hearts { max-width: calc(100% - 32px); }   /* stop before the round portrait */
+    }
+    @media (min-width: 1000px) and (orientation: landscape) {   /* five or six heroes: the portrait moves to the bottom corner, so names fit */
+      #partyStrip.is-crowd .party-art { position: absolute; top: auto; bottom: 4px; right: 4px; width: 30px; height: 30px; border-radius: 999px; }
+      #partyStrip.is-crowd .party-hearts { max-width: 100%; }
+      #partyStrip.is-crowd .text-sm { letter-spacing: -0.3px; }
+      #partyStrip.is-crowd > div { padding-bottom: 10px; }
     }
     /* The family treasure shelf: wooden planks under each row of keepsakes */
     #shelfRows {
@@ -555,7 +561,7 @@
     }
   </style>
   <!-- Styles built ahead of time so iPads do not have to. After changing classes run: sh tools/build-css.sh -->
-  <style id="tailwind:start">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.invisible{visibility:hidden}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-2{right:.5rem}.top-0{top:0}.top-2{top:.5rem}.z-30{z-index:30}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.m-3{margin:.75rem}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:.5rem;margin-bottom:.5rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-2{margin-left:.5rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-20{height:5rem}.h-24{height:6rem}.h-28{height:7rem}.h-40{height:10rem}.h-48{height:12rem}.h-56{height:14rem}.h-auto{height:auto}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92dvh\]{max-height:92dvh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.min-h-\[340px\]{min-height:340px}.min-h-\[44px\]{min-height:44px}.min-h-\[52px\]{min-height:52px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-32{width:8rem}.w-36{width:9rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-shrink{flex-shrink:1}.flex-shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/80{border-color:rgba(252,211,77,.8)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-amber-600\/60{border-color:rgba(217,119,6,.6)}.border-amber-600\/70{border-color:rgba(217,119,6,.7)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.border-amber-800\/40{border-color:rgba(146,64,14,.4)}.border-amber-800\/50{border-color:rgba(146,64,14,.5)}.border-amber-900\/20{border-color:rgba(120,53,15,.2)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-emerald-900{--tw-border-opacity:1;border-color:rgb(6 78 59/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-400{--tw-border-opacity:1;border-color:rgb(244 114 182/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.border-purple-700{--tw-border-opacity:1;border-color:rgb(126 34 206/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.border-stone-400{--tw-border-opacity:1;border-color:rgb(168 162 158/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-100\/70{background-color:hsla(48,96%,89%,.7)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-200\/90{background-color:hsla(48,97%,77%,.9)}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/90{background-color:rgba(255,251,235,.9)}.bg-amber-800{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15/var(--tw-bg-opacity,1))}.bg-amber-900\/20{background-color:rgba(120,53,15,.2)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/65{background-color:rgba(0,0,0,.65)}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/90{background-color:rgba(236,253,245,.9)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-200{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.object-top{-o-object-position:top;object-position:top}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300\/90{color:rgba(252,211,77,.9)}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-800\/75{color:rgba(146,64,14,.75)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-900\/80{color:rgba(120,53,15,.8)}.text-amber-900\/90{color:rgba(120,53,15,.9)}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-40{opacity:.4}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.grayscale{--tw-grayscale:grayscale(100%)}.grayscale,.sepia{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.sepia{--tw-sepia:sepia(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.hover\:border-amber-700:hover{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.hover\:border-purple-500:hover{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254/var(--tw-bg-opacity,1))}.hover\:bg-pink-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-300:hover{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.hover\:bg-stone-300:hover{--tw-bg-opacity:1;background-color:rgb(214 211 209/var(--tw-bg-opacity,1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.focus\:border-amber-700:focus{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:max-h-72{max-height:18rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:justify-start{justify-content:flex-start}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}}</style><!-- tailwind:end -->
+  <style id="tailwind:start">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.invisible{visibility:hidden}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-2{right:.5rem}.top-0{top:0}.top-2{top:.5rem}.isolate{isolation:isolate}.z-30{z-index:30}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.m-3{margin:.75rem}.mx-auto{margin-left:auto;margin-right:auto}.my-0\.5{margin-top:.125rem;margin-bottom:.125rem}.my-2{margin-top:.5rem;margin-bottom:.5rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-2{margin-left:.5rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-20{height:5rem}.h-24{height:6rem}.h-28{height:7rem}.h-40{height:10rem}.h-48{height:12rem}.h-56{height:14rem}.h-auto{height:auto}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92dvh\]{max-height:92dvh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.min-h-\[340px\]{min-height:340px}.min-h-\[44px\]{min-height:44px}.min-h-\[52px\]{min-height:52px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-32{width:8rem}.w-36{width:9rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-shrink{flex-shrink:1}.flex-shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/80{border-color:rgba(252,211,77,.8)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-amber-600\/60{border-color:rgba(217,119,6,.6)}.border-amber-600\/70{border-color:rgba(217,119,6,.7)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.border-amber-800\/40{border-color:rgba(146,64,14,.4)}.border-amber-800\/50{border-color:rgba(146,64,14,.5)}.border-amber-900\/20{border-color:rgba(120,53,15,.2)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-emerald-900{--tw-border-opacity:1;border-color:rgb(6 78 59/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-400{--tw-border-opacity:1;border-color:rgb(244 114 182/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.border-purple-700{--tw-border-opacity:1;border-color:rgb(126 34 206/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.border-stone-400{--tw-border-opacity:1;border-color:rgb(168 162 158/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-100\/70{background-color:hsla(48,96%,89%,.7)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-200\/90{background-color:hsla(48,97%,77%,.9)}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/90{background-color:rgba(255,251,235,.9)}.bg-amber-800{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15/var(--tw-bg-opacity,1))}.bg-amber-900\/20{background-color:rgba(120,53,15,.2)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/65{background-color:rgba(0,0,0,.65)}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/90{background-color:rgba(236,253,245,.9)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-200{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.object-top{-o-object-position:top;object-position:top}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300\/90{color:rgba(252,211,77,.9)}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-800\/75{color:rgba(146,64,14,.75)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-900\/80{color:rgba(120,53,15,.8)}.text-amber-900\/90{color:rgba(120,53,15,.9)}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-40{opacity:.4}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.grayscale{--tw-grayscale:grayscale(100%)}.grayscale,.sepia{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.sepia{--tw-sepia:sepia(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.hover\:border-amber-700:hover{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.hover\:border-purple-500:hover{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254/var(--tw-bg-opacity,1))}.hover\:bg-pink-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-300:hover{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.hover\:bg-stone-300:hover{--tw-bg-opacity:1;background-color:rgb(214 211 209/var(--tw-bg-opacity,1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.focus\:border-amber-700:focus{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:max-h-72{max-height:18rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:justify-start{justify-content:flex-start}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}}</style><!-- tailwind:end -->
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -686,8 +692,8 @@
       <div class="parchment-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-lg font-bold text-amber-950">3. Your Party (<span id="partyCountLabel">0</span>/4 Heroes)</h3>
-            <p class="text-xs text-amber-800">Add 1 to 4 family members, pick your starting episode, and let the story begin!</p>
+            <h3 class="text-lg font-bold text-amber-950">3. Your Party (<span id="partyCountLabel">0</span>/<span id="partyMaxLabel">4</span> Heroes)</h3>
+            <p class="text-xs text-amber-800">Add 1 to <span id="partyMaxWord">4</span> family members, pick your starting episode, and let the story begin!</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="episodeSelect" class="text-xs font-bold text-amber-900">Start Episode:</label>
@@ -1104,26 +1110,21 @@
         <button onclick="closeRoomModal()" class="px-2.5 py-1 rounded-lg bg-stone-200 font-bold text-xs">✖</button>
       </div>
       <p class="text-sm text-amber-900">
-        Keep Daddy's laptop on the <strong>Table Board</strong> and open this page on Jack, Kate, or Mommy's iPad with the same Room Code!
+        Keep the laptop on the <strong>Table Board</strong> and open this page on <span id="roomPlayerNames">everyone</span>'s iPad with the same Room Code!
       </p>
       <div class="space-y-2">
         <label class="text-xs font-extrabold uppercase text-amber-800">Family Room Code</label>
         <div class="flex gap-2">
-          <input id="roomCodeInput" type="text" value="VALE-01" class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 font-extrabold uppercase text-amber-950" />
+          <input id="roomCodeInput" type="text" value="" class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 font-extrabold uppercase text-amber-950" />
           <button onclick="applyRoomCode()" class="btn-wood text-white font-bold px-4 py-2 rounded-xl text-sm">Connect</button>
         </div>
       </div>
       <p id="syncStatusText" class="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-2"></p>
       <div class="space-y-2 pt-2 border-t border-amber-300">
         <p class="text-xs font-extrabold uppercase text-amber-800">Who is using this device?</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="joinAsIpadPlayer('Jack')" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-400 font-bold text-sm text-sky-950">📱 Jack's iPad</button>
-          <button onclick="joinAsIpadPlayer('Kate')" class="px-3 py-2 rounded-xl bg-pink-100 hover:bg-pink-200 border border-pink-400 font-bold text-sm text-pink-950">📱 Kate's iPad</button>
-          <button onclick="joinAsIpadPlayer('Mommy')" class="px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-400 font-bold text-sm text-purple-950">📱 Mommy's iPad</button>
-          <button onclick="joinAsIpadPlayer('Daddy')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-sm text-amber-950">📱 Daddy's iPad</button>
-        </div>
+        <div id="roomPlayerButtons" class="grid grid-cols-2 gap-2"></div>
         <button onclick="useAsTableBoard()" class="w-full px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-400 font-bold text-sm text-stone-900">🖥️ Shared Table Board (laptop or TV)</button>
-        <p class="text-xs font-semibold text-amber-900">Jack and Kate play their own hero. Mommy, Daddy and the Table Board can play anyone.</p>
+        <p id="roomPlayerRules" class="text-xs font-semibold text-amber-900"></p>
       </div>
       <div class="pt-2 border-t border-amber-300">
         <button onclick="closeRoomModal(); openInviteModal()" class="w-full px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-xs text-amber-950">
@@ -1379,6 +1380,66 @@
   <!-- ===================================================================== -->
   <script type="module">
     // -----------------------------------------------------------------------
+    // 0. WHOSE GAME IS THIS? Every family plays the same story and gets the same fixes, but has its
+    //    own heroes, animals and saved games. The address says which: ?family=jimmy (the short address
+    //    /KidsNight/jimmy/ leads there). Without it, this is the first family's game.
+    //    This page is public: first names only, and never a photo.
+    // -----------------------------------------------------------------------
+    const FAMILIES = {
+      home: {
+        members: [
+          { id: 'Jack',  name: 'Jack',  hair: '#8b5e3c', hairStyle: 'boy-short',    skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Kate',  name: 'Kate',  hair: '#d4a24c', hairStyle: 'girl-wavy',    skin: '#f6d5b8', glasses: true,  beard: false },
+          { id: 'Mommy', name: 'Mommy', hair: '#a67b4b', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Daddy', name: 'Daddy', hair: '#4a3d35', hairStyle: 'dad-short',    skin: '#f3cfa9', glasses: false, beard: true }
+        ],
+        grownUps: ['Mommy', 'Daddy'],
+        usual: { Jack: 'brute', Kate: 'mage', Mommy: 'healer', Daddy: 'paladin' },   // Quick-Fill
+        // Each Ranger's own animal, as drawn on their card (pictures: cards/pets/).
+        pets: {
+          Jack:  { name: 'Bagel',        animal: 'cat',   emoji: '🐱', art: 'bagel' },
+          Kate:  { name: "Kate's Fox",   animal: 'fox',   emoji: '🦊', art: 'fox' },
+          Mommy: { name: "Mommy's Wolf", animal: 'wolf',  emoji: '🐺', art: 'wolf' },
+          Daddy: { name: 'Legs',         animal: 'snake', emoji: '🐍', art: 'legs' }
+        },
+        cardSheets: true,   // two heroes on each painted card, in cards/
+        room: 'VALE-01',
+        saves: ''           // goes in front of the room code where games are saved
+      },
+      jimmy: {
+        members: [
+          { id: 'Brynlee', name: 'Brynlee', hair: '#a9835a', hairStyle: 'girl-wavy',    skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Ava',     name: 'Ava',     hair: '#7a4a2b', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Carson',  name: 'Carson',  hair: '#3f2a1e', hairStyle: 'boy-short',    skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Everly',  name: 'Everly',  hair: '#5a3a28', hairStyle: 'girl-wavy',    skin: '#f8dcc4', glasses: false, beard: false },
+          { id: 'Jimmy',   name: 'Jimmy',   hair: '#4a3427', hairStyle: 'dad-short',    skin: '#f3cfa9', glasses: false, beard: true },
+          { id: 'Tasha',   name: 'Tasha',   hair: '#6b4226', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false }
+        ],
+        grownUps: ['Jimmy', 'Tasha'],
+        usual: { Brynlee: 'hunter', Ava: 'mage', Carson: 'warrior', Everly: 'bard', Jimmy: 'knight', Tasha: 'healer' },
+        pets: {
+          Brynlee: { name: "Brynlee's Owl",    animal: 'owl',      emoji: '🦉', art: 'owl' },
+          Ava:     { name: "Ava's Otter",      animal: 'otter',    emoji: '🦦', art: 'otter' },
+          Carson:  { name: "Carson's Raccoon", animal: 'raccoon',  emoji: '🦝', art: 'raccoon' },
+          Everly:  { name: "Everly's Hedgehog", animal: 'hedgehog', emoji: '🦔', art: 'hedgehog' },
+          Jimmy:   { name: "Jimmy's Bear",     animal: 'bear',     emoji: '🐻', art: 'bear' },
+          Tasha:   { name: "Tasha's Hawk",     animal: 'hawk',     emoji: '🦅', art: 'hawk' }
+        },
+        room: 'JIMMY-01',
+        saves: 'FAM-JIMMY-'
+      }
+    };
+    const familyAsked = (new URLSearchParams(location.search).get('family') || '').toLowerCase();
+    const FAMILY_ID = Object.hasOwn(FAMILIES, familyAsked) ? familyAsked : 'home';
+    const FAMILY = FAMILIES[FAMILY_ID];
+    const FAMILY_MEMBERS = FAMILY.members, GROWN_UPS = FAMILY.grownUps, RANGER_PETS = FAMILY.pets;
+    const KIDS = FAMILY_MEMBERS.map(m => m.id).filter(id => !GROWN_UPS.includes(id));
+    const MAX_PARTY = FAMILY_MEMBERS.length;
+    const listNames = (names, word = 'and') => names.length < 3 ? names.join(` ${word} `) : `${names.slice(0, -1).join(', ')}, ${word} ${names.at(-1)}`;
+    const savedAs = room => FAMILY.saves + room;                                 // the name a game is saved under
+    const PLAYER_KEY = 'herokids_player' + (FAMILY.saves && `_${FAMILY_ID}`);    // who uses this device
+
+    // -----------------------------------------------------------------------
     // 1. CLOUD SYNC (FIREBASE FIRESTORE WITH LOCALSTORAGE FALLBACK)
     // -----------------------------------------------------------------------
     // The family's Firebase project (kidsnight-4mtixk). A web config is meant to be public;
@@ -1473,7 +1534,7 @@
       if (!db || document.hidden || !cloudAuth?.currentUser) return;
       const room = state.roomCode, asked = performance.now();
       const token = await cloudAuth.currentUser.getIdToken();
-      const res = await fetch(`https://firestore.googleapis.com/v1/projects/${cloudProject}/databases/(default)/documents/artifacts/${appId}/public/data/rooms/${encodeURIComponent(room)}`,
+      const res = await fetch(`https://firestore.googleapis.com/v1/projects/${cloudProject}/databases/(default)/documents/artifacts/${appId}/public/data/rooms/${encodeURIComponent(savedAs(room))}`,
         { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout?.(8000) });
       if (!res.ok || room !== state.roomCode) return;
       const data = fromRest({ mapValue: { fields: (await res.json()).fields || {} } });
@@ -1509,7 +1570,7 @@
       sharedStats = now;
       const who = state.ipadPlayerName || 'Laptop';
       const row = { ...syncStats, at: Date.now(), touch: matchMedia('(pointer: coarse)').matches };
-      fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', `${state.roomCode}-SPEED`), { updatedAt: Date.now(), [who]: row }, { merge: true }).catch(() => {});
+      fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', `${savedAs(state.roomCode)}-SPEED`), { updatedAt: Date.now(), [who]: row }, { merge: true }).catch(() => {});
     }
 
     // Tells every open screen when a newer page has been published. The page's own "last changed"
@@ -1713,7 +1774,7 @@
     function subscribeToRoom(roomCode) {
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (!db) { loadFromLocal(); return; }
-      const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
+      const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', savedAs(roomCode));
       unsubRoom = fs.onSnapshot(ref, (snap) => {
         if (!snap.metadata.fromCache) {
           setCloudStatus(true, `Room: ${state.roomCode}`);
@@ -1779,7 +1840,7 @@
     }
 
     function roomRef() {
-      return fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+      return fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', savedAs(state.roomCode));
     }
 
     // Stamps the game as newer than anything seen so far (even if this iPad's clock runs
@@ -1790,7 +1851,7 @@
       lastGameSpot = gameSpot();   // this device made the change, so it is already there
       const payload = buildSavePayload();
       try {
-        localStorage.setItem(`herokids_${state.roomCode}`, JSON.stringify(payload));
+        localStorage.setItem(`herokids_${savedAs(state.roomCode)}`, JSON.stringify(payload));
       } catch (e) {}
       return payload;
     }
@@ -1895,7 +1956,7 @@
 
     function loadFromLocal() {
       try {
-        const raw = localStorage.getItem(`herokids_${state.roomCode}`);
+        const raw = localStorage.getItem(`herokids_${savedAs(state.roomCode)}`);
         if (raw) applyIncomingState(JSON.parse(raw));
       } catch (e) {}
     }
@@ -1903,13 +1964,6 @@
     // -----------------------------------------------------------------------
     // 2. FAMILY MEMBERS, 14 CLASSES, RIVENSHORE NPCS & CONNECTED 14-EPISODE STORY
     // -----------------------------------------------------------------------
-    const FAMILY_MEMBERS = [
-      { id: 'Jack',  name: 'Jack',  hair: '#8b5e3c', hairStyle: 'boy-short',    skin: '#f6d5b8', glasses: false, beard: false, gender: 'male' },
-      { id: 'Kate',  name: 'Kate',  hair: '#d4a24c', hairStyle: 'girl-wavy',    skin: '#f6d5b8', glasses: true,  beard: false, gender: 'female' },
-      { id: 'Mommy', name: 'Mommy', hair: '#a67b4b', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false, gender: 'female' },
-      { id: 'Daddy', name: 'Daddy', hair: '#4a3d35', hairStyle: 'dad-short',    skin: '#f3cfa9', glasses: false, beard: true,  gender: 'male' }
-    ];
-
     const CLASSES = [
       { id: 'warrior',   name: 'Warrior',   origin: 'Original', icon: '⚔️', statType: 'melee',  dice: 2, armor: 2, potions: 1, range: 1, attackName: 'Sword',         powerName: 'Whirlwind',      powerDesc: 'Attack 2 adjacent enemies (1 die each).',                skill: 'Athletics',  primary: '#4d7c4f', secondary: '#92400e', trim: '#d97706' },
       { id: 'brute',     name: 'Barbarian', origin: 'Original', icon: '🪓', statType: 'melee',  dice: 3, armor: 1, potions: 1, range: 1, attackName: 'Greataxe',      powerName: 'Unstoppable',    powerDesc: 'At 1 Heart, roll +1 extra die on attacks.',            skill: 'Athletics',  primary: '#92400e', secondary: '#78350f', trim: '#d6c29f' },
@@ -1927,13 +1981,6 @@
       { id: 'bard',      name: 'Bard',      origin: 'New',      icon: '🪕', statType: 'magic',  dice: 1, armor: 2, potions: 1, range: 4, attackName: 'Lute Blast',    powerName: 'Heroic Song',    powerDesc: 'Give an ally +2 dice on their next roll.',             skill: 'Persuasion', primary: '#0f766e', secondary: '#9f1239', trim: '#fde68a' }
     ];
 
-    // Each Ranger's own animal, as drawn on their card (pictures: cards/pets/).
-    const RANGER_PETS = {
-      Jack:  { name: 'Bagel',        animal: 'cat',   emoji: '🐱', art: 'bagel' },
-      Kate:  { name: "Kate's Fox",   animal: 'fox',   emoji: '🦊', art: 'fox' },
-      Mommy: { name: "Mommy's Wolf", animal: 'wolf',  emoji: '🐺', art: 'wolf' },
-      Daddy: { name: 'Legs',         animal: 'snake', emoji: '🐍', art: 'legs' }
-    };
     function getRangerPet(memberId, classId) { return classId === 'ranger' ? RANGER_PETS[memberId] || null : null; }
     function petArtUrl(pet) { return `cards/pets/${pet.art}.webp`; }
     function describePower(memberId, cls) {
@@ -2302,7 +2349,7 @@
       document.getElementById('lootTitle').textContent = `Treasure from ${bossOf(+g.id.slice(2) - 1)}!`;
       document.getElementById('lootMore').textContent = state.loot.length > 1 ? `${state.loot.length} treasures to share. Here is the first one:` : '';
       document.getElementById('lootPiece').innerHTML = gearCard(g);
-      document.getElementById('lootAsk').textContent = kid ? 'Talk it over! Mommy, Daddy or the big screen picks who gets it.' : 'Who should get it?';
+      document.getElementById('lootAsk').textContent = kid ? `Talk it over! ${GROWN_UPS.join(', ')} or the big screen picks who gets it.` : 'Who should get it?';
       document.getElementById('lootHeroes').innerHTML = heroes.map(h => {
         const now = wornGear(h).find(o => o.slot === g.slot);
         const note = !gearFits(h, g) ? 'Cannot use it now, but can carry it' : now ? `Has: ${now.icon} ${now.name}` : `No ${GEAR_SLOTS[g.slot][1].toLowerCase()} yet`;
@@ -2971,7 +3018,7 @@
           {
             speaker: 'ron', name: 'Sheriff Ron', role: 'Rivenshore Sheriff', heading: 'A Cozy Evening in Rivenshore',
             narration: 'Lanterns glow along the cobblestone square of Rivenshore as the smell of warm cinnamon biscuits drifts from the Block & Tackle Inn.',
-            dialogue: '"Welcome to Rivenshore, heroes! Jack, Kate, Mommy, Daddy—I\'m so glad your family is here tonight. Things have been mighty peaceful... well, except for a mysterious little shadow that\'s been knocking flowerpots off everyone\'s windowsills!"'
+            dialogue: '"Welcome to Rivenshore, heroes! ' + FAMILY_MEMBERS.map(m => m.name).join(', ') + '—I\'m so glad your family is here tonight. Things have been mighty peaceful... well, except for a mysterious little shadow that\'s been knocking flowerpots off everyone\'s windowsills!"'
           },
           {
             speaker: 'susan', name: 'Apothecary Susan', role: 'Rivenshore Potion-Maker', heading: 'Warm Tea & Berry Potions',
@@ -3241,7 +3288,7 @@
           {
             speaker: 'ron', name: 'Sheriff Ron', role: 'Rivenshore Sheriff', heading: 'The Fortress of Mist',
             narration: 'Purple clouds swirl above a crooked stone castle, while Sheriff Ron and Apothecary Susan stand proudly beside your family.',
-            dialogue: '"You\'ve come so far, Jack, Kate, Mommy, and Daddy! The Shadow King is blocking the road to the high mountains—show him what Rivenshore\'s finest family can do!"'
+            dialogue: '"You\'ve come so far, ' + listNames(FAMILY_MEMBERS.map(m => m.name)) + '! The Shadow King is blocking the road to the high mountains—show him what Rivenshore\'s finest family can do!"'
           }
         ],
         prologueChoices: [
@@ -3760,7 +3807,56 @@
       if (fb) fb.classList.remove('hidden');
     };
 
+    // Families without card sheets have one picture per hero: the full body from HERO_ART, and the face
+    // in heroes/<hero>-face-<code>.webp. Until a hero is painted, a simple drawing takes its place.
+    const FACE_ART = {
+      'jimmy-knight': '2c4606e0', 'jimmy-warrior': '02bf86c8', 'jimmy-brute': '99d3e3c9', 'jimmy-rogue': 'a592f212', 'jimmy-hunter': 'ffe9583e',
+      'jimmy-warlock': '30c124ca', 'jimmy-healer': 'd8c34ce1', 'jimmy-alchemist': 'a9291db6', 'jimmy-paladin': '2cc7537b',
+      'jimmy-brawler': '9f32b1d8', 'jimmy-acrobat': '2e45616d', 'jimmy-mage': '1ecde908', 'jimmy-ranger': '13bd6b1f', 'jimmy-bard': '5b4f9e2c',
+      'tasha-knight': '2a6ca348', 'tasha-warrior': '72a05651', 'tasha-brute': 'caad4741', 'tasha-rogue': '19f1e4ea', 'tasha-hunter': '6f44165f',
+      'tasha-warlock': '4dfad6ed', 'tasha-healer': '04e7f460', 'tasha-alchemist': '13b2fbfc', 'tasha-paladin': 'b8761a3c',
+      'tasha-brawler': '5c48f3e1', 'tasha-acrobat': '55032254', 'tasha-mage': '9ffaed77', 'tasha-ranger': 'fd9c1d46', 'tasha-bard': 'fb964b16',
+      'brynlee-knight': '822c3ace', 'brynlee-warrior': 'fa176995', 'brynlee-brute': '899a4ed7', 'brynlee-rogue': '96653f7f',
+      'brynlee-hunter': 'a0667642', 'brynlee-warlock': '3deade79', 'brynlee-healer': '22ccafaa', 'brynlee-alchemist': '9e1d0731',
+      'brynlee-paladin': '59acb9c0', 'brynlee-brawler': 'c19886f4', 'brynlee-acrobat': 'a8285818', 'brynlee-mage': '2f13ada0',
+      'brynlee-ranger': 'ed72d067', 'brynlee-bard': '4514eb16', 'ava-knight': 'f52b0af2', 'ava-warrior': '9d9e9098', 'ava-brute': '22d41528',
+      'ava-rogue': 'd72ee4d2', 'ava-hunter': 'bb1e96be', 'ava-warlock': 'cfb7c8cf', 'ava-healer': '275c058b', 'ava-alchemist': '11ca44eb',
+      'ava-paladin': '8181c01a', 'ava-brawler': '27f1d9da', 'ava-acrobat': '16675a55', 'ava-mage': '571b5959', 'ava-ranger': '388c08c8',
+      'ava-bard': '0cf8211d', 'carson-knight': 'de4f5d87', 'carson-warrior': '2348f23e', 'carson-brute': 'ad0c5139', 'carson-rogue': '4ba4dcc4',
+      'carson-hunter': 'd8a537a6', 'carson-warlock': 'b87d21d2', 'carson-healer': '9ecd9929', 'carson-alchemist': '717dcc15',
+      'carson-paladin': 'd2337b81', 'carson-brawler': '76052b89', 'carson-acrobat': 'a1e02a0e', 'carson-mage': '1a5596ac',
+      'carson-ranger': '9d119d13', 'carson-bard': '57853a1f', 'everly-knight': 'd9c5f9c4', 'everly-warrior': '461feaff', 'everly-brute': 'a6b9e976',
+      'everly-rogue': 'c9680abc', 'everly-hunter': '8e005160', 'everly-warlock': '0769e917', 'everly-healer': '83d99d80',
+      'everly-alchemist': '12e7fa5d', 'everly-paladin': '60e5d9d1', 'everly-brawler': '42bd37ff', 'everly-acrobat': 'd4cd212e',
+      'everly-mage': '11106c85', 'everly-ranger': '1c119e0e', 'everly-bard': 'c6ad284b'
+    };
+    const paintedAlone = memberId => !FAMILY.cardSheets && FAMILY_MEMBERS.some(m => m.id === memberId);
+    function aloneArtUrl(memberId, classId, kind) {
+      const key = `${memberId.toLowerCase()}-${classId}`, code = kind === 'face' ? FACE_ART[key] : (HERO_ART[key] || '').split(' ')[0];
+      return code ? `heroes/${key}-${kind}-${code}.webp` : '';
+    }
+    function aloneCardHtml(memberId, classId) {
+      const cls = CLASSES.find(c => c.id === classId) || CLASSES[0], url = aloneArtUrl(memberId, cls.id, 'stand');
+      const row = (word, text) => `<div class="text-xs text-amber-950"><strong>${word}:</strong> ${text}</div>`;
+      return `
+        <div class="absolute inset-0 flex flex-col items-center p-3 text-center" style="background: radial-gradient(#fff8ea 45%, #ecd6a8);">
+          <div class="text-xl font-extrabold text-amber-950 leading-tight">Hero ${memberId}</div>
+          <div class="text-xs font-bold text-amber-700">${cls.icon} ${cls.name} • ${cls.statType} ${cls.dice} • 🛡️ ${cls.armor} • ❤️❤️❤️ • 🧪 ${cls.potions}</div>
+          ${url ? `<img src="${url}" alt="${memberId} the ${cls.name}" class="flex-1 min-h-0 my-2" style="object-fit: contain;" />`
+            : `<svg viewBox="0 0 160 160" class="flex-1 min-h-0 my-2">${getFaceSvg(memberId, 80, 76, 2)}</svg>`}
+          ${row('Attack', cls.attackName)}${row('Power', `${cls.powerName} - ${describePower(memberId, cls)}`)}${row('Skill', cls.skill)}
+        </div>`;
+    }
+
     window.openCardViewer = (memberId, classId, titleText) => {
+      if (paintedAlone(memberId)) {
+        document.getElementById('cardViewerTitle').textContent = titleText || `${memberId}'s Hero Card`;
+        document.getElementById('cardViewerFrame').innerHTML = aloneCardHtml(memberId, classId);
+        const m = document.getElementById('cardViewerModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        return;
+      }
       const info = getCardSheetInfo(memberId, classId);
       const xShift = info.side === 'left' ? '-25%' : '-75%';
       document.getElementById('cardViewerTitle').textContent = titleText || `${memberId}'s Hero Card`;
@@ -3844,7 +3940,31 @@
       'mommy-hunter': '4b006485 a281d8c8 4bc3f4e5 42d3f691', 'mommy-knight': '2886e589 607d6568 514094cb 84aa641d',
       'mommy-mage': 'c061436a aad5452b c2bd1e1b 7ebe256c', 'mommy-paladin': '23bff214 76a8131e 612890d5 335b8e19',
       'mommy-ranger': '7c8d0f0f 3a344fd3 b5ce5e37 b7283644', 'mommy-rogue': 'e14af613 7992e210 c904cd5a 676cd399',
-      'mommy-warlock': 'c3bf1165 3a0126e8 65593869 fa0044f2', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0 f6de5128'
+      'mommy-warlock': 'c3bf1165 3a0126e8 65593869 fa0044f2', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0 f6de5128', 'jimmy-knight': 'd7512158',
+      'jimmy-warrior': 'e6f15d16', 'jimmy-brute': '30a845f0 f0f24baf', 'jimmy-rogue': '26bf9e14', 'jimmy-hunter': '67df985a',
+      'jimmy-warlock': '65ef804e', 'jimmy-healer': 'db607463 498225b9', 'jimmy-alchemist': '42fd98d4', 'jimmy-paladin': 'a171dfa8',
+      'jimmy-brawler': 'dce3d4b3', 'jimmy-acrobat': 'a7988067', 'jimmy-mage': '90707e86', 'jimmy-ranger': 'fd185e98 88d52da2',
+      'jimmy-bard': 'ceb87b1c', 'tasha-knight': 'fc7146a7 1266e06f', 'tasha-warrior': '8b9b5152 298bfd7b', 'tasha-brute': '6d2048e9 2e192e89',
+      'tasha-rogue': '4f26bb95 d7549cf9', 'tasha-hunter': '2a1abcb5 c1102527', 'tasha-warlock': '28c02627 2f875b9a',
+      'tasha-healer': 'a0cbe9e0 38f6384b', 'tasha-alchemist': '95f7379f a866f4e6', 'tasha-paladin': '49be25c3 db7d406d',
+      'tasha-brawler': '09e76d16 61f765fd', 'tasha-acrobat': 'c1a43453 bf830cb5', 'tasha-mage': 'f52fffaf c7f8dfac',
+      'tasha-ranger': 'a558a589 0c8a64e6', 'tasha-bard': '6acf8ff6 ac47080c', 'brynlee-knight': '1526fa33 b54eb0cd', 'brynlee-warrior': '891730c1',
+      'brynlee-brute': '0d3f156c 62b63d42', 'brynlee-rogue': '38a40395 67dd69a8', 'brynlee-hunter': '6d4a916a', 'brynlee-warlock': 'da27b664',
+      'brynlee-healer': 'a0797d82 4a37a183', 'brynlee-alchemist': 'efc529a0 b28ec87f', 'brynlee-paladin': '19671470 bce78c49',
+      'brynlee-brawler': 'bba55601 5251004d', 'brynlee-acrobat': 'c7c33f5f 81af5924', 'brynlee-mage': '47f174e6', 'brynlee-ranger': '7e35d8fc',
+      'brynlee-bard': 'aa0360fc 6de25dd9', 'ava-knight': '1f8f5b32 f30e8a54', 'ava-warrior': 'b9803088', 'ava-brute': '11af5b8b 625a2e1a',
+      'ava-rogue': '25459010 9c884bd4', 'ava-hunter': 'b14e4429 1f9144e2', 'ava-warlock': 'a6820f28 b65bf0be', 'ava-healer': '4e85295e 122fad72',
+      'ava-alchemist': '62cfb743 48816cd2', 'ava-paladin': '2f137e43 2dc1997d', 'ava-brawler': 'fcc4c450 e6ea100a',
+      'ava-acrobat': '29eeab99 84ba2d3b', 'ava-mage': '172f57e4 bc8be939', 'ava-ranger': 'dbee67f5 7d761b78', 'ava-bard': '281b45ff 69d8f239',
+      'carson-knight': '5e5105be 19deda40', 'carson-warrior': 'b4017a2c 52054ffe', 'carson-brute': 'f7d53a79 762f1e33',
+      'carson-rogue': 'a097fb60 0664ff81', 'carson-hunter': 'b131f5b7 40d7f56a', 'carson-warlock': '9a001ffb 2a141a96',
+      'carson-healer': 'fdb29af4 15615491', 'carson-alchemist': 'ceea4d9b', 'carson-paladin': '2f82fb40 ddfe8dd1',
+      'carson-brawler': 'bafb3724 05b8449a', 'carson-acrobat': 'b9f3ece3 84e79d73', 'carson-mage': '432f1cd0 f5e9c3e7', 'carson-ranger': '485a708f',
+      'carson-bard': 'c328484f f018f3a5', 'everly-knight': '0c7f407c 75c8ea0f', 'everly-warrior': 'b0839804 6bffae39',
+      'everly-brute': 'bb042402 57523edd', 'everly-rogue': 'bda2f903', 'everly-hunter': '3940fd1f 7ff9b168', 'everly-warlock': 'f34ba9d2 413f7f90',
+      'everly-healer': '2118ef56', 'everly-alchemist': '7524777a ffdd2065', 'everly-paladin': 'bd1828b6', 'everly-brawler': '53904f38 b2f70ebc',
+      'everly-acrobat': '99c8d8f3 c0198317', 'everly-mage': '91848af6 7560e64f', 'everly-ranger': 'def06c1e 03498834',
+      'everly-bard': 'b94b568c 111bfe7b'
     };
     const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer', 'dash', 'block', 'power', 'potion', 'tired', 'help'];
     const POSE_SET = { dash: 2, block: 3, power: 3, potion: 3, tired: 3, help: 3 };   // which code in HERO_ART; all others 1
@@ -3980,6 +4100,12 @@
     }
 
     function renderAvatarSvg(memberId, classId = 'warrior') {
+      if (paintedAlone(memberId)) {
+        const url = aloneArtUrl(memberId, classId, 'face');
+        return `<div class="card-art-wrap w-full h-full">${url
+          ? `<img src="${url}" alt="${memberId}" style="width: 100%; height: 100%; object-fit: cover;" />`
+          : `<svg viewBox="42 16 76 76" class="w-full h-full"><rect x="42" y="16" width="76" height="76" fill="#fdf6e3"/>${getFaceSvg(memberId, 80, 54, 1.2)}</svg>`}</div>`;
+      }
       const fallback = `<svg viewBox="42 16 76 76" class="card-art-fallback hidden w-full h-full">
         <rect x="42" y="16" width="76" height="76" fill="#fdf6e3"/>
         ${getFaceSvg(memberId, 80, 54, 1.2)}
@@ -4000,6 +4126,15 @@
 
     function renderFullHeroSvg(memberId, classId) {
       const cls = CLASSES.find(c => c.id === classId) || CLASSES[0];
+      if (paintedAlone(memberId)) {
+        const url = aloneArtUrl(memberId, cls.id, 'stand');
+        return `
+        <div onclick="openCardViewer('${memberId}', '${cls.id}', '${memberId} the ${cls.name}')" title="Tap to view full Hero Card"
+          class="card-art-wrap w-full h-full cursor-pointer">${url
+          ? `<img src="${url}" alt="${memberId} the ${cls.name}" style="width: 100%; height: 100%; object-fit: contain;" />`
+          : `<svg viewBox="0 0 160 200" class="w-full h-full"><rect width="160" height="200" fill="#fbf3df"/>
+          <rect x="52" y="84" width="56" height="62" rx="8" fill="${cls.primary}" stroke="#3a2618" stroke-width="2"/>${getFaceSvg(memberId, 80, 54, 0.95)}</svg>`}</div>`;
+      }
       const fallbackSvg = `
         <svg viewBox="0 0 160 200" class="card-art-fallback hidden w-full h-full">
           <rect width="160" height="200" fill="#fbf3df"/>
@@ -4092,7 +4227,7 @@
     // 4. APPLICATION STATE
     // -----------------------------------------------------------------------
     const state = {
-      roomCode: 'VALE-01',
+      roomCode: FAMILY.room,
       viewMode: 'setup',
       ipadPlayerName: null,   // who is signed in on this device; null = the shared Table Board
       voiceMode: 'button',
@@ -4111,7 +4246,7 @@
       updatedAt: 0,
       recentActs: [],
       lastEffect: null,
-      selectedMember: 'Jack',
+      selectedMember: FAMILY_MEMBERS[0].id,
       selectedClass: 'warrior',
       pickPreview: null,
       bench: {},              // heroes taken out of the party, so their upgrades are not lost
@@ -4157,8 +4292,6 @@
     //     Table Board: runs everything. Mommy and Daddy: can play any hero.
     //     Jack and Kate: only their own hero.
     // -----------------------------------------------------------------------
-    const GROWN_UPS = ['Mommy', 'Daddy'];
-
     function isKidPlayer(name) { return !!name && !GROWN_UPS.includes(name); }
     function isKidDevice() { return isKidPlayer(state.ipadPlayerName); }
     function canPlayerControl(name, hero) {
@@ -4169,7 +4302,7 @@
     // For things that move the whole family along. Returns true when this device may not do it.
     function needsGrownUp() {
       if (!isKidDevice()) return false;
-      showToast('Ask Mommy or Daddy to do that one!');
+      showToast(`Ask ${listNames(GROWN_UPS, 'or')} to do that one!`);
       return true;
     }
 
@@ -4196,7 +4329,7 @@
       ipadShownMember = name;
       kidMapSpot = {};
       try {
-        localStorage.setItem('herokids_player', name || 'table');
+        localStorage.setItem(PLAYER_KEY, name || 'table');
         // Remember it in the address too, so a reload or Home Screen icon comes back to this player
         const u = new URL(window.location.href);
         u.searchParams.delete('join');
@@ -5437,6 +5570,7 @@
       }
 
       const famGrid = document.getElementById('familyPickerGrid');
+      if (MAX_PARTY > 4) famGrid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(105px, 1fr))';
       famGrid.innerHTML = FAMILY_MEMBERS.map(m => {
         const active = state.selectedMember === m.id;
         return `
@@ -5480,6 +5614,7 @@
       }).join('');
 
       document.getElementById('partyCountLabel').textContent = state.party.length;
+      ['partyMaxLabel', 'partyMaxWord'].forEach(id => { document.getElementById(id).textContent = MAX_PARTY; });
       document.getElementById('startGameBtn').disabled = state.party.length === 0;
       const expBtn = document.getElementById('exploreWorldSetupBtn');
       if (expBtn) expBtn.disabled = state.party.length === 0;
@@ -5576,7 +5711,7 @@
     window.addSelectedHeroToParty = () => {
       const memberId = state.selectedMember;
       const existing = state.party.findIndex(h => h.memberId === memberId);
-      if (existing < 0 && state.party.length >= 4) { showToast('Party is full (max 4 heroes)!'); return; }
+      if (existing < 0 && state.party.length >= MAX_PARTY) { showToast(`Party is full (max ${MAX_PARTY} heroes)!`); return; }
       const hero = makeHero(memberId, state.selectedClass);
       const kept = Object.values(hero.upgrades).some(n => n > 0) || hero.pet || hero.gear.length ? ' Upgrades kept!' : '';
       if (existing >= 0) { state.party[existing] = hero; showToast(`Updated ${hero.name} to ${hero.className}!${kept}`); }
@@ -5597,19 +5732,19 @@
 
     // Before the story starts this sets up the usual party. Later it only adds whoever is missing.
     window.quickFillFamilyParty = () => {
-      const usual = { Jack: 'brute', Kate: 'mage', Mommy: 'healer', Daddy: 'paladin' };
+      const usual = FAMILY.usual;
       const underWay = state.started && state.party.length > 0;
       const make = ([memberId, classId]) => makeHero(memberId, state.bench[memberId]?.classId || classId);
       if (underWay) {   // one at a time, so each finds a square of their own
         Object.entries(usual).forEach(who => { if (!state.party.some(h => h.memberId === who[0])) state.party.push(make(who)); });
       } else {
         state.party = Object.entries(usual).map(make);
-        state.party.forEach((h, i) => { h.x = 0; h.y = i + 1; });
+        state.party.forEach((h, i) => { h.x = 0; h.y = (i + 1) % 6; });
       }
       state.bench = {};
       renderSetup();
       saveToCloud();
-      showToast('Family Party Ready: Jack, Kate, Mommy & Daddy!');
+      showToast(`Family Party Ready: ${FAMILY_MEMBERS.slice(0, -1).map(m => m.name).join(', ')} & ${FAMILY_MEMBERS.at(-1).name}!`);
     };
 
     // -----------------------------------------------------------------------
@@ -6630,7 +6765,7 @@
       state.mapLog.push({ who: 'player', text: `💬 ${playerText}` });
       renderMapExploreLog();
 
-      const partyNames = state.party.length ? state.party.map(h => `${h.name} (${h.className})`).join(', ') : 'Jack, Kate, Mommy, and Daddy';
+      const partyNames = state.party.length ? state.party.map(h => `${h.name} (${h.className})`).join(', ') : listNames(FAMILY_MEMBERS.map(m => m.name));
       const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. ${speaker.bio} The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Never start with your own name. Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.`;
       const live = await callGemini(systemPrompt, `Location: ${loc.name} (${loc.desc}). The heroes say: "${playerText}". Reply in character!`);
       const reply = live || (offlineReply ? offlineReply() : getOfflineNpcReply(npcId, playerText));
@@ -7736,8 +7871,30 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (heroes <= 1) return { dice: 0, hearts: 0, bossHearts: 0 };
       const dice = epNum >= 5 ? 3 : (epNum >= 2 ? 2 : 0);
       if (heroes === 2) return { dice, hearts: 0, bossHearts: epNum >= 6 ? 1 : 0 };
+      // Five and six also meet one more monster (oneMoreFoe). Together that costs each hero about as
+      // many Hearts as in a party of four.
+      if (heroes === 6) return { dice, hearts: epNum === 1 ? 2 : (epNum >= 9 ? 5 : (epNum >= 6 ? 4 : (epNum >= 4 ? 3 : 2))), bossHearts: epNum === 1 ? 3 : (epNum >= 6 ? 8 : 7) };
+      if (heroes === 5 && epNum === 1) return { dice, hearts: 1, bossHearts: 3 };
       if (epNum === 1) return { dice, hearts: heroes >= 4 ? 1 : 0, bossHearts: 1 };
       return { dice, hearts: epNum >= 9 ? 3 : (epNum >= 4 ? 2 : 1), bossHearts: heroes >= 4 ? 4 : 3 };
+    }
+
+    // Rooms are drawn for four heroes. A fifth and sixth start on the nearest free squares, on the left.
+    function heroStarts(enc, heroes) {
+      const starts = enc.heroSpawns.slice(0, heroes), [x0, y0] = enc.heroSpawns[0];
+      const taken = new Set([...enc.heroSpawns, ...[...enc.monsters, ...(enc.extra ? [enc.extra] : [])].map(m => [m.x, m.y])].map(c => c.join()));
+      const free = [...walkable(x0, y0, 20)].filter(([key]) => !taken.has(key)).map(([key, steps]) => ({ at: key.split(',').map(Number), steps }))
+        .sort((a, b) => (a.at[0] * 10 + a.steps) - (b.at[0] * 10 + b.steps));
+      while (starts.length < heroes) starts.push(free.shift().at);
+      return starts;
+    }
+    // Another of the room's smallest monsters, beside the last one and well away from the heroes
+    function oneMoreFoe(enc, foes) {
+      const last = foes.at(-1), small = enc.extra || [...enc.monsters].filter(m => !m.isBoss).sort((a, b) => a.maxHp - b.maxHp)[0];
+      const taken = new Set([...foes.map(m => `${m.x},${m.y}`), CHEST_AT.join()]);
+      const [spot] = [...walkable(...enc.heroSpawns[0], 20).keys()].filter(key => !taken.has(key)).map(key => key.split(',').map(Number))
+        .filter(([x]) => x >= 4).sort((a, b) => dist(...a, last.x, last.y) - dist(...b, last.x, last.y));
+      return { ...small, x: spot[0], y: spot[1] };
     }
 
     // Used inside act(): puts the heroes and monsters of the current room on the board.
@@ -7758,7 +7915,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.obstacles = enc.obstacles;
       // A family of four meets one more monster
       const heroes = state.party.length;
-      const foes = enc.extra && heroes >= 4 ? [...enc.monsters, enc.extra] : enc.monsters;
+      const foes = enc.extra && heroes >= 4 ? [...enc.monsters, enc.extra] : [...enc.monsters];
+      if (heroes >= 5 && !foes.some(m => m.isDonut)) foes.push(oneMoreFoe(enc, foes));   // and five or six meet another
       const tough = challengeFor(state.episodeIndex + 1, heroes);
       const toughen = m => {
         if (m.isDonut) return m;
@@ -7775,10 +7933,9 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.pendingDefense = null;
       state.quickChoices = enc.choices || ["Look around carefully", "Work together!", "Attack the closest monster"];
 
+      const spawns = heroStarts(enc, heroes);
       state.party.forEach((h, i) => {
-        const sp = enc.heroSpawns[i] || [0, i];
-        h.x = sp[0];
-        h.y = sp[1];
+        [h.x, h.y] = spawns[i];
         h.prevPos = null;
         h.movedThisTurn = false;
         h.actedThisTurn = false;
@@ -8228,6 +8385,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
     function renderPartyStrip() {
       const strip = document.getElementById('partyStrip');
+      const crowd = state.party.length > 4;   // five or six heroes: narrower cards
+      strip.classList.toggle('is-crowd', crowd);
+      strip.style.setProperty('--party-cols', Math.max(4, state.party.length));
+      document.getElementById('monsterStrip').style.setProperty('--foe-width', crowd ? '92px' : '105px');
       strip.innerHTML = state.party.map((h, i) => {
         const isTurn = state.turnPhase === 'hero' && i === state.activeHeroIdx;
         return `
@@ -9794,7 +9955,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const partySummary = state.party.map(h => `${h.name} (${h.className}, ${h.hp}/${h.maxHp} Hearts)`).join(', ');
       const monSummary = state.monsters.filter(m => m.hp > 0).map(m => `${m.name} (${m.hp} Hearts)`).join(', ') || 'None';
 
-      const systemPrompt = `You are the warm, playful, kid-friendly Game Master for a serialized 14-episode Hero Kids RPG campaign starring Jack, Kate, Mommy, and Daddy. Sheriff Ron and Apothecary Susan are happily married friendly NPCs in Rivenshore. Secret overarching plot: Donut, a tiny 7-pound tortoiseshell cat who pretends to hate pets but secretly loves them, was controlling the Dragon the whole time as the Real Final Boss—and if any hero pets her, they win instantly! (Only reveal Donut directly if Donut is in the current room!) Keep replies vivid, funny, and short (2-3 sentences max). Never start with a name or title for yourself.`;
+      const systemPrompt = `You are the warm, playful, kid-friendly Game Master for a serialized 14-episode Hero Kids RPG campaign starring ${listNames(FAMILY_MEMBERS.map(m => m.name))}. Sheriff Ron and Apothecary Susan are happily married friendly NPCs in Rivenshore. Secret overarching plot: Donut, a tiny 7-pound tortoiseshell cat who pretends to hate pets but secretly loves them, was controlling the Dragon the whole time as the Real Final Boss—and if any hero pets her, they win instantly! (Only reveal Donut directly if Donut is in the current room!) Keep replies vivid, funny, and short (2-3 sentences max). Never start with a name or title for yourself.`;
       const userPrompt = `Current Episode: ${ep.num} (${ep.title}). Party: ${partySummary}. Monsters in room: ${monSummary}. Player says: "${playerMessage}". Narrate what happens next!`;
 
       const reply = await callGemini(systemPrompt, userPrompt);
@@ -9995,6 +10156,11 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
     window.openRoomModal = () => {
       document.getElementById('roomCodeInput').value = state.roomCode;
+      const tones = ['sky', 'pink', 'purple', 'amber'];   // bg-sky-100 hover:bg-sky-200 border-sky-400 text-sky-950 bg-pink-100 hover:bg-pink-200 border-pink-400 text-pink-950 bg-purple-100 hover:bg-purple-200 border-purple-400 text-purple-950 bg-amber-100 hover:bg-amber-200 border-amber-400 text-amber-950
+      document.getElementById('roomPlayerButtons').innerHTML = FAMILY_MEMBERS.map((m, i) => { const t = tones[i % 4]; return `
+          <button onclick="joinAsIpadPlayer('${m.id}')" class="px-3 py-2 rounded-xl bg-${t}-100 hover:bg-${t}-200 border border-${t}-400 font-bold text-sm text-${t}-950">📱 ${m.name}'s iPad</button>`; }).join('');
+      document.getElementById('roomPlayerNames').textContent = listNames(FAMILY_MEMBERS.map(m => m.name), 'or');
+      document.getElementById('roomPlayerRules').textContent = `${listNames(KIDS)} play their own hero. ${GROWN_UPS.join(', ')} and the Table Board can play anyone.`;
       const m = document.getElementById('roomModal');
       m.classList.remove('hidden'); m.classList.add('flex');
     };
@@ -10019,6 +10185,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     // One link for everybody: it opens this room and asks "Who are you playing?"
     function getInviteLink() {
       const u = new URL(window.location.pathname, window.location.origin);
+      if (FAMILY.saves) u.searchParams.set('family', FAMILY_ID);
       u.searchParams.set('room', state.roomCode);
       u.searchParams.set('join', '1');
       return u.toString();
@@ -10055,7 +10222,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       showToast(copied ? '🔗 Invite link copied! Paste it into a text or email.' : 'Press and hold the link to copy it.');
     };
 
-    let joinFromInvite = false;   // an invited player only sees the four heroes
+    let joinFromInvite = false;   // an invited player only sees the heroes
     function renderJoinView() {
       document.getElementById('joinTitle').textContent = joinFromInvite ? "🎉 You're Invited!" : '👋 Welcome, Heroes!';
       document.getElementById('joinTableBtn').classList.toggle('hidden', joinFromInvite);
@@ -10286,7 +10453,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         try {
           state.bench = {};
           for (let game = 0; game < 200; game++) {
-            const size = 1 + game % 4;
+            const size = 1 + game % MAX_PARTY;
             state.party = FAMILY_MEMBERS.slice(0, size).map((m, i) => { const c = CLASSES[(game * 5 + i * 3) % 14]; return { id: m.id, name: m.id, classId: c.id, statType: c.statType, hp: 3, maxHp: 3 }; });
             const waits = state.party.map(() => 0);
             for (let ep = 0; ep < 14; ep++) {
@@ -10322,6 +10489,19 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           });
         }));
         return problems.join('; ');
+      });
+      check('Five and six heroes, and their extra monster, all start on free squares they can walk between', () => {
+        const kept = { ...state }, bad = [];
+        try {
+          EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach((enc, room) => {
+            Object.assign(state, { episodeIndex: ep, encounterIndex: room, gridCols: enc.cols, gridRows: enc.rows, walls: enc.walls, obstacles: enc.obstacles, monsters: [], roomFlags: {} });
+            const foes = enc.extra ? [...enc.monsters, enc.extra] : [...enc.monsters];
+            if (!foes.some(m => m.isDonut)) foes.push(oneMoreFoe(enc, foes));
+            const spots = [...heroStarts(enc, 6), ...foes.map(m => [m.x, m.y])], open = walkable(...spots[0], 40);
+            if (new Set(spots.map(c => c.join())).size !== spots.length || spots.some(c => !open.has(c.join()) || isBlockedTerrain(...c))) bad.push(`Ep ${ep + 1} room ${room + 1}`);
+          }));
+        } finally { Object.assign(state, kept); }
+        return bad.join('; ');
       });
       check('Nobody starts a room in a stream', () => {
         const wet = [];
@@ -10483,11 +10663,11 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           b.hp === 3 && s.activeHeroIdx === 1 && m.hp === 2 && m.x === 7 && m.y === 5;
         return ok ? '' : 'a value was not repaired';
       });
-      check('Jack and Kate play only their own hero; Mommy, Daddy and the Table Board play anyone', () => {
+      check(`${listNames(KIDS)} play only their own hero; ${GROWN_UPS.join(', ')} and the Table Board play anyone`, () => {
         const heroes = FAMILY_MEMBERS.map(m => ({ memberId: m.id }));
         const wrong = [null, ...FAMILY_MEMBERS.map(m => m.id)].filter(who => {
           const mine = heroes.filter(h => canPlayerControl(who, h)).map(h => h.memberId).join();
-          return mine !== (['Jack', 'Kate'].includes(who) ? who : 'Jack,Kate,Mommy,Daddy');
+          return mine !== (KIDS.includes(who) ? who : FAMILY_MEMBERS.map(m => m.id).join());
         });
         return wrong.map(w => w || 'Table Board').join(', ');
       });
@@ -10509,7 +10689,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
       check('Every family member has their own Ranger animal', () => {
         const pets = FAMILY_MEMBERS.map(m => getRangerPet(m.id, 'ranger'));
-        return pets.every(Boolean) && new Set(pets.map(p => p.art)).size === 4 ? '' : 'an animal is missing';
+        return pets.every(Boolean) && new Set(pets.map(p => p.art)).size === FAMILY_MEMBERS.length ? '' : 'an animal is missing';
       });
       check('Saves are safe for Firebase (no lists inside lists)', () => {
         const nested = (v, inList) => Array.isArray(v) ? inList || v.some(x => nested(x, true)) : (v && typeof v === 'object' ? Object.values(v).some(x => nested(x, false)) : false);
@@ -10537,12 +10717,12 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const params = new URLSearchParams(window.location.search);
         const r = params.get('room');
         if (r) {
-          state.roomCode = r.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || 'VALE-01';
+          state.roomCode = r.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || FAMILY.room;
           setCloudStatus(false, `Room: ${state.roomCode}`);
         }
         const signIn = (name) => FAMILY_MEMBERS.find(m => m.id.toLowerCase() === (name || '').toLowerCase())?.id;
         let remembered = null;
-        try { remembered = localStorage.getItem('herokids_player'); } catch (e) {}
+        try { remembered = localStorage.getItem(PLAYER_KEY); } catch (e) {}
         // iPads and phones ask who is playing; a laptop is the Table Board unless told otherwise
         const isTouchDevice = window.matchMedia('(pointer: coarse)').matches ||
           (/Mac|iPad|iPhone/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -10570,7 +10750,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     setInterval(checkForNewVersion, 300000);
     document.addEventListener('visibilitychange', checkForNewVersion);
     initCloudSync().finally(() => setTimeout(() => {
-      Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
+      Object.keys(SMALL_CARDS).filter(k => FAMILY.cardSheets || k === 'ron-susan').forEach(k => preloadArtUrl(smallCardUrl(k)));
+      if (!FAMILY.cardSheets) FAMILY_MEMBERS.forEach(m => preloadArtUrl(aloneArtUrl(m.id, 'warrior', 'face')));
       Object.keys(NPC_ART).forEach(k => preloadArtUrl(npcArtUrl(k)));
       Object.keys(MONSTER_ART).forEach(k => preloadArtUrl(monsterArtUrl(k)));
       ['ron', 'susan'].forEach(who => { new Image().src = `cards/portraits/${who}.webp`; });
