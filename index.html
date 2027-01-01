@@ -495,6 +495,7 @@
       #actionBar { grid-area: actions; padding: 8px 10px; }
       #actionButtons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 6px; width: 100%; }
       #actionButtons button { padding: 9px 4px; font-size: 13px; white-space: nowrap; }
+      #btnFriend:not(.hidden) ~ #btnEndTurn { grid-column: span 2; }
       #monsterTricks { max-height: 5.6em; overflow-y: auto; }
       #partyCard { grid-area: party; padding: 6px; }
       #partyStrip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -531,6 +532,10 @@
     .shelf-label { font-size: 12px; line-height: 1.15; font-weight: 800; color: #fff3d6; text-align: center; min-height: 28px; display: flex; align-items: center; }
     .shelf-secret { color: rgba(255, 243, 214, 0.3); font-family: 'Fredoka', sans-serif; font-weight: 700; }
     .shelf-picked { background: rgba(255, 224, 150, 0.22); border-radius: 12px 12px 0 0; }
+    .talk-face { width: 8rem; height: 10rem; }
+    .talk-face .monster-art { object-fit: contain; }
+    @media (max-width: 640px) { .talk-face { width: 5.5rem; height: 7rem; } }
+    @media (max-height: 500px) { .talk-face { width: 3.5rem; height: 4.5rem; } #talkBody { padding-top: 8px; } }
     .keepsake-gold { background: radial-gradient(circle at 50% 42%, rgba(255, 214, 82, 0.85) 0%, rgba(255, 214, 82, 0.15) 62%, transparent 75%); }
     .confetti-box { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 70; }
     .confetti-box i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti-fall 3s ease-in forwards; opacity: 0; }
@@ -555,7 +560,7 @@
     }
   </style>
   <!-- Styles built ahead of time so iPads do not have to. After changing classes run: sh tools/build-css.sh -->
-  <style id="tailwind:start">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.invisible{visibility:hidden}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-2{right:.5rem}.top-0{top:0}.top-2{top:.5rem}.z-30{z-index:30}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.m-3{margin:.75rem}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:.5rem;margin-bottom:.5rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-2{margin-left:.5rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-20{height:5rem}.h-24{height:6rem}.h-28{height:7rem}.h-40{height:10rem}.h-48{height:12rem}.h-56{height:14rem}.h-auto{height:auto}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92dvh\]{max-height:92dvh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.min-h-\[340px\]{min-height:340px}.min-h-\[44px\]{min-height:44px}.min-h-\[52px\]{min-height:52px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-32{width:8rem}.w-36{width:9rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-shrink{flex-shrink:1}.flex-shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/80{border-color:rgba(252,211,77,.8)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-amber-600\/60{border-color:rgba(217,119,6,.6)}.border-amber-600\/70{border-color:rgba(217,119,6,.7)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.border-amber-800\/40{border-color:rgba(146,64,14,.4)}.border-amber-800\/50{border-color:rgba(146,64,14,.5)}.border-amber-900\/20{border-color:rgba(120,53,15,.2)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-emerald-900{--tw-border-opacity:1;border-color:rgb(6 78 59/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-400{--tw-border-opacity:1;border-color:rgb(244 114 182/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.border-purple-700{--tw-border-opacity:1;border-color:rgb(126 34 206/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.border-stone-400{--tw-border-opacity:1;border-color:rgb(168 162 158/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-100\/70{background-color:hsla(48,96%,89%,.7)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-200\/90{background-color:hsla(48,97%,77%,.9)}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/90{background-color:rgba(255,251,235,.9)}.bg-amber-800{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15/var(--tw-bg-opacity,1))}.bg-amber-900\/20{background-color:rgba(120,53,15,.2)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/65{background-color:rgba(0,0,0,.65)}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/90{background-color:rgba(236,253,245,.9)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-200{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.object-top{-o-object-position:top;object-position:top}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300\/90{color:rgba(252,211,77,.9)}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-800\/75{color:rgba(146,64,14,.75)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-900\/80{color:rgba(120,53,15,.8)}.text-amber-900\/90{color:rgba(120,53,15,.9)}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-40{opacity:.4}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.grayscale{--tw-grayscale:grayscale(100%)}.grayscale,.sepia{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.sepia{--tw-sepia:sepia(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.hover\:border-amber-700:hover{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.hover\:border-purple-500:hover{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254/var(--tw-bg-opacity,1))}.hover\:bg-pink-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-300:hover{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.hover\:bg-stone-300:hover{--tw-bg-opacity:1;background-color:rgb(214 211 209/var(--tw-bg-opacity,1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.focus\:border-amber-700:focus{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:max-h-72{max-height:18rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:justify-start{justify-content:flex-start}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}}</style><!-- tailwind:end -->
+  <style id="tailwind:start">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.invisible{visibility:hidden}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.right-2{right:.5rem}.top-0{top:0}.top-2{top:.5rem}.isolate{isolation:isolate}.z-30{z-index:30}.z-50{z-index:50}.col-span-full{grid-column:1/-1}.m-3{margin:.75rem}.mx-auto{margin-left:auto;margin-right:auto}.my-0\.5{margin-top:.125rem;margin-bottom:.125rem}.my-2{margin-top:.5rem;margin-bottom:.5rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-2{margin-left:.5rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-20{height:5rem}.h-24{height:6rem}.h-28{height:7rem}.h-40{height:10rem}.h-48{height:12rem}.h-56{height:14rem}.h-9{height:2.25rem}.h-auto{height:auto}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-48{max-height:12rem}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92dvh\]{max-height:92dvh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.min-h-\[340px\]{min-height:340px}.min-h-\[44px\]{min-height:44px}.min-h-\[52px\]{min-height:52px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-32{width:8rem}.w-36{width:9rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-\[8rem\]{max-width:8rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-shrink{flex-shrink:1}.flex-shrink-0{flex-shrink:0}.grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-300\/80{border-color:rgba(252,211,77,.8)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-amber-600\/60{border-color:rgba(217,119,6,.6)}.border-amber-600\/70{border-color:rgba(217,119,6,.7)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.border-amber-800\/40{border-color:rgba(146,64,14,.4)}.border-amber-800\/50{border-color:rgba(146,64,14,.5)}.border-amber-900\/20{border-color:rgba(120,53,15,.2)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-emerald-900{--tw-border-opacity:1;border-color:rgb(6 78 59/var(--tw-border-opacity,1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-pink-400{--tw-border-opacity:1;border-color:rgb(244 114 182/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.border-purple-700{--tw-border-opacity:1;border-color:rgb(126 34 206/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-sky-500{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.border-sky-600{--tw-border-opacity:1;border-color:rgb(2 132 199/var(--tw-border-opacity,1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209/var(--tw-border-opacity,1))}.border-stone-400{--tw-border-opacity:1;border-color:rgb(168 162 158/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-100\/70{background-color:hsla(48,96%,89%,.7)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-200\/90{background-color:hsla(48,97%,77%,.9)}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-50\/90{background-color:rgba(255,251,235,.9)}.bg-amber-800{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.bg-amber-900{--tw-bg-opacity:1;background-color:rgb(120 53 15/var(--tw-bg-opacity,1))}.bg-amber-900\/20{background-color:rgba(120,53,15,.2)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/65{background-color:rgba(0,0,0,.65)}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/90{background-color:rgba(236,253,245,.9)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-purple-200{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244/var(--tw-bg-opacity,1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/85{background-color:hsla(0,0%,100%,.85)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.object-top{-o-object-position:top;object-position:top}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300\/90{color:rgba(252,211,77,.9)}.text-amber-50{--tw-text-opacity:1;color:rgb(255 251 235/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-800\/75{color:rgba(146,64,14,.75)}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-900\/80{color:rgba(120,53,15,.8)}.text-amber-900\/90{color:rgba(120,53,15,.9)}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-orange-950{--tw-text-opacity:1;color:rgb(67 20 7/var(--tw-text-opacity,1))}.text-pink-700{--tw-text-opacity:1;color:rgb(190 24 93/var(--tw-text-opacity,1))}.text-pink-950{--tw-text-opacity:1;color:rgb(80 7 36/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-purple-950{--tw-text-opacity:1;color:rgb(59 7 100/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108/var(--tw-text-opacity,1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60/var(--tw-text-opacity,1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-40{opacity:.4}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-sky-300{--tw-ring-opacity:1;--tw-ring-color:rgb(125 211 252/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.grayscale{--tw-grayscale:grayscale(100%)}.grayscale,.sepia{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.sepia{--tw-sepia:sepia(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.hover\:border-amber-600:hover{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.hover\:border-amber-700:hover{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.hover\:border-purple-500:hover{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254/var(--tw-bg-opacity,1))}.hover\:bg-pink-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232/var(--tw-bg-opacity,1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-300:hover{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228/var(--tw-bg-opacity,1))}.hover\:bg-stone-300:hover{--tw-bg-opacity:1;background-color:rgb(214 211 209/var(--tw-bg-opacity,1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36/var(--tw-bg-opacity,1))}.focus\:border-amber-700:focus{--tw-border-opacity:1;border-color:rgb(180 83 9/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:max-h-72{max-height:18rem}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:justify-start{justify-content:flex-start}.sm\:gap-4{gap:1rem}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}}</style><!-- tailwind:end -->
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -830,7 +835,9 @@
 
             <div id="storyChatReplies" class="hidden space-y-2 max-h-44 overflow-y-auto pr-1"></div>
 
+            <div id="storyRemembered" class="hidden space-y-2"></div>
             <div id="storyInteractiveBox" class="hidden space-y-3 pt-1">
+              <div id="storyDecision" class="hidden"></div>
               <div class="text-xs font-extrabold uppercase tracking-wider text-purple-800">🎲 Skill Play: every hero gets one!</div>
               <div id="storySkillButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
               <div id="storySkillResults" class="space-y-2"></div>
@@ -856,7 +863,7 @@
                   class="btn-wood text-white font-bold px-6 py-2.5 rounded-xl text-sm sm:text-base">
                   Next Scene ➡️
                 </button>
-                <button onclick="beginEpisodeCombat()" id="storyStartBattleBtn"
+                <button onclick="startAdventure()" id="storyStartBattleBtn"
                   class="hidden btn-green text-white font-bold px-7 py-2.5 rounded-2xl text-sm sm:text-base">
                   ⚔️ Step Into the Adventure!
                 </button>
@@ -993,6 +1000,9 @@
             </button>
             <button onclick="openSkillPlay()" id="btnSkill" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border-2 border-amber-500 font-bold text-xs sm:text-sm text-amber-950">
               🎲 Skill Play
+            </button>
+            <button onclick="openFriendCall()" id="btnFriend" class="hidden btn-pink text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+              📣 Call a Friend
             </button>
             <button onclick="endHeroTurn()" id="btnEndTurn" class="px-3.5 py-2 rounded-xl bg-stone-700 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm">
               ⏭️ End Turn
@@ -1227,6 +1237,42 @@
         <button id="questNextBtn" class="btn-green text-white font-bold px-6 py-3 rounded-2xl text-lg"></button>
         <p id="questKidHint" class="hidden text-base font-bold text-amber-900">A grown-up or the big screen turns the page!</p>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: A DECISION FOR THE FAMILY (on every screen)                    -->
+  <!-- ===================================================================== -->
+  <div id="talkModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-2 sm:p-4" style="z-index:55">
+    <div class="parchment-card rounded-3xl max-w-3xl w-full flex flex-col border-4 border-emerald-600" style="max-height:calc(100dvh - 16px)">
+      <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-amber-300">
+        <h3 id="talkTitle" class="text-xl sm:text-2xl font-bold text-amber-950 leading-tight"></h3>
+        <div class="flex gap-1.5 flex-shrink-0">
+          <button onclick="readTalkAloud()" id="talkReadBtn" class="px-3 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border border-amber-500 text-sm font-bold text-amber-950">🔊 Read</button>
+          <button onclick="closeTalk()" id="talkLaterBtn" class="grown-up-only px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-sm font-bold text-stone-800">✖ Later</button>
+        </div>
+      </div>
+      <div id="talkBody" class="overflow-y-auto min-h-0 p-3 sm:p-4 space-y-3"></div>
+      <div class="p-3 border-t border-amber-300 text-center">
+        <button id="talkNextBtn" class="btn-green text-white font-bold px-6 py-3 rounded-2xl text-lg disabled:opacity-40"></button>
+        <p id="talkKidHint" class="hidden text-base font-bold text-amber-900"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CALL A FRIEND IN A FIGHT                                       -->
+  <!-- ===================================================================== -->
+  <div id="friendCallModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div class="parchment-card rounded-3xl max-w-lg w-full flex flex-col" style="max-height:calc(100dvh - 16px)">
+      <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-bold text-amber-950">📣 Call a Friend</h3>
+          <p id="friendCallNote" class="text-sm font-bold text-amber-800"></p>
+        </div>
+        <button onclick="closeFriendCall()" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 font-bold text-sm flex-shrink-0">✖ Close</button>
+      </div>
+      <div id="friendCallList" class="overflow-y-auto min-h-0 p-3 space-y-2"></div>
     </div>
   </div>
 
@@ -1623,6 +1669,10 @@
       state.keepsakes = Array.isArray(data.keepsakes) ? data.keepsakes : [];
       state.loot = Array.isArray(data.loot) ? data.loot : [];
       state.skillTalk = Array.isArray(data.skillTalk) ? data.skillTalk : [];
+      state.choices = (Array.isArray(data.choices) ? data.choices : []).filter(c => STORY_CHOICES[c.ep - 1]?.options[c.pick]);
+      state.friends = (Array.isArray(data.friends) ? data.friends : []).filter(f => FRIEND_TALKS[f.who]?.options[f.pick]);
+      state.friendCall = data.friendCall || null;
+      state.talk = data.talk && talkInfo(data.talk) ? data.talk : null;
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
       state.gridRows = data.gridRows || 6;
@@ -1728,6 +1778,7 @@
       syncUpdateNotice();
       syncAbilityModal();
       syncQuestModal();
+      syncTalkModal();
       syncShelfModal();
       syncGearModal();
       syncLootModal();
@@ -1780,6 +1831,10 @@
         keepsakes: s.keepsakes || [],
         loot: s.loot || [],
         skillTalk: s.skillTalk || [],
+        talk: s.talk || null,
+        choices: s.choices || [],
+        friends: s.friends || [],
+        friendCall: s.friendCall || null,
         monsters: s.monsters,
         gridCols: s.gridCols,
         gridRows: s.gridRows,
@@ -4078,7 +4133,7 @@
           <div class="text-xl font-extrabold text-amber-950 leading-tight">${n.name}</div>
           <div class="text-xs font-bold text-amber-700">${n.role}</div>
           <img src="${npcArtUrl(key)}" alt="${n.name}" class="flex-1 min-h-0 my-2 rounded-xl border-2 border-amber-400" style="object-fit: contain;" />
-          ${n.boon ? `<div class="text-xs font-bold text-emerald-900">✨ ${n.boon}</div>` : ''}
+          ${n.avatarType ? `<div class="text-xs font-bold text-emerald-900">${friendNote(n)}</div>` : ''}
         </div>
       `;
       const m = document.getElementById('cardViewerModal');
@@ -4147,6 +4202,10 @@
       quest: null,            // the mini-quest that is open on every screen
       loot: [],               // boss treasure nobody has been given yet
       keepsakes: [],          // what the family has won for the shelf: { id, gold }
+      talk: null,             // the decision window that is open on every screen
+      choices: [],            // the family's decisions in the stories: { ep, pick }, ep counts from 1
+      friends: [],            // townsfolk the family gave advice to: { who, pick }
+      friendCall: null,       // the last friend called in a fight: { ep, room, who }
       skillTalk: [],          // Skill Plays used in this episode's opening talk: { ep, who, skill, roll }
 
       episodeIndex: 0,
@@ -6136,7 +6195,7 @@
       });
       WORLD_REGIONS.forEach(r => add(`Your family travels to ${r.name}! ${r.exploreNote}`));
       RIVENSHORE_SPOTS.forEach(t => add(`You stroll over to ${t.name}. ${t.exploreNote}`));
-      lines.push(...allQuestLines().flatMap(l => castLine(l.text, l.who)));
+      lines.push(...[...allQuestLines(), ...allDecisionLines()].flatMap(l => castLine(l.text, l.who)));
       const clips = new Map();
       scriptOf(lines).forEach(({ who, sentences }) => sentences.forEach(text =>
         clips.set(clipName(who, text), { file: clipName(who, text), who, text, voice: VOICES[who].voice, speed: VOICES[who].speed / VOICES[who].pitch })));
@@ -6464,6 +6523,8 @@
       state.quest = null;
       state.storyBeatIdx = 0;
       state.skillTalk = [];
+      state.talk = state.friendCall = null;
+      state.choices = state.choices.filter(c => c.ep !== state.episodeIndex + 1);   // playing it again: decide again
       state.prologueChatLog = [];
       state.storyReached = Math.max(state.storyReached, state.episodeIndex);
       switchView('story');
@@ -6477,6 +6538,7 @@
       state.started = true;
       state.storyLog = [];
       state.victory = null;
+      if (state.episodeIndex === 0) { state.choices = []; state.friends = []; }   // from the very beginning: everybody is new
       state.storyReached = state.episodeIndex;   // a new story: places open up again as it goes
       openEpisodePrologue();
     };
@@ -6626,7 +6688,8 @@
       const npc = RIVENSHORE_NPCS.find(n => n.avatarType === npcAvatarType);
       if (!npc) return;
       activeMapNpcId = npcAvatarType;
-      askMapGm(`Hello, ${npc.name}!`, () => pickNpcLine(npcAvatarType, 'hello'));
+      const friend = friendPromise(npcAvatarType), visits = npcLineCounters[`${npcAvatarType}-visit`] = (npcLineCounters[`${npcAvatarType}-visit`] || 0) + 1;
+      askMapGm(`Hello, ${npc.name}!`, () => friend && visits % 2 ? friend.hello : pickNpcLine(npcAvatarType, 'hello'));   // friends remember what you told them
     };
 
     window.askNpcPrompt = (idx) => {
@@ -6657,7 +6720,7 @@
       renderMapExploreLog();
 
       const partyNames = state.party.length ? state.party.map(h => `${h.name} (${h.className})`).join(', ') : 'Jack, Kate, Mommy, and Daddy';
-      const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. ${speaker.bio} The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Never start with your own name. Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.`;
+      const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. ${speaker.bio} The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Never start with your own name. Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.${state.choices.length ? ` Lately the heroes ${state.choices.slice(-3).map(c => optionChosen(c.ep)[5]).join(', and ')}.` : ''}`;
       const live = await callGemini(systemPrompt, `Location: ${loc.name} (${loc.desc}). The heroes say: "${playerText}". Reply in character!`);
       const reply = live || (offlineReply ? offlineReply() : getOfflineNpcReply(npcId, playerText));
       state.mapLog.push({ who: 'gm', text: `🗣️ ${speaker.name}: ${reply}` });
@@ -6961,10 +7024,18 @@
               ${npcsHere.map(n => `
                 <button onclick="chatWithMapNpc('${n.avatarType}')"
                   class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-400 text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                  <span>💬</span> ${n.name}
+                  <span>${friendPromise(n.avatarType) ? '🤝' : '💬'}</span> ${n.name}
                 </button>
               `).join('')}
             </div>
+            ${npcsHere.filter(n => !friendPromise(n.avatarType)).map(n => `
+              <button onclick="startFriendTalk('${n.avatarType}')" class="w-full px-3 py-2 rounded-xl text-left flex items-center gap-2.5 border-2 bg-emerald-50 hover:bg-emerald-100 border-emerald-600">
+                <span class="text-xl leading-none">❗</span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-extrabold text-emerald-950">${n.name} needs your advice</span>
+                  <span class="block text-xs font-bold text-emerald-800">Help decide, and make a friend for your fights!</span>
+                </span>
+              </button>`).join('')}
           </div>
         ` : ''}
       `;
@@ -7262,6 +7333,614 @@
         : (picked.has ? `<strong>${picked.icon} ${picked.name}${picked.gold ? ' (golden!)' : ''}:</strong> ${picked.desc}` : picked.hint);
     }
 
+    // -----------------------------------------------------------------------
+    // 6D. DECISIONS: talking with people changes the story, the fights and who your friends are
+    // -----------------------------------------------------------------------
+    // One decision for the whole family on the last page of each episode's story.
+    //   options: [icon, what we do, what they answer, what it changes now, what it brings later, how the storybook tells it]
+    //   now and later: { text, fx, room } and for later also { ep, who, name, says }. Room 0 if it says nothing; ep counts from 1.
+    //   No fx means that it only changes the story. fx is explained at applyFx().
+    const STORY_CHOICES = [
+      { // 1. Basement O' Rats
+        who: 'roger', name: 'Innkeeper Roger', title: 'The Last Wheel of Cheese',
+        ask: 'Wait, heroes! This is my very last wheel of cheese. You could roll it down the stairs for those hungry rats. Or you could eat it yourselves, and march down there big and strong. What shall we do with it?',
+        options: [
+          ['🧀', 'Roll it down to the rats', 'You would give up your supper for a rat? Well, I never! Listen, one of them is carrying it away already.',
+            { text: 'One rat grabs the cheese and runs home with it.', fx: { gone: 1 } },
+            { ep: 4, who: 'rat', art: 'Giant Rat', name: 'A Friendly Rat', says: 'Squeak! You gave us cheese when we were hungry. Now your town is hot, so we brought buckets!',
+              text: 'The rats splash a Fire Imp, and it is too soggy to fight for a turn.', fx: { dizzy: 1 } },
+            'shared the last wheel of cheese with the hungry rats'],
+          ['💪', 'Eat it and get strong', 'Dig in, then! Nothing makes a hero brave like a big bite of cheddar.',
+            { text: 'Every hero gets 1 extra die on their first roll.', fx: { dice: 1 } },
+            { ep: 2, who: 'susan', name: 'Apothecary Susan', says: 'Oh dear. Those rats never did get any supper. Last night they nibbled right through my basket, and a potion rolled away!',
+              text: 'The hungry rats cost you 1 potion.', fx: { lose: 1 } },
+            'ate the last wheel of cheese and felt very strong']
+        ]
+      },
+      { // 2. Tomb of the Lost King
+        who: 'bones', art: 'Rattling Skeleton', name: 'A Small Skeleton', title: 'The Skeleton Who Loves to Dance',
+        ask: 'Psst! Over here, by the gate! I do not want to fight anybody. I only want to dance. Will you let me sneak away and see the world? Or will you take me to the sheriff?',
+        options: [
+          ['💃', 'Go and dance, little bones!', 'Really? Oh, thank you! I will practice every night. Rattle, rattle, twirl!',
+            { text: 'One skeleton dances away before the fight.', fx: { gone: 1 } },
+            { ep: 7, who: 'bones', art: 'Rattling Skeleton', name: 'The Dancing Skeleton', says: 'Surprise, it is me! I joined the pirates for the music. I taught two of them to waltz, and now they cannot stop!',
+              text: 'Two ghost pirates are busy dancing and miss a turn.', fx: { dizzy: 2 } },
+            'let a small skeleton run away to become a dancer'],
+          ['⭐', 'Bring him to Sheriff Ron', 'The sheriff? But I did not do anything! Oh, all right. My bones are all shaky now.',
+            { text: 'Sheriff Ron thanks you with 1 potion for every hero.', fx: { potion: 1 } },
+            { ep: 7, who: 'bones', art: 'Rattling Skeleton', name: 'The Small Skeleton', says: 'You! You would not let me dance, so I ran away to sea. I am a pirate now, and I am still cross!',
+              text: 'The cross little skeleton brought a friend to the fight.', fx: { joins: 1 } },
+            'took a small skeleton to Sheriff Ron instead of letting him dance']
+        ]
+      },
+      { // 3. Maze of the Minotaur
+        who: 'brin', name: 'Brin & Saffie', title: 'The Runaway Pumpkins',
+        ask: 'Help! All our pumpkins are rolling down the hill, and there are about a million! ‘Nineteen,’ says Saffie. Can you catch them with us? Or do you have to go into the maze right now?',
+        options: [
+          ['🎃', 'Catch the pumpkins first', 'You got them all! You are so muddy! ‘And you have a pumpkin on your foot,’ says Saffie. We will never forget this!',
+            { text: 'Chasing pumpkins was hard work. Every hero starts 1 Heart lower.', fx: { hurt: 1 } },
+            { ep: 5, who: 'brin', name: 'Brin & Saffie', says: 'We heard the woods got dark, so we carved all the pumpkins you saved! ‘Shadows hate lanterns,’ says Saffie. Look at them glow!',
+              text: 'The pumpkin lanterns take 1 Heart from every shadow in the first two rooms.', fx: { weak: 1 }, room: [0, 1] },
+            'got very muddy saving Brin and Saffie’s runaway pumpkins'],
+          ['🏃', 'Hurry into the maze', 'Okay. We understand. ‘Bye, pumpkins,’ says Saffie. That one rolled all the way to the sea.',
+            { text: 'You are so quick that a goblin is still tying its shoes. It misses a turn.', fx: { dizzy: 1 } },
+            { ep: 5, who: 'brin', name: 'Brin & Saffie', says: 'We wanted to bring you pumpkin lanterns for the dark woods. ‘But we have no pumpkins,’ says Saffie. Here is a turnip. Sorry.',
+              text: 'A turnip does not glow. You walk into the dark without lanterns.' },
+            'hurried into the maze while the pumpkins rolled away']
+        ]
+      },
+      { // 4. Fire in Rivenshore
+        who: 'bree', name: 'Bree', title: 'The Girl with the Sparks',
+        ask: 'Was it me? Did my sparks do this? I did not mean to! I could come with you and help, but my magic still goes wobbly. Or should I hide in the inn until it is over?',
+        options: [
+          ['🔥', 'Come with us. You can do it!', 'You want me? Even when I am wobbly? Okay. Deep breath. Cozy thoughts. Oops, sorry, that one got away!',
+            { text: 'A wobbly spark wakes up one more Fire Imp.', fx: { joins: 1 } },
+            { ep: 6, who: 'bree', name: 'Bree', says: 'I have been practicing ever since you let me help. Watch this! One warm little spark for every snowman goblin. Drip, drip, drip!',
+              text: 'Bree’s sparks take 1 Heart from every enemy, in every room.', fx: { weak: 1 }, room: 'all' },
+            'believed in Bree and let her help, wobbly sparks and all'],
+          ['🏠', 'Stay safe inside. We will fix this.', 'Okay. I will stay by the fire and not touch anything. Here, take these. I toasted them before it all went wrong.',
+            { text: 'Bree’s snacks give every hero 1 potion.', fx: { potion: 1 } },
+            { ep: 6, who: 'bree', name: 'Bree', says: 'I wish I could melt the snow for you. But I never got to practice, and now I am scared to try. Please be careful.',
+              text: 'Bree waves from the window. You are on your own in the cold.' },
+            'told Bree to stay safe inside while they chased the Fire Imps']
+        ]
+      },
+      { // 5. Curse of the Shadow Walkers
+        who: 'sprite', art: 'Shadow Sprite', name: 'A Sleepy Shadow Sprite', title: 'The Tired Shadows',
+        ask: 'Shh! We do not want to march. We are so tired! The tiny boss never lets us sleep. Will you sing us a lullaby? Or will you chase us off with that big, bright lantern?',
+        options: [
+          ['🎵', 'Sing them a lullaby', 'Oh, that is lovely. Nobody ever sings for us. Just one more verse, please. Zzzzz.',
+            { text: 'Two enemies are fast asleep and miss a turn.', fx: { dizzy: 2 } },
+            { ep: 12, who: 'sprite', art: 'Shadow Sprite', name: 'A Well-Rested Shadow Sprite', says: 'You sang for us in the woods, and we remember it. Come, quickly! We left the little back gate open for you.',
+              text: 'One enemy is waiting at the wrong gate and misses the whole fight.', fx: { gone: 1 } },
+            'sang the tired shadows to sleep'],
+          ['🔦', 'Shine the lantern at them', 'Aah! Too bright, too bright! We will tell everybody about you and your horrible lamp!',
+            { text: 'The bright light takes 1 Heart from every enemy in the first room.', fx: { weak: 1 } },
+            { ep: 12, who: 'sprite', art: 'Shadow Sprite', name: 'A Grumpy Shadow Sprite', says: 'It is them! The ones with the horrible lamp! This time we are ready. We all have sunglasses!',
+              text: 'The shadows practiced for this. In the first room, each of them has 1 extra Heart.', fx: { tough: 1 } },
+            'chased the tired shadows away with a very bright lantern']
+        ]
+      },
+      { // 6. Yuletide Journey
+        who: 'goblin', art: 'Snow Goblin', name: 'A Shivering Snow Goblin', title: 'The Empty Boxes',
+        ask: 'Please, heroes, please! We do not want your presents. We only want the empty boxes! We are cold, and a box makes a very good house. Can we have them?',
+        options: [
+          ['📦', 'Give them the empty boxes', 'A house! With four walls and a flap! You are the nicest giants that we ever met!',
+            { text: 'One goblin moves into a box and does not fight.', fx: { gone: 1 } },
+            { ep: 13, who: 'goblin', art: 'Snow Goblin', name: 'A Cozy Snow Goblin', says: 'Our box friends! We built you a cardboard fort on the mountain. It has a door, a window, and a secret flap!',
+              text: 'The cardboard fort gives every hero 1 extra Armor die at the start of each room.', fx: { brace: 1 }, room: 'all' },
+            'gave the shivering goblins their empty boxes to live in'],
+          ['🛷', 'Say no and race away', 'Hey, no fair! Come back! We will remember this, and our snowballs will remember it too!',
+            { text: 'The fast sleigh ride gives every hero 1 extra die on their first roll.', fx: { dice: 1 } },
+            { ep: 13, who: 'goblin', art: 'Snow Goblin', name: 'A Very Cold Snow Goblin', says: 'There they are! The sleigh people who kept all the boxes! Ready? Aim? Splat!',
+              text: 'The goblins throw snowballs. Every hero starts 1 Heart lower.', fx: { hurt: 1 } },
+            'kept the boxes and raced away from the goblins']
+        ]
+      },
+      { // 7. Ghost Pirate of the Sunken Ship
+        who: 'bern', name: 'Captain Bern', title: 'The Lost Singing Pearl',
+        ask: 'Look what washed up on my pier, crew! It is one of the singing pearls. Old Silver-Beard must be missing it. But Merchant Titus would pay a fine price for it, too. What shall we do?',
+        options: [
+          ['🦪', 'Give it back to Silver-Beard', 'Aye, that is the honest way. He will hear it singing, and he will know that you came as friends.',
+            { text: 'Silver-Beard is so touched that he loses 2 Hearts of grumpiness before the boss fight.', fx: { boss: 2 }, room: 2 },
+            { ep: 8, who: 'silverbeard', name: 'Captain Silver-Beard', says: 'Arr, ye brought me pearl home! Listen up, crew. Anybody who bothers these heroes will be scrubbing me deck for a hundred years!',
+              text: 'One pirate goes off to scrub the deck instead.', fx: { gone: 1 } },
+            'gave the singing pearl back to Captain Silver-Beard'],
+          ['💰', 'Sell it to Merchant Titus', 'Well, a deal is a deal. He paid with a whole crate of potions. The poor pearl sounds a bit sad, though.',
+            { text: 'Every hero gets 1 potion.', fx: { potion: 1 } },
+            { ep: 8, who: 'silverbeard', name: 'Captain Silver-Beard', says: 'Ye sold me pearl? Me favorite one, that sang the low notes? Crew! Show these pearl-sellers how cross we be!',
+              text: 'In the first room, each pirate has 1 extra Heart.', fx: { tough: 1 } },
+            'sold the singing pearl for a crate of potions']
+        ]
+      },
+      { // 8. Escape from the Ghost Pirates
+        who: 'silverbeard', name: 'Captain Silver-Beard', title: 'The Parrot in the Net',
+        ask: 'Wait, wait! Me parrot is stuck in a net, down by the cold water! He is a ghost, but he does not know it, and he is frightened. Will ye stop and free him? Or will ye run while ye can?',
+        options: [
+          ['🦜', 'Stop and free the parrot', 'Ye did it! Look at him flap! Ye be soaked to the bone, but ye have a friend for life. For longer than life, even!',
+            { text: 'The water was freezing. Every hero starts 1 Heart lower.', fx: { hurt: 1 } },
+            { ep: 9, who: 'silverbeard', name: 'Captain Silver-Beard', says: 'Ahoy! Me parrot flew all night to find ye. He has been squawking at those bramble sprites since dawn, and they have a terrible headache!',
+              text: 'The parrot keeps one enemy busy for a turn, in every room.', fx: { dizzy: 1 }, room: 'all' },
+            'got soaked to free a frightened ghost parrot'],
+          ['🏃', 'Run for the rowboat', 'Aye, run, then. I cannot blame ye. I will sit with him and hold his wing until the tide goes out.',
+            { text: 'A head start! Every hero gets 1 extra die on their first roll.', fx: { dice: 1 } },
+            { ep: 9, who: 'silverbeard', name: 'Captain Silver-Beard', says: 'The parrot is fine, in case ye were wondering. I got him out meself. He still talks about ye. It is not very polite.',
+              text: 'Far away, something squawks. Nobody comes to help.' },
+            'ran for the rowboat and left the ghost parrot behind']
+        ]
+      },
+      { // 9. Glade of the Unicorn
+        who: 'alethia', name: 'Unicorn Alethia', title: 'The Last Drop of Sunlight',
+        ask: 'I have saved one golden drop of sunlight. It could heal our oldest oak tree, who is very sick. Or I could pour it over your hands, and you would shine in every battle today. I will do whatever you choose.',
+        options: [
+          ['🌳', 'Heal the old oak tree', 'Look, a new green leaf! You kept nothing for yourselves. The forest saw that, and the forest has a very long memory.',
+            { text: 'You get nothing today. It was a gift.' },
+            { ep: 10, who: 'alethia', name: 'Unicorn Alethia', says: 'The old oak is strong again, and it sent you its biggest acorns. They make very fine helmets. Wear them in the mine!',
+              text: 'Acorn helmets give every hero 1 extra Armor die at the start of each room.', fx: { brace: 1 }, room: 'all' },
+            'gave the last drop of sunlight to a sick old oak tree'],
+          ['✨', 'Let it shine on us', 'Then shine, brave ones. Your hands are as bright as morning. The oak will have to sleep a little longer.',
+            { text: 'Every hero gets 1 extra die on their first roll, in every room today.', fx: { dice: 1 }, room: 'all' },
+            { ep: 10, who: 'alethia', name: 'Unicorn Alethia', says: 'The old oak is sleeping now. Its roots used to hold up the roof of the mine. Watch your heads down there, dear ones.',
+              text: 'Pebbles rain down from the roof. Every hero starts 1 Heart lower.', fx: { hurt: 1 } },
+            'wore the last drop of sunlight into battle']
+        ]
+      },
+      { // 10. Mine of the Minotaur
+        who: 'imp', art: 'Mine Kobold', name: 'A Worn-Out Kobold', title: 'The Kobolds and the Moonstones',
+        ask: 'Dig, dig, dig, all day long! Our paws hurt. We only took the moonstones to keep our babies warm. Can we keep a few? Or must we give every one back to the big horned fellow?',
+        options: [
+          ['🤝', 'Keep a few for the babies', 'Warm babies! Happy babies! We will dig you something nice. We are very, very good at digging!',
+            { text: 'One kobold goes home to the babies.', fx: { gone: 1 } },
+            { ep: 11, who: 'imp', art: 'Mine Kobold', name: 'A Happy Kobold', says: 'Pop! It is us! We dug a tunnel right under the wizard’s tower. Two brooms fell in the hole. Was that helpful?',
+              text: 'Two enemies are stuck in a hole and miss a turn.', fx: { dizzy: 2 } },
+            'let the kobolds keep a few moonstones for their babies'],
+          ['🐂', 'Give them all back, and say sorry', 'Every one? Oh, all right. Sorry, Mister Minotaur. He says thank you, and that his horns feel better already.',
+            { text: 'The Ironhorn Minotaur feels better. He has 2 Hearts less in the boss fight.', fx: { boss: 2 }, room: 2 },
+            { ep: 11, who: 'minotaur', art: 'Mighty Minotaur', name: 'The Minotaur', says: 'You got my moonstones back, so I came to help. I am too big for the stairs. I will just lean on the tower and growl.',
+              text: 'A big growl from outside! Every hero gets 1 extra die on their first roll, in every room.', fx: { dice: 1 }, room: 'all' },
+            'made the kobolds give the moonstones back to the Minotaur']
+        ]
+      },
+      { // 11. Wizard's Tower
+        who: 'mortain', name: 'Wizard Mortain', title: 'One Spell Left',
+        ask: 'I have just one spell left in my hat. I could put those naughty toys to sleep. Or I could make them kind! CAW! ‘The last time he tried kind, it went wrong,’ says the Raven. True. But it might be worth it.',
+        options: [
+          ['😴', 'Put the toys to sleep', 'Sleep, little toys, sleep! There. CAW! ‘He nearly put himself to sleep,’ says the Raven.',
+            { text: 'Two enemies nod off and miss a turn.', fx: { dizzy: 2 } },
+            { ep: 12, who: 'mortain', name: 'Wizard Mortain', says: 'I would send you my toys to help, but they are all still asleep! CAW! ‘They snore,’ says the Raven.',
+              text: 'The toys are snoring on a shelf. You go on alone.' },
+            'had Mortain put his naughty toys to sleep'],
+          ['💗', 'Make the toys kind', 'Be kind, little toys! Oh dear, one of the brooms is being kind much too fast. CAW! ‘I told you so,’ says the Raven.',
+            { text: 'The spell goes a bit wrong, and one more enemy zooms in.', fx: { joins: 1 } },
+            { ep: 12, who: 'mortain', name: 'Wizard Mortain', says: 'The spell worked in the end! My toys marched all night to help you. CAW! ‘They brought sandwiches,’ says the Raven.',
+              text: 'The kind toys keep one enemy away in the second room, and take 2 Hearts from the Shadow King.', fx: { gone: 1 }, room: 1, log: 'The kind toys keep one enemy away.', also: { fx: { boss: 2 }, room: 2, log: 'The kind toys take 2 Hearts from the Shadow King.' } },
+            'took a chance and had Mortain make his toys kind']
+        ]
+      },
+      { // 12. Curse of the Shadow King
+        who: 'shadowking', art: 'The Shadow King', name: 'The Shadow King', title: 'The King’s Secret',
+        ask: 'Listen, I will tell you a secret. I am not scary at all. I am scared! If you beat me, will you tell everybody that I fought like a lion? Or will you tell me to be honest about it?',
+        options: [
+          ['🤫', 'We will keep your secret', 'You will? Oh, thank goodness. Then I shall fall over in a very grand way. Just do not hit too hard!',
+            { text: 'The Shadow King only pretends to fight. He has 2 Hearts less.', fx: { boss: 2 }, room: 2 },
+            { ep: 14, who: 'shadowking', art: 'The Shadow King', name: 'The Shadow King', says: 'You kept my secret, so here is something from me. A cloak of shadows for each of you. It tickles a little.',
+              text: 'The shadow cloaks give every hero 1 extra Armor die at the start of the first two rooms.', fx: { brace: 1 }, room: [0, 1] },
+            'kept the Shadow King’s secret'],
+          ['💜', 'Be honest. We will stand by you.', 'Stand by me? Nobody ever said that before. Then I will try to be brave for real. Sorry, this might sting a bit!',
+            { text: 'The Shadow King really tries his best. He has 1 extra Heart.', fx: { boss: -1 }, room: 2 },
+            { ep: 14, who: 'shadowking', art: 'The Shadow King', name: 'The Shadow King', says: 'I told everybody the truth, and nobody laughed! So I came to stand by you, like you said. I brought my guards, too!',
+              text: 'The Shadow King keeps one enemy away in the first room, and another one in the second.', fx: { gone: 1 }, room: [0, 1] },
+            'helped the Shadow King to be honest and brave']
+        ]
+      },
+      { // 13. Lair of the Frost Giant
+        who: 'susan', name: 'Apothecary Susan', title: 'The Last Pot of Warm Tea',
+        ask: 'This is the last pot of my peppermint tea, dears. It would clear up that poor giant’s nose. But you are freezing, and you need something warm, too. Who should have it?',
+        options: [
+          ['🫖', 'The giant needs it more', 'What good hearts you have. Brrr! Keep moving, and rub your hands together. He can smell the peppermint already.',
+            { text: 'You start chilly, 1 Heart lower. But the Frost Giant feels better, and has 3 Hearts less.', fx: { hurt: 1 }, log: 'You start chilly, 1 Heart lower.', also: { fx: { boss: 3 }, room: 2, log: 'The Frost Giant feels better. He has 3 Hearts less.' } },
+            { ep: 14, who: 'giant', art: 'Frost Giant Jarl', name: 'The Frost Giant', says: 'My nose works again! Stand back, little friends. I saved up one last sneeze for those fire drakes. Ah, ah, choo!',
+              text: 'The giant sneeze takes 1 Heart from every enemy in the first two rooms.', fx: { weak: 1 }, room: [0, 1] },
+            'gave the last warm tea to the sneezing Frost Giant'],
+          ['☕', 'We will drink it ourselves', 'Of course, dears. Drink it while it is hot. I hope that his nose gets better all by itself.',
+            { text: 'Nice and warm! Every hero gets 1 extra Armor die at the start of each room.', fx: { brace: 1 }, room: 'all' },
+            { ep: 14, who: 'giant', art: 'Frost Giant Jarl', name: 'The Frost Giant', says: 'I wanted to cub and helb you. Bud by dose is still all blocked ub. Good lug, liddle heroes.',
+              text: 'The giant is still in bed with a cold.' },
+            'drank the last warm tea themselves']
+        ]
+      },
+      { // 14. Reign of the Dragon
+        who: 'lucien', name: 'King Lucien & Queen Isabel', title: 'A Message for the Prince',
+        ask: 'Heroes, the Dragon Prince up there is our own son, Elija. ‘Something has mixed him up,’ says Queen Isabel. How will you meet him? With gentle words, or with a mighty roar?',
+        options: [
+          ['💛', 'Tell him that his family loves him', 'Thank you. Tell him that there is cake. ‘Tell him that we are not angry,’ says Queen Isabel.',
+            { text: 'Elija remembers his family. He has 2 Hearts less, and he misses his first turn.', fx: { boss: 2, bossDizzy: 1 }, room: 2 },
+            null, 'told Prince Elija that his family loves him'],
+          ['🦁', 'Meet him with a mighty roar', 'What a roar! You made my crown spin round! ‘It looks better that way,’ says Queen Isabel.',
+            { text: 'Every hero gets 1 extra die on their first roll, in the first three rooms.', fx: { dice: 1 }, room: [0, 1, 2] },
+            null, 'met the Dragon Prince with a mighty roar']
+        ]
+      }
+    ];
+
+    // One decision with everybody you can meet on the maps. They become a friend either way, but what you
+    // tell them decides how they help: each friend can be called in a fight.
+    //   options: [icon, what we say, what they answer, what they say the next time, the help (see FRIEND_HELP), what it looks like]
+    const FRIEND_TALKS = {
+      ron: { ask: 'Can you keep a secret? I wrote a song for Susan, for our anniversary. Should I sing it in front of the whole town? Or should I leave it on her pillow?', options: [
+        ['🎤', 'Sing it for the whole town!', 'In front of everybody? Gulp. Well, if you can fight skeletons, then I can sing a song!', 'I sang it in the square, and Susan cried happy tears! Now I am not scared of singing anywhere. Call me, and I will sing for you, too.', 'dice', 'Sheriff Ron sings his bravest song'],
+        ['💌', 'Leave it on her pillow', 'Quiet and sweet, just like her. I will fold it up into a little star.', 'She keeps my song in her apron pocket, right by her heart. It made me want to look after everybody. Call me, and I will bring my shield.', 'brace', 'Sheriff Ron holds up his big shield']] },
+      susan: { ask: 'Little Tilly has a cough, but she says that my medicine is yucky. I could hide it in strawberry jam. Or I could tell her the truth, and let her be brave. What would you do?', options: [
+        ['🍓', 'Hide it in the jam', 'Clever! One spoon of jam with a secret inside. Let me write that down.', 'Tilly is all better, and now everybody wants the jam! Call me, and I will bring you a jar each.', 'potions', 'Apothecary Susan hands out jars of healing jam'],
+        ['🤝', 'Tell her, and hold her hand', 'You are right. Children are braver than we think. I will hold her hand the whole time.', 'Tilly held my hand, and she drank it all up! She was so proud. Call me, and I will come and hold your hands, too.', 'heal', 'Apothecary Susan hurries from hero to hero']] },
+      maeve: { ask: 'Somebody small keeps taking the cheese from my windowsill. I could hang up a bell to scare them off. Or I could put out a little plate with their name on it. Well, with a question mark on it. Which one?', options: [
+        ['🔔', 'Hang up a bell', 'A big one, too! If anybody touches that cheese, all of Rivenshore will hear it.', 'Ding, dong! It works so well that poor Roger jumped right into the flour. Call me, and I will ring it at your enemies.', 'dizzy', 'Maeve rings her enormous cheese bell'],
+        ['🍽️', 'Put out a little plate', 'A plate for a thief? Ha! That is the kindest trap I ever heard of.', 'The plate is always licked clean, and yesterday somebody left me a feather as a thank-you. Call me, and I will feed you, too.', 'heal', 'Maeve runs in with hot cheesy biscuits']] },
+      roger: { ask: 'I want to come on your adventure! But Mom says not until I can tie my own shoes. Can you teach me how? Or can I just ride on your shoulders?', options: [
+        ['👟', 'Teach him to tie his shoes', 'Over, under, make a bunny ear, and pull! I did it! I am going to tie everything!', 'I can tie shoes now! Mine, and yours, and the table’s! Call me, and I will tie the monsters’ shoes together!', 'dizzy', 'Young Roger sneaks in and ties the enemies’ shoes together'],
+        ['🙌', 'Up on our shoulders!', 'Whoa! I can see everything from up here! I can see the top of Mom’s head!', 'That was the best day ever. I told everyone that I am as tall as a hero. Call me, and I will cheer so, so loud!', 'dice', 'Young Roger cheers as loudly as he can']] },
+      jenkins: { ask: 'Folks say that I should move out of my tunnel and into a house with windows. But I have been down here a long time, and the rats would miss me. What do you think?', options: [
+        ['☀️', 'Try a house with windows', 'Windows, eh? With sunshine coming in? Well, maybe just one window to start with.', 'I have a window now! I watched a cloud for three hours. Best show I ever saw. Call me, and I will bring some sunshine.', 'heal', 'Old Man Jenkins opens a shutter and lets the warm sun in'],
+        ['🕯️', 'Stay where you are happy', 'Ha! That is just what the rats said. Home is where the squeaky floorboard is.', 'Still down here, still happy! And I found a new trapdoor. Call me, and I will open it under somebody.', 'zap', 'Old Man Jenkins opens a trapdoor under two enemies']] },
+      bree: { ask: 'The other kids want to see my fire magic. I really want them to like me. But what if it goes wrong? Should I show them? Or can I say no?', options: [
+        ['✨', 'Show them one small spark', 'One small spark. Just one. Okay, I can do small!', 'It was a tiny spark shaped like a potato, and everybody clapped! Call me, and I will do a bigger one.', 'zap', 'Bree throws two bouncing sparks'],
+        ['🛑', 'You can always say no', 'I can? Even if they really want me to? Phew. My tummy feels better already.', 'I said no thank you, and they said okay, and then we played tag instead! Call me, and I will warm you up.', 'heal', 'Bree warms everybody up with a cozy glow']] },
+      ragnar: { ask: 'RAGNAR HAS A PROBLEM! Tonight is the great soup contest. Should the soup be so spicy that eyebrows fly off? Or should it be gentle, so that even the smallest child can eat it?', options: [
+        ['🌶️', 'Make it super spicy!', 'HA! Seventeen peppers! Stand back, the spoon is smoking!', 'Three judges fainted, and the fourth one gave Ragnar a gold cup! Call Ragnar, and he will bring you hero soup!', 'dice', 'Ragnar serves a spoonful of his fiery pepper soup'],
+        ['🥛', 'Gentle, so everyone can eat', 'Gentle soup. Yes! Ragnar is big, but his soup shall be soft, like a kitten!', 'The smallest child had five bowls, and she fell asleep in the sixth! Ragnar wept. Call Ragnar, and he will feed you!', 'heal', 'Ragnar ladles out big bowls of gentle soup']] },
+      titus: { ask: 'Oh dear. I sold a lady a magic lamp, but it is only a lamp. She loves it so much! Do I tell her the truth? Or do I sneak over every night and light it, so that it seems like magic?', options: [
+        ['💬', 'Tell her the truth', 'The truth? In my line of work? Well, all right. I will bring her money back, too.', 'She laughed, and she kept the lamp! And now everybody trusts my shop. Call me, and you get my real potions.', 'potions', 'Merchant Titus opens his cart and hands out real potions'],
+        ['🪔', 'Light it every night', 'Every night? In the rain? What have I done? All right, all right!', 'Forty nights in a row! I am the sneakiest lamplighter in the Vale. Call me, and I will flash my lamp at your enemies.', 'dizzy', 'Merchant Titus flashes a very bright lamp']] },
+      morten: { ask: 'Noble friends, this is embarrassing. There is a moth inside my helmet, and I am terribly afraid of moths. Should I tell the other knights? Or should I try to make friends with it?', options: [
+        ['🛡️', 'Tell the other knights', 'Tell them? Yes. A true knight asks for help. Oh my, this will be hard.', 'I told them, and it turned out that Sir Bramble is afraid of ducks! Now we look after each other. Call, and we will look after you.', 'brace', 'Ser Morten and his knights stand in front of you'],
+        ['🦋', 'Make friends with the moth', 'Friends? With a moth? Hello in there. My, what big eyes you have.', 'Her name is Gwendolyn, and she sleeps on my shoulder. Call me, and she will flutter in your enemies’ faces.', 'dizzy', 'Gwendolyn the moth flutters in the enemies’ faces']] },
+      mortain: { ask: 'The Raven wants to wear my hat and be the wizard for a day. CAW! ‘I would be much better at it,’ says the Raven. Should I let him? Or should we do all our magic together?', options: [
+        ['🎩', 'Let the Raven have the hat', 'Oh, very well. It does suit him. CAW! ‘Bow to me,’ says the Raven.', 'He turned my sofa into a cactus, but he was so happy! CAW! ‘Call me, and I will zap somebody,’ says the Raven.', 'zap', 'The Raven flaps in with the hat on and zaps two enemies'],
+        ['🤲', 'Do your magic together', 'Together? We never tried that. CAW! ‘I will do the thinking,’ says the Raven.', 'Our first spell together was a rainbow that smells of toast! CAW! ‘Call us, and we will help you,’ says the Raven.', 'dice', 'Mortain and the Raven cast a lucky rainbow together']] },
+      bern: { ask: 'Me old boat, the Soggy Biscuit, has sprung another leak. I could patch her up, the same as always. Or I could build a brand new boat with my crew. What do you say?', options: [
+        ['🔨', 'Patch up the old boat', 'Aye! She has carried me for thirty years. I will not leave her now.', 'She floats like a duck! A fat, happy duck. Call me, and I will bring some good strong planks.', 'brace', 'Captain Bern builds a wall out of good strong planks'],
+        ['⛵', 'Build a new one together', 'A new boat! With a slide! I will let the crew pick the color.', 'They painted her pink, with teeth! I have never been so proud. Call us, and the whole crew will cheer.', 'dice', 'Captain Bern and his crew cheer from their pink boat']] },
+      alethia: { ask: 'There is a lost fawn by the spring, and he is afraid of everybody. Should we sit very still, and wait until he comes to us? Or should we sing, so that his mother can hear where he is?', options: [
+        ['🌼', 'Sit still and wait', 'Then sit down with me in the clover. Hush, now. He is already taking one small step.', 'The fawn fell asleep in my mane, and his mother found us in the morning. Call me, and I will bring you that same calm.', 'heal', 'Unicorn Alethia fills the room with a soft, healing light'],
+        ['🎶', 'Sing for his mother', 'Then let us sing. Even the frogs know this one.', 'She came running, and the whole forest was singing along! Call me, and we will sing your enemies to sleep.', 'dizzy', 'Unicorn Alethia sings, and two enemies begin to yawn']] },
+      aubrie: { ask: 'Two young elves both want the best seat, at the top of the tallest tree. They have argued since breakfast. Should they take turns? Or should they build a second seat?', options: [
+        ['⏳', 'Take turns', 'Fair, and simple. I will count to one hundred for each of them. Slowly.', 'They take turns, and they also take turns bringing each other snacks. Call me, and my elves will take turns helping you.', 'dice', 'Queen Aubrie’s elves take turns pointing out weak spots'],
+        ['🪜', 'Build a second seat', 'And then a third, for their queen. I like the way you think.', 'They built so many seats that it is a castle now! Call me, and I will grow you a wall of branches.', 'brace', 'Queen Aubrie grows a wall of branches around you']] },
+      madge: { ask: 'I have one wishing candle left, ducklings. I have been saving it for forty years! Should I make a wish for myself? Or should I give it to somebody who needs it?', options: [
+        ['🕯️', 'Make your own wish', 'For me? Nobody ever said that before. All right, then. Eyes closed. Puff!', 'I wished for visitors, and now look at you, back again! It works! Call me, and I will bring hot tea.', 'heal', 'Old Madge pours everybody a cup of steaming tea'],
+        ['🎁', 'Give it to someone in need', 'Forty years, and I give it away in one afternoon. Heh! It feels rather good.', 'A little boy wished his grandpa well, and it worked! Now I am brewing for everybody. Call me, ducklings.', 'potions', 'Old Madge hands out little bottles from her apron']] },
+      brin: { ask: 'Our goat Kevin ate the blue ribbon! Pa thinks that WE lost it! ‘We did not,’ says Saffie. Should we tell Pa about Kevin? Or should we help Kevin win a new ribbon?', options: [
+        ['🗣️', 'Tell Pa the truth', 'Okay. Deep breath. ‘I will hold the goat,’ says Saffie.', 'Pa was not even mad! He laughed until he had to sit down. ‘He gave us cookies and juice to share,’ says Saffie. Call us!', 'potions', 'Brin and Saffie run in with bottles of berry juice'],
+        ['🐐', 'Help Kevin win a new one', 'Kevin is going to the FAIR! ‘He is not ready,’ says Saffie. He was BORN ready!', 'Kevin won first prize for the fastest goat, and the slowest! ‘It is a long story,’ says Saffie. Call us, and he will charge!', 'zap', 'Kevin the goat charges through the room']] },
+      odin: { ask: 'There is one gift left on my sleigh, and it has no name on it. Should I give it to a child who was grumpy all year? Or should I leave it at the door of somebody who lives all alone?', options: [
+        ['😠', 'The grumpy child', 'Ho ho! Yes. Grumpy is often just sad with its boots on.', 'That child hugged my beard, and would not let go until spring! Call me, and I will warm you up as well.', 'heal', 'Odin-Father wraps everybody in a warm woolly blanket'],
+        ['🏠', 'Somebody who lives alone', 'A knock on the door, and a friendly face. That is a gift already.', 'It was an old soldier, and we talked all night long. He gave me his shields for you. Call me when you need them!', 'brace', 'Odin-Father sets down a row of old round shields']] },
+      silverbeard: { ask: 'Come closer. Closer! Me crew thinks that I be fearsome. But I cannot sleep without me teddy bear, Captain Cuddles. Should I tell them? Or will ye keep me secret?', options: [
+        ['🧸', 'Tell your crew', 'Tell them? All of them? Arr, this be scarier than a sea monster!', 'I told them, and they ALL have teddy bears! We have a teddy night now. Call me, and the whole crew will cheer for ye!', 'dice', 'Silver-Beard’s crew waves their teddy bears and cheers'],
+        ['🤐', 'We will keep your secret', 'Ye would do that for an old ghost? Shake on it! Oh. Right. Me hand goes through.', 'Not one word got out! Ye be true friends. Call me, and I will fire the ghost cannon. Just do not mention the bear.', 'zap', 'Silver-Beard fires his ghostly cannon']] },
+      lucien: { ask: 'Our son does not answer our letters. I want to write to him again. Should I write that he must come home at once? Or should I write that we love him, and that the door is open? ‘Choose well,’ says Queen Isabel.', options: [
+        ['🏰', 'Ask him to come home', 'Then I shall write it in my firmest letters. ‘He has drawn a duck on it,’ says Queen Isabel.', 'He wrote back! It only says maybe, but it is a big maybe. ‘Call us, and our guards will come,’ says Queen Isabel.', 'brace', 'The royal guards of Grivland line up in front of you'],
+        ['💛', 'The door is always open', 'Yes. That is what I meant all along. ‘It is what I told him to write,’ says Queen Isabel.', 'He sent us a drawing of a duck! That is how we know that he is still our boy. ‘Call us any time,’ says Queen Isabel.', 'heal', 'The King and Queen send a royal picnic']] }
+    };
+
+    // What a decision does to a room. Used inside act(), when the room has just been set up.
+    //   gone: an enemy stays away • joins: one more comes • dizzy: enemies miss a turn • weak / tough: a Heart less / more
+    //   boss: Hearts off the boss (or on, below 0) • bossDizzy • dice, potion, brace, hurt: for every hero • lose: one potion
+    const DECISION_FX = {
+      gone: () => {
+        const foes = state.monsters.filter(m => !m.isBoss && !m.isDonut);
+        if (state.monsters.length > 1 && foes.length) state.monsters = state.monsters.filter(m => m !== foes.at(-1));   // never an empty room
+      },
+      joins: () => {
+        const foe = state.monsters.filter(m => !m.isBoss && !m.isDonut).at(-1), lead = state.monsters[0];
+        const far = ([x, y]) => Math.min(...state.party.map(h => dist(x, y, h.x, h.y)));
+        const spot = foe && freeSquares().filter(p => far(p) >= 3).sort((a, b) => dist(...a, lead.x, lead.y) - dist(...b, lead.x, lead.y))[0];
+        if (!spot) return;
+        const hp = state.party.length <= 2 ? 1 : foe.maxHp;   // go easy on a small party
+        state.monsters.push({ ...foe, id: `${foe.id}-more`, hp, maxHp: hp, x: spot[0], y: spot[1], stunned: false, distracted: false });
+      },
+      dizzy: n => [...state.monsters].filter(m => !m.isDonut).sort((a, b) => !!a.isBoss - !!b.isBoss).slice(0, n).forEach(m => { m.stunned = m.distracted = true; }),
+      weak: n => state.monsters.forEach(m => { if (!m.isDonut) m.hp = Math.max(1, m.hp - n); }),
+      tough: n => state.monsters.forEach(m => { if (!m.isDonut) m.hp = m.maxHp += n; }),
+      boss: n => state.monsters.filter(m => m.isBoss && !m.isDonut).forEach(m => { if (n < 0) m.hp = m.maxHp -= n; else m.hp = Math.max(1, m.hp - n); }),
+      bossDizzy: () => state.monsters.filter(m => m.isBoss && !m.isDonut).forEach(m => { m.stunned = m.distracted = true; }),
+      dice: n => state.party.forEach(h => { h.bonusNextRoll = (h.bonusNextRoll || 0) + n; }),
+      potion: n => state.party.forEach(h => { h.potions += n; }),
+      brace: n => state.party.forEach(h => { h.braced = (h.braced || 0) + n; }),
+      hurt: n => state.party.forEach(h => { h.hp = Math.max(1, h.hp - n); }),
+      lose: () => { const h = [...state.party].sort((a, b) => b.potions - a.potions)[0]; if (h) h.potions = Math.max(0, h.potions - 1); }
+    };
+    // ep counts from 1, as it does for the players
+    function optionChosen(ep) {
+      const c = state.choices.find(x => x.ep === ep);
+      return c ? STORY_CHOICES[ep - 1].options[c.pick] : null;
+    }
+    // What earlier decisions bring to an episode: [{ icon, memory, ...later }]
+    function rememberedIn(ep) {
+      return STORY_CHOICES.slice(0, ep - 1).flatMap((_, i) => {
+        const o = optionChosen(i + 1);
+        return o?.[4]?.ep === ep ? [{ icon: o[0], memory: o[5], ...o[4] }] : [];
+      });
+    }
+    // An effect can have a second part in another room. Without a room it is for the first one.
+    const effectsIn = (effect, room) => [effect, effect.also].filter(e => e?.fx)
+      .filter(({ room: r = 0 }) => r === 'all' || [r].flat().includes(room));
+    // Used inside act()
+    function applyDecisions() {
+      const ep = state.episodeIndex + 1, room = state.encounterIndex, mine = optionChosen(ep);
+      const all = [...(mine ? [{ icon: mine[0], memory: mine[5], ...mine[3] }] : []), ...rememberedIn(ep)];
+      const because = all.flatMap(d => effectsIn(d, room).map(e => {
+        Object.entries(e.fx).forEach(([what, n]) => DECISION_FX[what](n));
+        return `${d.icon} Because you ${d.memory}: ${e.log || e.text || d.text}`;
+      }));
+      if (because.length) state.roomFlags.because = because;   // stays on the board for the whole room
+      because.forEach(text => pushStory('gm', text));
+    }
+
+    // --- Friends: made in the talks on the maps, called in a fight once per episode (in the last one, once per room) ---
+    const FRIEND_HELP = {
+      heal: { icon: '❤️', text: 'every hero gets 1 Heart back' },
+      potions: { icon: '🧪', text: 'every hero gets 1 potion' },
+      dice: { icon: '🎲', text: 'every hero gets 1 extra die on the next roll' },
+      brace: { icon: '🛡️', text: 'every hero gets 2 extra Armor dice until the enemies have had their turn' },
+      dizzy: { icon: '💫', text: 'two enemies miss their next turn', small: 'one enemy misses its next turn' },
+      zap: { icon: '⚡', text: 'two enemies lose 1 Heart', small: 'one enemy loses 1 Heart' }
+    };
+    const smallParty = () => state.party.length <= 2;   // a small party meets fewer enemies, so friends stop fewer of them
+    const helpText = help => (smallParty() && FRIEND_HELP[help].small) || FRIEND_HELP[help].text;
+    const upperFirst = t => t[0].toUpperCase() + t.slice(1);
+    const npcById = id => RIVENSHORE_NPCS.find(n => n.avatarType === id);
+    const npcVoice = id => voiceNamed(npcById(id).name.split(' & ')[0]);
+    // What a friend promised: { icon, label, says, hello, help, look }, or null if you are not friends yet
+    function friendPromise(id) {
+      const f = state.friends.find(x => x.who === id), o = f && FRIEND_TALKS[id]?.options[f.pick];
+      return o ? { icon: o[0], label: o[1], says: o[2], hello: o[3], help: o[4], look: o[5] } : null;
+    }
+    function friendNote(n) {
+      const p = friendPromise(n.avatarType);
+      return p ? `🤝 Your friend! Call for help in a fight: ${helpText(p.help)}.` : `❗ Needs your advice. Find ${n.name} on the map and make a friend!`;
+    }
+    function canCallFriend() {
+      const used = state.friendCall;
+      return fightIsOn() && state.friends.length > 0 &&
+        !(used && used.ep === state.episodeIndex && (used.ep < EPISODES.length - 1 || used.room === state.encounterIndex));
+    }
+    const friendTargets = () => state.monsters.filter(m => m.hp > 0 && !m.isDonut).sort((a, b) => !!a.stunned - !!b.stunned || b.hp - a.hp).slice(0, smallParty() ? 1 : 2);
+    const helpIsUseful = help => help === 'heal' ? state.party.some(h => h.hp < h.maxHp) : !['dizzy', 'zap'].includes(help) || friendTargets().length > 0;
+
+    window.openFriendCall = () => {
+      if (!canCallFriend() || !actingHero()) return;
+      document.getElementById('friendCallNote').textContent = state.episodeIndex === EPISODES.length - 1
+        ? 'All your friends came to the mountain! You can call one in every room.' : 'You can call one friend in each episode. Who do you need right now?';
+      document.getElementById('friendCallList').innerHTML = state.friends.map(({ who }) => {
+        const n = npcById(who), p = friendPromise(who);
+        if (!p) return '';
+        return `
+          <button onclick="callFriend('${who}')" ${helpIsUseful(p.help) ? '' : 'disabled'} class="w-full text-left rounded-2xl border-2 border-amber-400 bg-white hover:border-amber-700 p-2 flex items-center gap-3">
+            <span class="w-14 h-16 flex-shrink-0 rounded-xl overflow-hidden border border-amber-400 bg-amber-50 pointer-events-none">${renderNpcSvg(npcArtKey(n))}</span>
+            <span class="min-w-0">
+              <span class="block text-base font-extrabold text-amber-950">${n.name}</span>
+              <span class="block text-sm font-bold text-emerald-800">${FRIEND_HELP[p.help].icon} ${upperFirst(helpText(p.help))}</span>
+            </span>
+          </button>`;
+      }).join('');
+      showFriendCall(true);
+    };
+    function showFriendCall(open) {
+      const m = document.getElementById('friendCallModal');
+      m.classList.toggle('hidden', !open);
+      m.classList.toggle('flex', open);
+    }
+    window.closeFriendCall = () => showFriendCall(false);
+    window.callFriend = (who) => {
+      const heroId = actingHero()?.id, p = friendPromise(who);
+      showFriendCall(false);
+      if (!heroId || !p) return;
+      act(() => {
+        const hero = heroOnTurn(heroId);
+        if (!hero || !canCallFriend() || !helpIsUseful(p.help)) return false;
+        state.friendCall = { ep: state.episodeIndex, room: state.encounterIndex, who };
+        pushStory('gm', `📣 ${hero.name} calls a friend! ${p.look}: ${helpText(p.help)}!`);
+        const forHeroes = (change, style, label) => state.party.forEach((h, i) => {
+          if (change(h) === false) return;
+          showEffect({ targetId: h.id, targetMemberId: h.memberId, x: h.x, y: h.y, style, label, kind: style === 'heal' ? 'heal' : 'spec', sfx: i ? null : (style === 'heal' ? 'heal' : 'song') }, i * 120);
+        });
+        if (p.help === 'heal') forHeroes(h => { if (h.hp >= h.maxHp) return false; h.hp += 1; }, 'heal', '+1 ❤️');
+        if (p.help === 'potions') forHeroes(h => { h.potions += 1; }, 'heal', '+1 🧪');
+        if (p.help === 'dice') forHeroes(h => { h.bonusNextRoll = (h.bonusNextRoll || 0) + 1; }, 'song', '🎵 +1d6!');
+        if (p.help === 'brace') forHeroes(h => { h.braced = (h.braced || 0) + 2; }, 'block', '🛡️ +2!');
+        if (p.help === 'dizzy' || p.help === 'zap') friendTargets().forEach((m, i) => {
+          const at = { targetId: m.id, x: m.x, y: m.y };
+          if (p.help === 'dizzy') m.stunned = m.distracted = true;
+          else { const extra = hurtMonster(m); if (extra) pushStory('gm', extra.trim()); }
+          showEffect({ ...at, style: 'song', label: p.help === 'dizzy' ? '💫' : '-1 ❤️', kind: p.help === 'dizzy' ? 'spec' : 'hit', sfx: i ? null : 'hit' }, i * 120);
+        });
+      });
+    };
+
+    // --- The decision window. state.talk is shared, so it is open on every screen:
+    //   { uid, kind: 'story' or 'friend', id, votes: { memberId: option }, pick, done } ---
+    function talkInfo(t = state.talk) {
+      if (!t) return null;
+      if (t.kind === 'story') {
+        const s = STORY_CHOICES[t.id - 1];
+        return s && { ...s, art: s.art ? renderMonsterArt({ name: s.art, emoji: '👾' }, 'w-full h-full') : renderNpcSvg(s.who),
+          voice: s.who, options: s.options.map(o => ({ icon: o[0], label: o[1], says: o[2], note: `🎁 Now: ${o[3].text}`, later: !!o[4] })) };
+      }
+      const s = FRIEND_TALKS[t.id], n = npcById(t.id);
+      return s && n && { ...s, name: n.name, title: 'What Should They Do?', art: renderNpcSvg(npcArtKey(n)), voice: npcVoice(t.id),
+        options: s.options.map(o => ({ icon: o[0], label: o[1], says: o[2], note: `${FRIEND_HELP[o[4]].icon} Their help in a fight: ${helpText(o[4])}.` })) };
+    }
+    const canDecideStory = () => state.inStoryPrologue && !state.roomFlags.rereading && state.storyBeatIdx >= EPISODES[state.episodeIndex].prologue.length - 1;
+    function openTalk(kind, id, allowed) {
+      const uid = `${kind}-${id}-${Date.now()}`;
+      act(() => {
+        if (state.talk || state.quest || !allowed()) return false;
+        state.talk = { uid, kind, id, votes: {}, pick: null, done: false };
+      });
+    }
+    window.startStoryDecision = () => {
+      if (needsGrownUp()) return;
+      const ep = state.episodeIndex + 1;
+      openTalk('story', ep, () => state.episodeIndex + 1 === ep && canDecideStory() && !optionChosen(ep));
+    };
+    window.startFriendTalk = (who) => {
+      if (needsGrownUp()) return;
+      if (!state.party.length) { showToast('Add your family heroes in Party Setup first!'); return; }
+      if (fightIsOn()) { showToast('Finish the fight first, then come and talk!'); return; }
+      openTalk('friend', who, () => !fightIsOn() && !friendPromise(who));
+    };
+    // The green button on the last page of the story: first the decision, then the adventure
+    window.startAdventure = () => {
+      if (canDecideStory() && !optionChosen(state.episodeIndex + 1)) startStoryDecision();
+      else beginEpisodeCombat();
+    };
+    // A tap counts only for the talk this device was showing
+    function talkAct(change) {
+      const uid = state.talk?.uid;
+      if (uid) act(() => (state.talk?.uid === uid && !state.talk.done ? change(state.talk) : false));
+    }
+    // Jack and Kate vote. The grown-ups and the big screen pick, and then say that it is decided.
+    window.tapTalkOption = (i) => {
+      const voter = isKidDevice() ? state.ipadPlayerName : null;
+      talkAct(t => {
+        if (voter ? t.votes[voter] === i : t.pick === i) return false;
+        if (voter) t.votes[voter] = i; else t.pick = i;
+      });
+    };
+    window.decideTalk = () => {
+      if (needsGrownUp()) return;
+      const pick = state.talk?.pick;
+      talkAct(t => {
+        if (t.pick === null || t.pick !== pick) return false;
+        t.done = true;
+        if (t.kind === 'story') state.choices = [...state.choices.filter(c => c.ep !== t.id), { ep: t.id, pick }];
+        else if (!state.friends.some(f => f.who === t.id)) state.friends.push({ who: t.id, pick });
+      });
+    };
+    window.closeTalk = () => {
+      if (needsGrownUp()) return;
+      const uid = state.talk?.uid;
+      if (uid) act(() => { if (state.talk?.uid !== uid) return false; state.talk = null; });
+    };
+
+    const asSentence = t => /[.!?]$/.test(t) ? t : `${t}.`;
+    // tools/build-voices.mjs records the same lines
+    function talkLines(t = state.talk) {
+      const info = talkInfo(t), o = info.options[t.pick];
+      return t.done ? [{ who: info.voice, text: o.says }, ...(t.kind === 'story' ? [{ who: 'narrator', text: STORY_CHOICES[t.id - 1].options[t.pick][3].text }] : [])]
+        : [{ who: info.voice, text: info.ask }, ...info.options.map(x => ({ who: 'narrator', text: asSentence(x.label) }))];
+    }
+    const rememberedLines = later => [{ who: later.who, text: later.says }, { who: 'narrator', text: later.text }];
+    function allDecisionLines() {
+      const talks = [...STORY_CHOICES.map((_, i) => ({ kind: 'story', id: i + 1 })), ...Object.keys(FRIEND_TALKS).map(id => ({ kind: 'friend', id }))];
+      return [
+        ...talks.flatMap(t => [talkLines({ ...t, pick: null }), ...[0, 1].map(pick => talkLines({ ...t, pick, done: true }))].flat()),
+        ...STORY_CHOICES.flatMap(s => s.options.flatMap(o => o[4] ? rememberedLines(o[4]) : [])),
+        ...Object.entries(FRIEND_TALKS).flatMap(([id, t]) => t.options.map(o => ({ who: npcVoice(id), text: o[3] })))
+      ];
+    }
+    window.readTalkAloud = () => { if (state.voiceMode !== 'silent' && state.talk) readAloud(talkLines()); };
+
+    let shownTalkKey = '', shownTalkPage = '';
+    function syncTalkModal() {
+      const modal = document.getElementById('talkModal'), t = state.viewMode === 'join' || !state.party.length ? null : state.talk;
+      modal.classList.toggle('hidden', !t);
+      modal.classList.toggle('flex', !!t);
+      if (!canCallFriend()) showFriendCall(false);
+      if (!t) {
+        if (shownTalkKey) stopReading();
+        shownTalkKey = shownTalkPage = '';
+        return;
+      }
+      // Redrawn only when something changed, so a button never disappears under a finger
+      const key = JSON.stringify([t, state.ipadPlayerName, state.voiceMode, state.party.map(h => [h.memberId, h.classId])]);
+      if (key === shownTalkKey) return;
+      shownTalkKey = key;
+      renderTalk(t);
+      const page = `${t.uid}:${t.done}`;
+      if (page === shownTalkPage) return;
+      shownTalkPage = page;
+      document.getElementById('talkBody').scrollTop = 0;
+      if (t.done) playRetroSfx('song');
+      if (state.voiceMode === 'auto') readTalkAloud();
+    }
+    function renderTalk(t) {
+      const info = talkInfo(t), kid = isKidDevice(), voter = kid ? state.ipadPlayerName : null, chosen = info.options[t.pick];
+      document.getElementById('talkTitle').textContent = info.title;
+      document.getElementById('talkReadBtn').classList.toggle('hidden', state.voiceMode === 'silent');
+      document.getElementById('talkLaterBtn').classList.toggle('hidden', t.done);
+      const speech = text => `
+        <div class="flex gap-3 sm:gap-4 items-start">
+          <div class="flex-shrink-0 text-center">
+            <div class="talk-face rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50 shadow-md flex items-center justify-center text-6xl">${info.art}</div>
+            <p class="text-xs sm:text-sm font-extrabold text-amber-950 mt-1 max-w-[8rem]">${info.name}</p>
+          </div>
+          <p class="text-base sm:text-xl font-bold text-amber-950 leading-relaxed">“${text}”</p>
+        </div>`;
+      const votesFor = i => state.party.filter(h => t.votes[h.memberId] === i).map(h =>
+        `<span class="w-9 h-9 rounded-full border-2 border-sky-600 overflow-hidden bg-amber-50 inline-block" title="${h.name}">${renderAvatarSvg(h.memberId, h.classId)}</span>`).join('');
+      const body = t.done ? speech(chosen.says) + `
+          <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3 sm:p-4 space-y-2 text-center">
+            ${t.kind === 'friend' ? `<p class="text-xl sm:text-2xl font-bold text-emerald-900">🤝 You made a friend!</p>` : ''}
+            <p class="text-base sm:text-lg font-bold text-amber-950">${chosen.note}</p>
+            <p class="text-sm sm:text-base font-bold text-purple-800">${t.kind === 'friend' ? 'Tap 📣 Call a Friend when you need help in a fight.' : chosen.later ? '🤔 Somebody will remember this in a later episode...' : ''}</p>
+          </div>`
+        : speech(info.ask) + `<p class="text-sm sm:text-base font-extrabold text-purple-800 text-center">${kid ? 'What do YOU think? Tap your vote!' : 'Talk it over, and then decide together.'}</p>` +
+          info.options.map((o, i) => `
+            <button onclick="tapTalkOption(${i})" class="w-full text-left rounded-2xl border-4 p-3 flex items-center gap-3 ${i === t.pick || (voter && t.votes[voter] === i) ? 'bg-amber-100 border-emerald-600' : 'bg-white border-amber-300 hover:border-amber-600'}">
+              <span class="text-3xl leading-none flex-shrink-0">${o.icon}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-base sm:text-lg font-extrabold text-amber-950">${o.label}</span>
+                <span class="block text-sm font-bold text-emerald-800">${o.note}</span>
+                ${o.later ? '<span class="block text-sm font-bold text-purple-800">🤔 Later: somebody will remember.</span>' : ''}
+              </span>
+              <span class="flex gap-1 flex-shrink-0">${votesFor(i)}</span>
+            </button>`).join('');
+      document.getElementById('talkBody').innerHTML = body;
+      const btn = document.getElementById('talkNextBtn');
+      btn.classList.toggle('hidden', kid);
+      btn.disabled = !t.done && !chosen;
+      btn.textContent = t.done ? (t.kind === 'story' ? '👍 On We Go!' : '👋 See You Soon!') : chosen ? '✅ That’s Our Decision!' : 'Pick one first';
+      btn.setAttribute('onclick', t.done ? 'closeTalk()' : 'decideTalk()');
+      const hint = document.getElementById('talkKidHint');
+      hint.classList.toggle('hidden', !kid);
+      hint.textContent = t.done ? 'A grown-up or the big screen goes on.' : (t.votes[voter] === undefined ? 'Then a grown-up or the big screen decides.' : '🗳️ Your vote is in! You can still change it.');
+    }
+
+    // On the story page: who remembers what you did, and the decision that is waiting
+    function renderStoryDecisions(isFirst, isLast) {
+      const ep = state.episodeIndex + 1, mine = optionChosen(ep), s = STORY_CHOICES[ep - 1];
+      const remembered = document.getElementById('storyRemembered'), news = isFirst ? rememberedIn(ep) : [];
+      remembered.classList.toggle('hidden', !news.length);
+      remembered.innerHTML = news.map(d => `
+        <div class="bg-purple-50 border-2 border-purple-400 rounded-2xl p-3 space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-purple-800">💌 Somebody remembers you!</div>
+          <div class="flex items-center gap-3">
+            <span class="w-16 h-20 flex-shrink-0 rounded-xl overflow-hidden border border-purple-300 bg-amber-50 flex items-center justify-center text-4xl">${d.art ? renderMonsterArt({ name: d.art, emoji: '👾' }, 'w-full h-full') : renderNpcSvg(d.who)}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-purple-800">${d.icon} Because you ${d.memory}</p>
+              <p class="text-base font-bold text-amber-950">${d.name}: “${d.says}”</p>
+              <p class="text-sm font-extrabold text-purple-900">${d.text}</p>
+            </div>
+          </div>
+        </div>`).join('');
+      const box = document.getElementById('storyDecision'), ask = isLast && canDecideStory();
+      box.classList.toggle('hidden', !isLast || (!ask && !mine));
+      box.innerHTML = mine ? `
+        <div class="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">✅ Your decision: ${mine[0]} ${mine[1]}</div>
+          <p class="text-sm font-bold text-amber-950">${mine[3].text}</p>
+        </div>` : `
+        <button onclick="startStoryDecision()" class="w-full text-left rounded-2xl border-4 border-emerald-600 bg-emerald-50 hover:bg-emerald-100 p-3 flex items-center gap-3">
+          <span class="text-3xl leading-none">❗</span>
+          <span class="min-w-0">
+            <span class="block text-base sm:text-lg font-extrabold text-emerald-950">${s.title}</span>
+            <span class="block text-sm font-bold text-emerald-800">${s.name} needs a decision from the whole family!</span>
+          </span>
+        </button>`;
+    }
+
     let lastSceneRead = '';
     let prologueChatEpisode = null;   // the episode the chat on this device belongs to
     function renderStoryPrologue() {
@@ -7316,6 +7995,7 @@
         `).join('');
       }
 
+      renderStoryDecisions(idx === 0, isLast);
       if (isLast) renderSkillTalk();
 
       if (prologueChatEpisode !== state.episodeIndex) { prologueChatEpisode = state.episodeIndex; state.prologueChatLog = []; }   // last episode's chat
@@ -7368,7 +8048,8 @@
       const ep = EPISODES[state.episodeIndex];
       const beat = ep?.prologue?.[state.storyBeatIdx];
       if (!beat) return;
-      readAloud([{ who: 'narrator', text: beat.narration }, { who: voiceNamed(beat.name), text: beat.dialogue }]);
+      readAloud([{ who: 'narrator', text: beat.narration }, { who: voiceNamed(beat.name), text: beat.dialogue },
+        ...(state.storyBeatIdx === 0 ? rememberedIn(state.episodeIndex + 1).flatMap(rememberedLines) : [])]);
     };
 
     // What people say to the ready-made questions in each story when there is no Gemini key.
@@ -7818,11 +8499,13 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           h.hp = h.maxHp;
           h.potions = startPotions(h);
           h.lastUpgrade = null;
+          state.friendCall = null;
         } else if (h.hp < h.maxHp) {
           h.hp = Math.min(h.maxHp, h.hp + 1);
         }
       });
 
+      applyDecisions();
       pushStory('gm', `🗺️ ${enc.name}: ${enc.intro}`);
     }
 
@@ -7848,6 +8531,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       syncUpdateNotice();
       syncAbilityModal();
       syncQuestModal();
+      syncTalkModal();
       syncShelfModal();
       syncGearModal();
       syncLootModal();
@@ -7917,6 +8601,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       document.getElementById('btnPower').disabled = !canAct || (taps.length ? !taps.some(a => canUseNow(hero, a)) : hero.actedThisTurn);
       document.getElementById('btnPotion').disabled = !canAct || (hero.actedThisTurn && aliveMonsters.length > 0) || hero.potions <= 0;
       document.getElementById('btnSkill').disabled = aliveMonsters.length > 0 && (!canAct || hero.actedThisTurn);
+      document.getElementById('btnFriend').classList.toggle('hidden', !canCallFriend());
+      document.getElementById('btnFriend').disabled = !canAct;
       document.getElementById('btnMove').textContent = `🏃 Move (${heroSteps(hero)} sq)`;
       document.getElementById('btnPotion').textContent = `🧪 Potion (${hero.potions})`;
 
@@ -8209,7 +8895,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const strip = document.getElementById('monsterStrip');
       const visible = state.monsters.filter(m => m.hp > 0 || dyingIds.has(m.id));
       const kinds = [...new Map(visible.map(m => [m.name, m])).values()];   // two rats share one line
-      document.getElementById('monsterTricks').innerHTML = (visible.some(madAt) ? '<div>😠 Enemies go after whoever hurts them or heals the most.</div>' : '') + kinds.flatMap(m => (m.tricks || []).map(id =>
+      document.getElementById('monsterTricks').innerHTML = (state.roomFlags.because || []).map(t => `<div class="text-emerald-800">${escapeHtml(t)}</div>`).join('') + (visible.some(madAt) ? '<div>😠 Enemies go after whoever hurts them or heals the most.</div>' : '') + kinds.flatMap(m => (m.tricks || []).map(id =>
         `<div>${TRICKS[id].icon} ${plainName(m)}: ${TRICKS[id].text}</div>`)).join('');
       if (visible.length === 0) {
         strip.innerHTML = `<div class="col-span-full text-center py-3 text-sm font-bold text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-300">🎉 Room cleared! ${isKidDevice() ? 'A grown-up can open the next room!' : 'Click the green button above to continue!'}</div>`;
@@ -9545,7 +10231,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         state.monsters.forEach(m => { m.hp = 0; });
         state.storybook.push({
           episode: `Episode ${ep.num}: ${ep.title}`,
-          text: `${state.party.map(h => h.name).join(', ')} triumphed in ${ep.title}! ${ep.clue || ''}`
+          text: `${state.party.map(h => h.name).join(', ')} triumphed in ${ep.title}! ${ep.clue || ''}${optionChosen(ep.num) ? ` You ${optionChosen(ep.num)[5]}.` : ''}`
         });
         state.party.forEach(h => { h.lastUpgrade = null; });
         dropBossGear(episode, CHEST_WIN);   // only if the chest has not opened yet
@@ -10009,7 +10695,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
               <h4 class="font-extrabold text-base text-amber-950">${n.name}</h4>
               <p class="text-xs font-bold text-amber-700">${n.role}</p>
               <p class="text-xs text-amber-900 mt-1">${n.bio}</p>
-              <p class="text-xs font-bold text-emerald-800 bg-emerald-50 rounded-lg p-1.5 mt-2 border border-emerald-200">✨ ${n.boon}</p>
+              <p class="text-xs font-bold text-emerald-800 bg-emerald-50 rounded-lg p-1.5 mt-2 border border-emerald-200">${friendNote(n)}</p>
             </div>
           </div>
         `;
@@ -10441,6 +11127,19 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
             q.steps.some(s => !s.scene || (s.answers && (!s.answers[s.right] || !s.hint || !s.yes)));
         }).map(q => q.title);
         return [...empty, ...bad].join(', ');
+      });
+      check('Every episode has a family decision, and every townsperson needs advice', () => {
+        const bad = [], rooms = i => buildEpisodeEncounters(i).length, known = Object.keys(DECISION_FX);
+        const fxOk = (e, i) => [e, e.also].filter(x => x?.fx).every(x => Object.keys(x.fx).every(k => known.includes(k)) && (x.room === undefined || x.room === 'all' || [x.room].flat().every(r => r < rooms(i))));
+        if (STORY_CHOICES.length !== EPISODES.length) bad.push(`${STORY_CHOICES.length} decisions`);
+        STORY_CHOICES.forEach((s, i) => s.options.forEach(o => {
+          const [icon, label, says, now, later, memory] = o;
+          if (!s.ask || !s.title || !VOICES[s.who] || (s.art && !monsterArtUrl(monsterArtKey({ name: s.art }))) || !icon || !label || !says || !now.text || !memory || !fxOk(now, i)) bad.push(`episode ${i + 1}`);
+          if (i < 13 ? !(later?.ep > i + 1 && later.ep <= 14 && VOICES[later.who] && later.says && later.text && fxOk(later, later.ep - 1)) : later) bad.push(`what follows episode ${i + 1}`);
+        }));
+        npcIds.forEach(id => { const t = FRIEND_TALKS[id]; if (!t?.ask || t.options.length !== 2 || t.options.some(o => o.length !== 6 || !FRIEND_HELP[o[4]]) || t.options[0][4] === t.options[1][4]) bad.push(id); });
+        if (/donut|\bcat\b/i.test(JSON.stringify([STORY_CHOICES, FRIEND_TALKS]))) bad.push('it gives the ending away');
+        return [...new Set(bad)].join(', ');
       });
       check('The treasure shelf has a spot for every quest and episode, and keeps secrets', () => {
         const kept = [state.storyReached, state.victory, state.keepsakes];
