@@ -2066,7 +2066,7 @@
     const MAX_ABILITIES = 3;
 
     // The tanks have this on top of what they learn. It is free, so they never have to choose between it and an attack.
-    const TANKS = ['knight', 'warrior', 'paladin', 'brute'];
+    const TANKS = ['knight', 'warrior', 'paladin'];
     const isTank = h => TANKS.includes(h.classId);
     const SHOUT = { id: 'shout', icon: '📣', name: 'Over Here!', once: true, tap: { do: 'shout', free: true },
       desc: 'Every enemy gets mad at you and goes after you on its next turn. It does not use up your turn.' };
