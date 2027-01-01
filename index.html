@@ -3011,7 +3011,7 @@
     const SPARE_SUNS = 2;        // daylight left over after walking straight to the quest
     const CALLS_FOR_HELP = 3;    // one more place than there is time for
     const MAX_LATE = 6;
-    const READY_HEARTS = 1;      // on every monster when a journey led to the quest (bosses twice)
+    const READY_HEARTS = 1;      // on every monster when a journey led to the quest (bosses twice, and once more from Episode 11)
 
     // The roads (and boats). A shortcut costs no sun if the leading hero rolls 4 or more; a low roll
     // costs two suns and a bumped knee.  [from, to, icon, the shortcut, skill for +1 die, 4 to 6, 1 to 3]
@@ -7367,7 +7367,7 @@
       }
       // The monsters use the day to get ready too, so a good journey keeps fights about as hard as they
       // were without one, and hurrying past everybody makes them harder.
-      const ready = j.late + (state.party.length > 2 || j.ep >= 5 ? READY_HEARTS : 0);
+      const ready = j.late + (state.party.length > 2 || j.ep >= 5 ? READY_HEARTS : 0) + (state.party.length > 2 && j.ep >= 10 ? READY_HEARTS : 0);
       state.monsters.forEach(m => { const more = ready + (m.isBoss ? READY_HEARTS : 0); m.hp += more; m.maxHp += more; });
       state.party.forEach(p => {
         if (h.brave) p.bonusNextRoll = (p.bonusNextRoll || 0) + h.brave;
