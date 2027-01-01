@@ -523,6 +523,19 @@
       #partyStrip.is-crowd .party-hearts { max-width: 100%; }
       #partyStrip.is-crowd .text-sm { letter-spacing: -0.3px; }
       #partyStrip.is-crowd > div { padding-bottom: 10px; }
+      #partyStrip.is-crowd .btn-purple { display: block; width: 100%; padding: 4px 0; font-size: 9.5px; letter-spacing: -0.3px; white-space: nowrap; }
+      #partyStrip.is-crowd > div:has(.btn-purple) .party-art { display: none; }   /* no room for the portrait beside the Level up button */
+      #partyStrip.is-crowd > div:has(.btn-purple) { padding-bottom: 5px; }
+    }
+    @media (min-width: 1000px) and (max-width: 1250px) and (orientation: landscape) {   /* five or six heroes on an iPad: make room for the story */
+      #partyStrip.is-crowd .btn-purple { font-size: 9px; letter-spacing: -0.5px; }
+      body:has(#partyStrip.is-crowd) #monsterCard h3 { display: none; }
+      body:has(#partyStrip.is-crowd) #monsterCard > div:first-child { justify-content: flex-end; margin: 0; }
+      body:has(#partyStrip.is-crowd) #monsterTricks { max-height: 4.2em; }
+      body:has(#partyStrip.is-crowd) #actionButtons button { padding: 6px 4px; }
+      body:has(#partyStrip.is-crowd) #quickChoices { flex-wrap: nowrap; overflow-x: auto; }
+      body:has(#partyStrip.is-crowd) #quickChoices button { white-space: nowrap; flex-shrink: 0; }
+      body:has(#partyStrip.is-crowd) #storyLog > div { padding: 5px 9px; font-size: 13px; }
     }
     /* The family treasure shelf: wooden planks under each row of keepsakes */
     #shelfRows {
