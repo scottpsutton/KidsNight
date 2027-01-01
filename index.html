@@ -608,6 +608,7 @@
         <button onclick="closeMenu(); openRoomModal()" id="roomBadgeBtn" class="px-3 py-3 min-h-[52px] rounded-2xl border-2 text-base font-bold text-left bg-white hover:bg-amber-100 border-amber-300 text-amber-950"><span id="roomCodeLabel">Room: VALE-01</span></button>
         <button onclick="closeMenu(); openParentModal()" class="grown-up-only px-3 py-3 min-h-[52px] rounded-2xl border-2 text-base font-bold text-left bg-white hover:bg-amber-100 border-amber-300 text-amber-950">⚙️ Grown-up Tools</button>
       </div>
+      <p id="versionLine" class="text-xs text-center text-amber-900"></p>
     </div>
   </div>
 
@@ -1562,6 +1563,7 @@
     // time is compared with the one on the website, so a stale copy from the browser's memory is caught too.
     const pageMadeAt = Date.parse(document.lastModified) || Date.now();
     let newestPageAt = 0;
+    document.getElementById('versionLine').textContent = `Game version: ${new Date(pageMadeAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} (should match on every device)`;
     async function checkForNewVersion() {
       if (document.hidden || newestPageAt || !/^https?:$/.test(location.protocol)) return;
       try {
@@ -1570,11 +1572,32 @@
         if (madeAt > pageMadeAt + 1000 && new URLSearchParams(location.search).get('v') !== String(madeAt)) newestPageAt = madeAt;
       } catch (e) {}   // no internet: ask again later
       syncUpdateNotice();
+      loadNewVersionWhenQuiet();
     }
     function syncUpdateNotice() {
       const fighting = state.started && !state.inStoryPrologue && ['game', 'ipad'].includes(state.viewMode) && state.monsters.some(m => m.hp > 0);
       document.getElementById('updateNotice').classList.toggle('hidden', !newestPageAt || fighting || !!state.quest);
       document.querySelectorAll('.update-ready').forEach(el => el.classList.toggle('hidden', !newestPageAt));
+    }
+    // A device left open kept playing by the old rules until somebody tapped the notice, so each one
+    // now loads the new version by itself at its next quiet moment. In a fight that is only between
+    // taps on the heroes' turn: a reload during the enemies' turn would leave it hanging.
+    const QUIET_MS = 8000;
+    let lastTouchAt = 0;
+    ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, () => { lastTouchAt = Date.now(); }, true));
+    function isQuietMoment() {
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      const windowOpen = [...document.querySelectorAll('[id$="Modal"]')].some(el => !el.classList.contains('hidden'));
+      const talking = readingActive || ('speechSynthesis' in window && window.speechSynthesis.speaking);
+      const settingUp = lastTouchAt && !['game', 'ipad'].includes(state.viewMode);   // choices there may not be saved yet
+      return !document.hidden && Date.now() - lastTouchAt > QUIET_MS && savesWaiting === 0 && !lastSaveFailed &&
+        !typing && !windowOpen && !talking && !settingUp && !enemyDice && !state.pendingDefense && state.turnPhase === 'hero';
+    }
+    let loadingNewVersion = false;
+    function loadNewVersionWhenQuiet() {
+      if (!newestPageAt || loadingNewVersion || !isQuietMoment()) return;
+      loadingNewVersion = true;
+      loadNewVersion();
     }
     window.loadNewVersion = async () => {
       document.getElementById('updateNotice').textContent = '✨ Loading the new version...';
@@ -2123,6 +2146,9 @@
     // The tanks have this on top of what they learn. It is free, so they never have to choose between it and an attack.
     const TANKS = ['knight', 'warrior', 'paladin'];
     const isTank = h => TANKS.includes(h.classId);
+    // The one tank who stands out to enemies: the sturdiest still standing, in the order of TANKS
+    const frontTank = () => state.party.filter(h => h.hp > 0 && !h.hidden && isTank(h)).sort((a, b) => TANKS.indexOf(a.classId) - TANKS.indexOf(b.classId))[0] || null;
+    const TANK_PULL = 1;   // about half of all attacks land on that tank; 2 makes it about 70%
     const SHOUT = { id: 'shout', icon: '📣', name: 'Over Here!', once: true, tap: { do: 'shout', free: true },
       desc: 'Every enemy gets mad at you and goes after you on its next turn. It does not use up your turn.' };
     const starterOf = h => ABILITIES[h.classId]?.[0];
@@ -9155,7 +9181,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     };
 
     // ANGER: enemies go after whoever they are angriest at. 1 point for every Heart a hero takes from that enemy (2 from
-    // a tank), and 1 from every enemy for each Heart a hero heals. An enemy that gets to attack someone calms down about them.
+    // the front tank, who also always has TANK_PULL), and 1 from every enemy for each Heart a hero heals. An enemy that gets to attack someone calms down about them.
     function makeAngry(mon, hero, points) {
       if (!points || mon.hp <= 0) return;
       mon.anger = { ...mon.anger, [hero.id]: (mon.anger?.[hero.id] || 0) + points };
@@ -9164,7 +9190,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     function angerFromHealing(hero, hearts) {
       if (fightIsOn()) state.monsters.forEach(m => makeAngry(m, hero, hearts));
     }
-    const angerAt = (mon, h) => mon.shoutBy === h.id ? 99 : (mon.anger?.[h.id] || 0);
+    const angerAt = (mon, h) => mon.shoutBy === h.id ? 99 : (mon.anger?.[h.id] || 0) + (h === frontTank() ? TANK_PULL : 0);
     const byAnger = mon => (a, b) => angerAt(mon, b) - angerAt(mon, a) || (b.id === mon.angerLast) - (a.id === mon.angerLast);
     // Who this enemy is after right now, for the board. Nobody until somebody makes it angry.
     function madAt(mon) {
@@ -9838,7 +9864,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           extra += ` 🧱 WALL SLAM! ${mon.name} bumps into something and loses 1 more Heart!`; label = 'SLAM! -2 ❤️';
         }
       }
-      makeAngry(mon, hero, (before - mon.hp) * (isTank(hero) ? 2 : 1));
+      makeAngry(mon, hero, (before - mon.hp) * (hero === frontTank() ? 2 : 1));
       if (mon.hp === 0 && real) {
         if (withPerk(hero, 'koBonus')) { hero.bonusNextRoll = (hero.bonusNextRoll || 0) + 1; extra += ` ${withPerk(hero, 'koBonus').icon} ${withPerk(hero, 'koBonus').name}: +1 die on ${hero.name}'s next roll!`; }
         const snack = readyPerk(hero, 'koHeal');
@@ -10013,7 +10039,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     function hitBack(hero, mon, a, style) {
       const { x, y } = mon;
       const surprise = hurtMonster(mon), isKo = mon.hp === 0;
-      makeAngry(mon, hero, isTank(hero) ? 2 : 1);
+      makeAngry(mon, hero, hero === frontTank() ? 2 : 1);
       pushStory('gm', `${a.icon} ${a.name}! ${mon.name} loses 1 Heart${isKo ? " and is KO'd" : ''}!${surprise}`);
       showEffect({ targetId: mon.id, x, y, style, label: isKo ? 'KO! 💥' : '-1 ❤️', kind: isKo ? 'spec' : 'hit', sfx: isKo ? 'ko' : sfxForStyle(style), isKo }, 260);
     }
@@ -11266,7 +11292,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     discoverGithubArt();
     // Connect first; then fetch the small card pictures quietly in the background
     setTimeout(checkForNewVersion, 5000);
-    setInterval(checkForNewVersion, 300000);
+    setInterval(checkForNewVersion, 60000);
+    setInterval(loadNewVersionWhenQuiet, 2000);
     document.addEventListener('visibilitychange', checkForNewVersion);
     initCloudSync().finally(() => setTimeout(() => {
       Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
