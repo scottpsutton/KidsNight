@@ -1207,6 +1207,27 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: THE JOURNEY (opens on every screen, above the map)             -->
+  <!-- ===================================================================== -->
+  <div id="journeyModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-2 sm:p-4" style="z-index:54">
+    <div class="parchment-card rounded-3xl max-w-3xl w-full flex flex-col border-4 border-sky-600" style="max-height:calc(100dvh - 16px)">
+      <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-amber-300">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="journeyIcon" class="text-3xl leading-none"></span>
+          <h3 id="journeyTitle" class="text-xl sm:text-2xl font-bold text-amber-950 leading-tight"></h3>
+        </div>
+        <button onclick="readJourneyAloud()" id="journeyReadBtn" class="px-3 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border border-amber-500 text-sm font-bold text-amber-950">🔊 Read</button>
+      </div>
+      <div id="journeyBody" class="overflow-y-auto min-h-0 p-4 space-y-3"></div>
+      <div id="journeyFooter" class="p-3 border-t border-amber-300 flex flex-wrap items-center justify-center gap-2">
+        <button id="journeyNextBtn" onclick="nextJourneyPage()" class="btn-wood text-white font-bold px-6 py-3 rounded-2xl text-lg"></button>
+        <button id="journeyBeginBtn" onclick="beginQuestHere()" class="btn-green text-white font-bold px-6 py-3 rounded-2xl text-lg">⚔️ Start the Quest!</button>
+        <p id="journeyKidHint" class="hidden text-base font-bold text-amber-900">A grown-up or the big screen turns the page!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL: MINI-QUEST (opens on every screen, above the trophy)           -->
   <!-- ===================================================================== -->
   <div id="questModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-2 sm:p-4" style="z-index:55">
@@ -1228,27 +1249,6 @@
       <div id="questFooter" class="p-3 border-t border-amber-300 text-center">
         <button id="questNextBtn" class="btn-green text-white font-bold px-6 py-3 rounded-2xl text-lg"></button>
         <p id="questKidHint" class="hidden text-base font-bold text-amber-900">A grown-up or the big screen turns the page!</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL: THE JOURNEY (opens on every screen, above the map)             -->
-  <!-- ===================================================================== -->
-  <div id="journeyModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-2 sm:p-4" style="z-index:54">
-    <div class="parchment-card rounded-3xl max-w-3xl w-full flex flex-col border-4 border-sky-600" style="max-height:calc(100dvh - 16px)">
-      <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-amber-300">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="journeyIcon" class="text-3xl leading-none"></span>
-          <h3 id="journeyTitle" class="text-xl sm:text-2xl font-bold text-amber-950 leading-tight"></h3>
-        </div>
-        <button onclick="readJourneyAloud()" id="journeyReadBtn" class="px-3 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 border border-amber-500 text-sm font-bold text-amber-950">🔊 Read</button>
-      </div>
-      <div id="journeyBody" class="overflow-y-auto min-h-0 p-4 space-y-3"></div>
-      <div id="journeyFooter" class="p-3 border-t border-amber-300 flex flex-wrap items-center justify-center gap-2">
-        <button id="journeyNextBtn" onclick="nextJourneyPage()" class="btn-wood text-white font-bold px-6 py-3 rounded-2xl text-lg"></button>
-        <button id="journeyBeginBtn" onclick="beginQuestHere()" class="btn-green text-white font-bold px-6 py-3 rounded-2xl text-lg">⚔️ Start the Quest!</button>
-        <p id="journeyKidHint" class="hidden text-base font-bold text-amber-900">A grown-up or the big screen turns the page!</p>
       </div>
     </div>
   </div>
@@ -1624,9 +1624,6 @@
       state.keepsakes = Array.isArray(data.keepsakes) ? data.keepsakes : [];
       state.loot = Array.isArray(data.loot) ? data.loot : [];
       state.skillTalk = Array.isArray(data.skillTalk) ? data.skillTalk : [];
-      state.journey = data.journey && EPISODES[data.journey.ep] ? data.journey : null;
-      state.helpedPlaces = Array.isArray(data.helpedPlaces) ? data.helpedPlaces : [];
-      state.busyPlaces = Array.isArray(data.busyPlaces) ? data.busyPlaces : [];
       state.monsters = Array.isArray(data.monsters) ? data.monsters : [];
       state.gridCols = data.gridCols || 8;
       state.gridRows = data.gridRows || 6;
@@ -1655,6 +1652,9 @@
       }
       if (data.currentTownSpotId) state.currentTownSpotId = data.currentTownSpotId;
       if (Array.isArray(data.visitedPlaces)) state.visitedPlaces = data.visitedPlaces;
+      state.journey = data.journey && EPISODES[data.journey.ep] ? data.journey : null;
+      state.helpedPlaces = Array.isArray(data.helpedPlaces) ? data.helpedPlaces : [];
+      state.busyPlaces = Array.isArray(data.busyPlaces) ? data.busyPlaces : [];
       state.mapScene = data.mapScene || null;
       const spot = gameSpot();
       if (spot !== lastGameSpot && (lastGameSpot !== null || state.ipadPlayerName || backFromUpdate)) followPending = true;
@@ -1731,11 +1731,11 @@
       }
       playSyncedEffectIfNew();
       syncDiceModal();
+      syncJourneyModal();
       syncVictoryModal();
       syncUpdateNotice();
       syncAbilityModal();
       syncQuestModal();
-      syncJourneyModal();
       syncShelfModal();
       syncGearModal();
       syncLootModal();
@@ -1788,9 +1788,6 @@
         keepsakes: s.keepsakes || [],
         loot: s.loot || [],
         skillTalk: s.skillTalk || [],
-        journey: s.journey || null,
-        helpedPlaces: s.helpedPlaces || [],
-        busyPlaces: s.busyPlaces || [],
         monsters: s.monsters,
         gridCols: s.gridCols,
         gridRows: s.gridRows,
@@ -1806,6 +1803,9 @@
         storybook: s.storybook,
         lastEffect: s.lastEffect || null,
         currentRegionId: s.currentRegionId,
+        journey: s.journey || null,
+        helpedPlaces: s.helpedPlaces || [],
+        busyPlaces: s.busyPlaces || [],
         currentTownSpotId: s.currentTownSpotId,
         visitedPlaces: s.visitedPlaces,
         mapScene: s.mapScene || null
@@ -4286,14 +4286,14 @@
       pickPreview: null,
       bench: {},              // heroes taken out of the party, so their upgrades are not lost
       mapScene: null,         // the map a grown-up opened for everyone
+      journey: null,          // the trip on the map to the next episode, and the help it gave
+      helpedPlaces: [],       // places that remember the family's help: double help from now on
+      busyPlaces: [],         // places that called for help in vain: closed for the next journey
       victory: null,          // the finished episode whose trophy every screen is showing
       roomFlags: {},          // things that can happen once per room
       quest: null,            // the mini-quest that is open on every screen
       loot: [],               // boss treasure nobody has been given yet
       keepsakes: [],          // what the family has won for the shelf: { id, gold }
-      journey: null,          // the trip on the map to the next episode, and the help it gave
-      helpedPlaces: [],       // places that remember the family's help: double help from now on
-      busyPlaces: [],         // places that called for help in vain: closed for the next journey
       skillTalk: [],          // Skill Plays used in this episode's opening talk: { ep, who, skill, roll }
 
       episodeIndex: 0,
@@ -6281,9 +6281,10 @@
         const bank = NPC_DIALOGUE[n.avatarType];
         if (bank) [...bank.hello, ...bank.ask.map(q => q.a), ...bank.misc].forEach(t => each(t, voiceNamed(n.name.split(' & ')[0])));
       });
+      lines.push(...allJourneyLines().flatMap(l => castLine(l.text, l.who)));
       WORLD_REGIONS.forEach(r => add(`Your family travels to ${r.name}! ${r.exploreNote}`));
       RIVENSHORE_SPOTS.forEach(t => add(`You stroll over to ${t.name}. ${t.exploreNote}`));
-      lines.push(...[...allQuestLines(), ...allJourneyLines()].flatMap(l => castLine(l.text, l.who)));
+      lines.push(...allQuestLines().flatMap(l => castLine(l.text, l.who)));
       const clips = new Map();
       scriptOf(lines).forEach(({ who, sentences }) => sentences.forEach(text =>
         clips.set(clipName(who, text), { file: clipName(who, text), who, text, voice: VOICES[who].voice, speed: VOICES[who].speed / VOICES[who].pitch })));
@@ -7147,296 +7148,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 6C. PLAYING A MINI-QUEST, AND THE FAMILY TREASURE SHELF
-    // -----------------------------------------------------------------------
-    // state.quest is shared, so the quest opens on every screen and moves along everywhere:
-    //   { uid, id, first, step, pick, roll, tried, solved, stars }   step -1 is the opening, the last one the prize
-    const questById = id => MINI_QUESTS.find(q => q.id === id);
-    const questAt = placeId => MINI_QUESTS.find(q => q.place === placeId);
-    const keepsakeOf = id => state.keepsakes.find(k => k.id === id);
-    const addStars = q => q.stars.reduce((sum, n) => sum + n, 0);
-    const questStarsFor = roll => (roll === 6 ? 3 : (roll >= 4 ? 2 : 1));
-    // Everyone gets a turn, and the next quest starts with somebody else
-    function questHero(q = state.quest, party = state.party) {
-      const turn = questById(q.id).steps.slice(0, q.step).filter(s => s.options).length;
-      return party[(q.first + turn) % party.length];
-    }
-    function questDice(hero, option) { return hero.skill === option[2] ? 3 : 2; }
-
-    window.startQuest = (id) => {
-      const quest = questById(id);
-      if (!quest || needsGrownUp()) return;
-      if (!state.party.length) { showToast('Add your family heroes in Party Setup first!'); return; }
-      if (fightIsOn()) { showToast('Finish the fight first, then come and help!'); return; }
-      const uid = `${id}-${Date.now()}`;
-      act(() => {
-        if (state.quest || fightIsOn()) return false;
-        state.quest = { uid, id, first: state.keepsakes.length, step: -1, pick: null, roll: null, tried: [], solved: false, stars: [] };
-      });
-    };
-
-    // A tap counts only if the quest is still on the page this device was showing.
-    function questAct(change) {
-      const { uid, step } = state.quest || {};
-      if (!uid) return;
-      act(() => {
-        const q = state.quest;
-        return q && q.uid === uid && q.step === step ? change(q, questById(q.id)) : false;
-      });
-    }
-    window.pickQuestIdea = (i) => {
-      if (!canControlHero(questHero())) return;
-      questAct(q => { if (q.roll || q.pick === i) return false; q.pick = i; });
-    };
-    window.rollQuest = (val) => {
-      if (!canControlHero(questHero())) return;
-      questAct(q => { if (q.pick === null || q.roll) return false; q.roll = val; q.stars.push(questStarsFor(val)); });
-    };
-    window.answerQuest = (i) => questAct((q, quest) => {   // everybody may answer a puzzle
-      if (q.solved || q.tried.includes(i)) return false;
-      if (i === quest.steps[q.step].right) { q.solved = true; q.stars.push(Math.max(1, 3 - q.tried.length)); }
-      else q.tried.push(i);
-    });
-    window.nextQuestPage = () => {
-      if (needsGrownUp()) return;
-      stopReading();
-      questAct((q, quest) => {
-        if (q.step >= quest.steps.length || q.stars.length <= q.step) return false;
-        Object.assign(q, { step: q.step + 1, pick: null, roll: null, tried: [], solved: false });
-        if (q.step < quest.steps.length) return;
-        const gold = addStars(q) >= GOLD_STARS, mine = keepsakeOf(q.id);
-        if (mine) { mine.gold = mine.gold || gold; return; }
-        state.keepsakes.push({ id: q.id, gold });
-        state.storybook.push({ episode: `Mini-Quest: ${quest.title}`, text: `${state.party.map(h => h.name).join(', ')} ${quest.memory}` });
-      });
-    };
-    window.finishQuest = () => {
-      if (needsGrownUp()) return;
-      questAct((q, quest) => { if (q.step < quest.steps.length) return false; state.quest = null; });
-    };
-    let stopQuestArmed = null;
-    window.stopQuest = () => {
-      if (needsGrownUp() || !state.quest) return;
-      if (stopQuestArmed !== state.quest.uid) {
-        stopQuestArmed = state.quest.uid;
-        document.getElementById('questStopBtn').textContent = 'Tap again to stop';
-        return;
-      }
-      const { uid } = state.quest;
-      act(() => { if (state.quest?.uid !== uid) return false; state.quest = null; });
-    };
-
-    // What the storyteller says on each page. tools/build-voices.mjs records the same lines.
-    const say = (text, who = 'narrator') => ({ who, text });
-    const questVoice = {
-      intro: quest => [say(quest.intro[0]), say(quest.intro[1], quest.who)],
-      step: s => [say(s.scene), ...(s.options || s.answers).map(o => say(`${o[1]}.`))],
-      prize: quest => [say(quest.outro, quest.who), say(`You earned a treasure for the family shelf: ${quest.keepsake.name}! ${quest.keepsake.desc}`)]
-    };
-    function questLines(q = state.quest) {
-      const quest = questById(q.id), s = quest.steps[q.step];
-      if (q.step < 0) return questVoice.intro(quest);
-      if (!s) return questVoice.prize(quest);
-      if (q.roll) return [say(s.options[q.pick][q.roll >= 4 ? 3 : 4]), ...(q.roll === 6 ? [say(QUEST_WOWS[q.step])] : [])];
-      if (q.solved) return [say(s.yes)];
-      if (q.tried.length) return [say(s.hint)];
-      return q.pick === null ? questVoice.step(s) : [];
-    }
-    function allQuestLines() {
-      return [...MINI_QUESTS.flatMap(quest => [
-        ...questVoice.intro(quest), ...questVoice.prize(quest),
-        ...quest.steps.flatMap(s => [...questVoice.step(s), ...(s.options ? s.options.flatMap(o => [say(o[3]), say(o[4])]) : [say(s.hint), say(s.yes)])])
-      ]), ...QUEST_WOWS.map(t => say(t))];
-    }
-    window.readQuestAloud = () => {
-      if (state.voiceMode === 'silent' || !state.quest) return;
-      const lines = questLines();
-      readAloud(lines.length ? lines : questVoice.step(questById(state.quest.id).steps[state.quest.step]));
-    };
-
-    // Keeps the quest window in step with the game. Redrawn only when something changed, so a
-    // button never disappears under a finger.
-    let shownQuest = null;       // the quest this device is showing, as it was last drawn
-    let shownQuestKey = '';
-    let shownQuestPage = '';
-    function syncQuestModal() {
-      const modal = document.getElementById('questModal');
-      const q = state.viewMode === 'join' || !state.party.length ? null : state.quest;
-      modal.classList.toggle('hidden', !q);
-      modal.classList.toggle('flex', !!q);
-      if (!q) {
-        const done = shownQuest;
-        shownQuest = null;
-        shownQuestKey = shownQuestPage = '';
-        if (!done) return;
-        stopReading();
-        updateMusic();
-        // The prize goes on the shelf, on every screen
-        if (!state.quest && done.step >= questById(done.id).steps.length && state.viewMode !== 'join') openShelfModal(done.id);
-        return;
-      }
-      const key = JSON.stringify([q, state.ipadPlayerName, state.voiceMode, state.party.map(h => [h.memberId, h.classId])]);
-      if (key === shownQuestKey) return;
-      const opening = shownQuest?.uid !== q.uid;
-      shownQuestKey = key;
-      shownQuest = JSON.parse(JSON.stringify(q));
-      if (opening) { closeShelfModal(); stopQuestArmed = null; updateMusic(); }
-      renderQuest(q);
-
-      const page = `${q.uid}:${q.step}:${q.roll || q.solved || q.tried.length}`;
-      if (page === shownQuestPage) return;
-      shownQuestPage = page;
-      const quest = questById(q.id);
-      if (q.step >= quest.steps.length) { throwConfetti(); playRetroSfx('song'); }
-      else if (q.roll || q.solved || q.tried.length) playRetroSfx(q.roll === 6 ? 'song' : (q.roll >= 4 || q.solved ? 'heal' : 'block'));
-      if (state.voiceMode === 'auto') readQuestAloud();
-    }
-
-    function renderQuest(q) {
-      const quest = questById(q.id), s = quest.steps[q.step], kid = isKidDevice();
-      const intro = q.step < 0, prize = q.step >= quest.steps.length;
-      const npc = RIVENSHORE_NPCS.find(n => n.avatarType === quest.who);
-      document.getElementById('questIcon').textContent = quest.icon;
-      document.getElementById('questTitle').textContent = quest.title;
-      document.getElementById('questProgress').innerHTML = quest.steps.map((_, i) =>
-        `<span class="px-2 py-0.5 rounded-full border text-xs font-extrabold ${i === q.step ? 'bg-amber-300 border-amber-600' : 'bg-white border-amber-300'}">${q.stars[i] ? '⭐'.repeat(q.stars[i]) : i + 1}</span>`).join('');
-      const stop = document.getElementById('questStopBtn');
-      stop.classList.toggle('hidden', prize);
-      stop.textContent = stopQuestArmed === q.uid ? 'Tap again to stop' : '✖ Stop';
-      document.getElementById('questReadBtn').classList.toggle('hidden', state.voiceMode === 'silent');
-
-      const talking = (narration, dialogue) => `
-        <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
-          <div class="flex-shrink-0 text-center">
-            <div class="w-32 h-40 rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50 shadow-md">${renderNpcSvg(quest.who)}</div>
-            <p class="text-sm font-extrabold text-amber-950 mt-1">${npc.name}</p>
-          </div>
-          <div class="space-y-3 min-w-0">
-            ${narration ? `<p class="text-base sm:text-lg font-semibold italic text-amber-900 leading-relaxed">${narration}</p>` : ''}
-            <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">“${dialogue}”</p>
-          </div>
-        </div>`;
-      const choice = (icon, label, note, onclick, enabled, look) => `
-        <button onclick="${onclick}" ${enabled ? '' : 'disabled'} class="quest-choice w-full text-left rounded-2xl border-2 p-3 flex items-center gap-3 ${look}">
-          <span class="text-3xl leading-none flex-shrink-0">${icon}</span>
-          <span class="min-w-0">
-            <span class="block text-base sm:text-lg font-extrabold text-amber-950">${label}</span>
-            ${note ? `<span class="block text-sm font-bold text-purple-800">${note}</span>` : ''}
-          </span>
-        </button>`;
-      const outcome = (stars, title, text) => `
-        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-2 text-center">
-          <div class="text-3xl leading-none">${'⭐'.repeat(stars)}</div>
-          <p class="text-sm font-extrabold uppercase text-emerald-800">${title}</p>
-          <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${text}</p>
-        </div>`;
-      const waiting = text => `<p class="text-base font-bold text-amber-800 text-center">${text}</p>`;
-      const plainLook = 'bg-white border-amber-400 hover:border-amber-700';
-      let body = '', next = '';
-
-      if (intro) {
-        body = talking(quest.intro[0], quest.intro[1]) + waiting('No fighting in this one. Take turns, pick an idea, and roll!');
-        next = '🙌 We’ll Help!';
-      } else if (prize) {
-        const gold = keepsakeOf(q.id)?.gold;
-        body = talking('', quest.outro) + `
-          <div class="text-center space-y-1 rounded-2xl border-4 ${gold ? 'keepsake-gold border-amber-500' : 'border-amber-400 bg-white'} p-4">
-            <p class="text-sm font-extrabold uppercase text-amber-800">${gold ? '✨ A golden treasure for the family shelf! ✨' : 'A new treasure for the family shelf!'}</p>
-            <div class="text-6xl leading-tight">${quest.keepsake.icon}</div>
-            <p class="text-2xl font-bold text-amber-950">${quest.keepsake.name}</p>
-            <p class="text-base font-semibold text-amber-900">${quest.keepsake.desc}</p>
-            <p class="text-sm font-bold text-amber-800">⭐ ${addStars(q)} of ${quest.steps.length * 3} stars${gold ? '' : `. Play again and get ${GOLD_STARS} to turn it golden!`}</p>
-          </div>`;
-        next = '🧸 Put It on the Shelf!';
-      } else if (s.options) {
-        const hero = questHero(q), mine = canControlHero(hero), picked = s.options[q.pick];
-        const scene = `<p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${s.scene}</p>`;
-        const who = `
-          <div class="flex items-center gap-3">
-            <div class="w-14 h-14 flex-shrink-0 rounded-full border-4 border-amber-500 overflow-hidden bg-amber-50">${renderAvatarSvg(hero.memberId, hero.classId)}</div>
-            <h4 class="text-xl font-bold text-amber-950">${kid && mine ? 'It’s YOUR turn!' : `It’s ${hero.name}’s turn!`}</h4>
-          </div>`;
-        if (q.roll) {
-          const stars = questStarsFor(q.roll);
-          body = who + outcome(stars, `${hero.name} rolled a ${q.roll}`, s.options[q.pick][q.roll >= 4 ? 3 : 4] + (stars === 3 ? ` ${QUEST_WOWS[q.step]}` : ''));
-          next = q.step + 1 < quest.steps.length ? 'What Happens Next?' : '🎉 See How It Ends!';
-        } else if (picked) {
-          const dice = questDice(hero, picked);
-          body = who + choice(picked[0], picked[1], '', '', true, 'bg-amber-100 border-amber-600 pointer-events-none') + (mine ? `
-            <p class="text-lg font-bold text-amber-950 text-center">Roll ${dice} dice${dice > 2 ? ` (1 extra, because ${hero.name} is good at ${picked[2]})` : ''} and tap your HIGHEST number!</p>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-              ${[1, 2, 3, 4, 5, 6].map(n => `<button onclick="rollQuest(${n})" aria-label="${n}" class="die-btn ${n === 6 ? 'bg-amber-100 border-amber-500' : 'bg-white border-amber-700'} border-4 rounded-2xl py-3 text-3xl font-extrabold text-amber-950 shadow-md">${'⚀⚁⚂⚃⚄⚅'[n - 1]} ${n}</button>`).join('')}
-            </div>
-            <div class="text-center"><button onclick="changeQuestIdea()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-sm font-bold text-stone-800">↩ Pick a different idea</button></div>`
-            : waiting(`🎲 ${hero.name} is rolling...`));
-        } else {
-          body = who + scene + s.options.map((o, i) =>
-            choice(o[0], o[1], questDice(hero, o) > 2 ? `${hero.name} is good at ${o[2]}: 1 extra die` : '', `pickQuestIdea(${i})`, mine, plainLook)).join('') +
-            (mine ? '' : waiting(`💭 ${hero.name} is choosing. Got an idea? Say it out loud!`));
-        }
-      } else {
-        const right = s.answers[s.right];
-        body = `<h4 class="text-xl font-bold text-purple-900">🧩 A puzzle for everybody!</h4>
-          <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${s.scene}</p>` + (q.solved
-          ? outcome(q.stars[q.step], `${right[0]} ${right[1]}`, s.yes)
-          : (q.tried.length ? `<p class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-3 text-base sm:text-lg font-bold text-purple-950">💡 ${s.hint}</p>` : '') +
-            s.answers.map((a, i) => choice(a[0], a[1], '', `answerQuest(${i})`, !q.tried.includes(i), plainLook)).join(''));
-        if (q.solved) next = q.step + 1 < quest.steps.length ? 'What Happens Next?' : '🎉 See How It Ends!';
-      }
-
-      const box = document.getElementById('questBody');
-      box.innerHTML = body;
-      box.scrollTop = 0;
-      const nextBtn = document.getElementById('questNextBtn');
-      nextBtn.classList.toggle('hidden', !next || kid);
-      nextBtn.textContent = next;
-      nextBtn.setAttribute('onclick', prize ? 'finishQuest()' : 'nextQuestPage()');
-      document.getElementById('questKidHint').classList.toggle('hidden', !next || !kid);
-      document.getElementById('questFooter').classList.toggle('hidden', !next);
-    }
-    window.changeQuestIdea = () => {
-      if (!canControlHero(questHero())) return;
-      questAct(q => { if (q.pick === null || q.roll) return false; q.pick = null; });
-    };
-
-    // The shelf: one place for every mini-quest and every episode. What is still missing stays a secret.
-    let shelfOpen = false, shelfPick = null;
-    function shelfItems() {
-      return [
-        ...MINI_QUESTS.map(q => {
-          const place = [...RIVENSHORE_SPOTS, ...WORLD_REGIONS].find(p => p.id === q.place), mine = keepsakeOf(q.id);
-          return {
-            id: q.id, ...q.keepsake, has: !!mine, gold: !!mine?.gold, where: isPlaceOpen(place) ? place.name : 'Far away',
-            hint: isPlaceOpen(place) ? `Somebody at ${place.name} needs your help. Find it on the map!` : 'This one is in a place your story has not reached yet.'
-          };
-        }),
-        ...EPISODE_KEEPSAKES.map((k, i) => ({
-          id: `ep${i + 1}`, ...k, has: i < episodesWon() || !!keepsakeOf(`ep${i + 1}`), gold: false, where: `Episode ${i + 1}`,
-          hint: `Finish Episode ${i + 1} to find out what goes here.`
-        }))
-      ];
-    }
-    window.openShelfModal = (id = null) => { shelfOpen = true; shelfPick = id; syncShelfModal(); };
-    window.closeShelfModal = () => { shelfOpen = false; syncShelfModal(); };
-    window.pickKeepsake = (id) => { shelfPick = id; syncShelfModal(); };
-    function syncShelfModal() {
-      const modal = document.getElementById('shelfModal');
-      modal.classList.toggle('hidden', !shelfOpen);
-      modal.classList.toggle('flex', shelfOpen);
-      if (!shelfOpen) return;
-      const items = shelfItems(), picked = items.find(k => k.id === shelfPick);
-      document.getElementById('shelfCount').textContent = `${items.filter(k => k.has).length} of ${items.length} treasures found`;
-      document.getElementById('shelfRows').innerHTML = items.map(k => `
-        <button onclick="pickKeepsake('${k.id}')" class="shelf-spot ${k.gold ? 'keepsake-gold' : ''} ${k.id === shelfPick ? 'shelf-picked' : ''}">
-          <span class="text-4xl leading-none ${k.has ? '' : 'shelf-secret'}">${k.has ? k.icon : '?'}</span>
-          <span class="shelf-label">${k.has ? k.name : k.where}</span>
-        </button>`).join('');
-      document.getElementById('shelfDetail').innerHTML = !picked ? 'Tap a treasure to remember where it came from.'
-        : (picked.has ? `<strong>${picked.icon} ${picked.name}${picked.gold ? ' (golden!)' : ''}:</strong> ${picked.desc}` : picked.hint);
-    }
-
-    // -----------------------------------------------------------------------
-    // 6D. THE JOURNEY TO THE NEXT QUEST
+    // 6B2. THE JOURNEY TO THE NEXT QUEST
     // -----------------------------------------------------------------------
     // state.journey is shared, so every screen travels along. It stays until the next journey begins,
     // because what the family got on the way counts for the whole episode:
@@ -7886,6 +7598,295 @@ const at = (x, y, text, size = 12, ring = '#78350f') => `<circle cx="${x}" cy="$
       const show = !!j?.begun && j.ep === state.episodeIndex && state.storyBeatIdx === 0 && !state.roomFlags.rereading;
       box.classList.toggle('hidden', !show);
       if (show) box.innerHTML = `<h3 class="text-base font-bold text-emerald-950">🎒 What your journey brings to this quest</h3>${helpList(j)}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6C. PLAYING A MINI-QUEST, AND THE FAMILY TREASURE SHELF
+    // -----------------------------------------------------------------------
+    // state.quest is shared, so the quest opens on every screen and moves along everywhere:
+    //   { uid, id, first, step, pick, roll, tried, solved, stars }   step -1 is the opening, the last one the prize
+    const questById = id => MINI_QUESTS.find(q => q.id === id);
+    const questAt = placeId => MINI_QUESTS.find(q => q.place === placeId);
+    const keepsakeOf = id => state.keepsakes.find(k => k.id === id);
+    const addStars = q => q.stars.reduce((sum, n) => sum + n, 0);
+    const questStarsFor = roll => (roll === 6 ? 3 : (roll >= 4 ? 2 : 1));
+    // Everyone gets a turn, and the next quest starts with somebody else
+    function questHero(q = state.quest, party = state.party) {
+      const turn = questById(q.id).steps.slice(0, q.step).filter(s => s.options).length;
+      return party[(q.first + turn) % party.length];
+    }
+    function questDice(hero, option) { return hero.skill === option[2] ? 3 : 2; }
+
+    window.startQuest = (id) => {
+      const quest = questById(id);
+      if (!quest || needsGrownUp()) return;
+      if (!state.party.length) { showToast('Add your family heroes in Party Setup first!'); return; }
+      if (fightIsOn()) { showToast('Finish the fight first, then come and help!'); return; }
+      const uid = `${id}-${Date.now()}`;
+      act(() => {
+        if (state.quest || fightIsOn()) return false;
+        state.quest = { uid, id, first: state.keepsakes.length, step: -1, pick: null, roll: null, tried: [], solved: false, stars: [] };
+      });
+    };
+
+    // A tap counts only if the quest is still on the page this device was showing.
+    function questAct(change) {
+      const { uid, step } = state.quest || {};
+      if (!uid) return;
+      act(() => {
+        const q = state.quest;
+        return q && q.uid === uid && q.step === step ? change(q, questById(q.id)) : false;
+      });
+    }
+    window.pickQuestIdea = (i) => {
+      if (!canControlHero(questHero())) return;
+      questAct(q => { if (q.roll || q.pick === i) return false; q.pick = i; });
+    };
+    window.rollQuest = (val) => {
+      if (!canControlHero(questHero())) return;
+      questAct(q => { if (q.pick === null || q.roll) return false; q.roll = val; q.stars.push(questStarsFor(val)); });
+    };
+    window.answerQuest = (i) => questAct((q, quest) => {   // everybody may answer a puzzle
+      if (q.solved || q.tried.includes(i)) return false;
+      if (i === quest.steps[q.step].right) { q.solved = true; q.stars.push(Math.max(1, 3 - q.tried.length)); }
+      else q.tried.push(i);
+    });
+    window.nextQuestPage = () => {
+      if (needsGrownUp()) return;
+      stopReading();
+      questAct((q, quest) => {
+        if (q.step >= quest.steps.length || q.stars.length <= q.step) return false;
+        Object.assign(q, { step: q.step + 1, pick: null, roll: null, tried: [], solved: false });
+        if (q.step < quest.steps.length) return;
+        const gold = addStars(q) >= GOLD_STARS, mine = keepsakeOf(q.id);
+        if (mine) { mine.gold = mine.gold || gold; return; }
+        state.keepsakes.push({ id: q.id, gold });
+        state.storybook.push({ episode: `Mini-Quest: ${quest.title}`, text: `${state.party.map(h => h.name).join(', ')} ${quest.memory}` });
+      });
+    };
+    window.finishQuest = () => {
+      if (needsGrownUp()) return;
+      questAct((q, quest) => { if (q.step < quest.steps.length) return false; state.quest = null; });
+    };
+    let stopQuestArmed = null;
+    window.stopQuest = () => {
+      if (needsGrownUp() || !state.quest) return;
+      if (stopQuestArmed !== state.quest.uid) {
+        stopQuestArmed = state.quest.uid;
+        document.getElementById('questStopBtn').textContent = 'Tap again to stop';
+        return;
+      }
+      const { uid } = state.quest;
+      act(() => { if (state.quest?.uid !== uid) return false; state.quest = null; });
+    };
+
+    // What the storyteller says on each page. tools/build-voices.mjs records the same lines.
+    const say = (text, who = 'narrator') => ({ who, text });
+    const questVoice = {
+      intro: quest => [say(quest.intro[0]), say(quest.intro[1], quest.who)],
+      step: s => [say(s.scene), ...(s.options || s.answers).map(o => say(`${o[1]}.`))],
+      prize: quest => [say(quest.outro, quest.who), say(`You earned a treasure for the family shelf: ${quest.keepsake.name}! ${quest.keepsake.desc}`)]
+    };
+    function questLines(q = state.quest) {
+      const quest = questById(q.id), s = quest.steps[q.step];
+      if (q.step < 0) return questVoice.intro(quest);
+      if (!s) return questVoice.prize(quest);
+      if (q.roll) return [say(s.options[q.pick][q.roll >= 4 ? 3 : 4]), ...(q.roll === 6 ? [say(QUEST_WOWS[q.step])] : [])];
+      if (q.solved) return [say(s.yes)];
+      if (q.tried.length) return [say(s.hint)];
+      return q.pick === null ? questVoice.step(s) : [];
+    }
+    function allQuestLines() {
+      return [...MINI_QUESTS.flatMap(quest => [
+        ...questVoice.intro(quest), ...questVoice.prize(quest),
+        ...quest.steps.flatMap(s => [...questVoice.step(s), ...(s.options ? s.options.flatMap(o => [say(o[3]), say(o[4])]) : [say(s.hint), say(s.yes)])])
+      ]), ...QUEST_WOWS.map(t => say(t))];
+    }
+    window.readQuestAloud = () => {
+      if (state.voiceMode === 'silent' || !state.quest) return;
+      const lines = questLines();
+      readAloud(lines.length ? lines : questVoice.step(questById(state.quest.id).steps[state.quest.step]));
+    };
+
+    // Keeps the quest window in step with the game. Redrawn only when something changed, so a
+    // button never disappears under a finger.
+    let shownQuest = null;       // the quest this device is showing, as it was last drawn
+    let shownQuestKey = '';
+    let shownQuestPage = '';
+    function syncQuestModal() {
+      const modal = document.getElementById('questModal');
+      const q = state.viewMode === 'join' || !state.party.length ? null : state.quest;
+      modal.classList.toggle('hidden', !q);
+      modal.classList.toggle('flex', !!q);
+      if (!q) {
+        const done = shownQuest;
+        shownQuest = null;
+        shownQuestKey = shownQuestPage = '';
+        if (!done) return;
+        stopReading();
+        updateMusic();
+        // The prize goes on the shelf, on every screen
+        if (!state.quest && done.step >= questById(done.id).steps.length && state.viewMode !== 'join') openShelfModal(done.id);
+        return;
+      }
+      const key = JSON.stringify([q, state.ipadPlayerName, state.voiceMode, state.party.map(h => [h.memberId, h.classId])]);
+      if (key === shownQuestKey) return;
+      const opening = shownQuest?.uid !== q.uid;
+      shownQuestKey = key;
+      shownQuest = JSON.parse(JSON.stringify(q));
+      if (opening) { closeShelfModal(); stopQuestArmed = null; updateMusic(); }
+      renderQuest(q);
+
+      const page = `${q.uid}:${q.step}:${q.roll || q.solved || q.tried.length}`;
+      if (page === shownQuestPage) return;
+      shownQuestPage = page;
+      const quest = questById(q.id);
+      if (q.step >= quest.steps.length) { throwConfetti(); playRetroSfx('song'); }
+      else if (q.roll || q.solved || q.tried.length) playRetroSfx(q.roll === 6 ? 'song' : (q.roll >= 4 || q.solved ? 'heal' : 'block'));
+      if (state.voiceMode === 'auto') readQuestAloud();
+    }
+
+    function renderQuest(q) {
+      const quest = questById(q.id), s = quest.steps[q.step], kid = isKidDevice();
+      const intro = q.step < 0, prize = q.step >= quest.steps.length;
+      const npc = RIVENSHORE_NPCS.find(n => n.avatarType === quest.who);
+      document.getElementById('questIcon').textContent = quest.icon;
+      document.getElementById('questTitle').textContent = quest.title;
+      document.getElementById('questProgress').innerHTML = quest.steps.map((_, i) =>
+        `<span class="px-2 py-0.5 rounded-full border text-xs font-extrabold ${i === q.step ? 'bg-amber-300 border-amber-600' : 'bg-white border-amber-300'}">${q.stars[i] ? '⭐'.repeat(q.stars[i]) : i + 1}</span>`).join('');
+      const stop = document.getElementById('questStopBtn');
+      stop.classList.toggle('hidden', prize);
+      stop.textContent = stopQuestArmed === q.uid ? 'Tap again to stop' : '✖ Stop';
+      document.getElementById('questReadBtn').classList.toggle('hidden', state.voiceMode === 'silent');
+
+      const talking = (narration, dialogue) => `
+        <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+          <div class="flex-shrink-0 text-center">
+            <div class="w-32 h-40 rounded-2xl border-2 border-amber-600 overflow-hidden bg-amber-50 shadow-md">${renderNpcSvg(quest.who)}</div>
+            <p class="text-sm font-extrabold text-amber-950 mt-1">${npc.name}</p>
+          </div>
+          <div class="space-y-3 min-w-0">
+            ${narration ? `<p class="text-base sm:text-lg font-semibold italic text-amber-900 leading-relaxed">${narration}</p>` : ''}
+            <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">“${dialogue}”</p>
+          </div>
+        </div>`;
+      const choice = (icon, label, note, onclick, enabled, look) => `
+        <button onclick="${onclick}" ${enabled ? '' : 'disabled'} class="quest-choice w-full text-left rounded-2xl border-2 p-3 flex items-center gap-3 ${look}">
+          <span class="text-3xl leading-none flex-shrink-0">${icon}</span>
+          <span class="min-w-0">
+            <span class="block text-base sm:text-lg font-extrabold text-amber-950">${label}</span>
+            ${note ? `<span class="block text-sm font-bold text-purple-800">${note}</span>` : ''}
+          </span>
+        </button>`;
+      const outcome = (stars, title, text) => `
+        <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-2 text-center">
+          <div class="text-3xl leading-none">${'⭐'.repeat(stars)}</div>
+          <p class="text-sm font-extrabold uppercase text-emerald-800">${title}</p>
+          <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${text}</p>
+        </div>`;
+      const waiting = text => `<p class="text-base font-bold text-amber-800 text-center">${text}</p>`;
+      const plainLook = 'bg-white border-amber-400 hover:border-amber-700';
+      let body = '', next = '';
+
+      if (intro) {
+        body = talking(quest.intro[0], quest.intro[1]) + waiting('No fighting in this one. Take turns, pick an idea, and roll!');
+        next = '🙌 We’ll Help!';
+      } else if (prize) {
+        const gold = keepsakeOf(q.id)?.gold;
+        body = talking('', quest.outro) + `
+          <div class="text-center space-y-1 rounded-2xl border-4 ${gold ? 'keepsake-gold border-amber-500' : 'border-amber-400 bg-white'} p-4">
+            <p class="text-sm font-extrabold uppercase text-amber-800">${gold ? '✨ A golden treasure for the family shelf! ✨' : 'A new treasure for the family shelf!'}</p>
+            <div class="text-6xl leading-tight">${quest.keepsake.icon}</div>
+            <p class="text-2xl font-bold text-amber-950">${quest.keepsake.name}</p>
+            <p class="text-base font-semibold text-amber-900">${quest.keepsake.desc}</p>
+            <p class="text-sm font-bold text-amber-800">⭐ ${addStars(q)} of ${quest.steps.length * 3} stars${gold ? '' : `. Play again and get ${GOLD_STARS} to turn it golden!`}</p>
+          </div>`;
+        next = '🧸 Put It on the Shelf!';
+      } else if (s.options) {
+        const hero = questHero(q), mine = canControlHero(hero), picked = s.options[q.pick];
+        const scene = `<p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${s.scene}</p>`;
+        const who = `
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 flex-shrink-0 rounded-full border-4 border-amber-500 overflow-hidden bg-amber-50">${renderAvatarSvg(hero.memberId, hero.classId)}</div>
+            <h4 class="text-xl font-bold text-amber-950">${kid && mine ? 'It’s YOUR turn!' : `It’s ${hero.name}’s turn!`}</h4>
+          </div>`;
+        if (q.roll) {
+          const stars = questStarsFor(q.roll);
+          body = who + outcome(stars, `${hero.name} rolled a ${q.roll}`, s.options[q.pick][q.roll >= 4 ? 3 : 4] + (stars === 3 ? ` ${QUEST_WOWS[q.step]}` : ''));
+          next = q.step + 1 < quest.steps.length ? 'What Happens Next?' : '🎉 See How It Ends!';
+        } else if (picked) {
+          const dice = questDice(hero, picked);
+          body = who + choice(picked[0], picked[1], '', '', true, 'bg-amber-100 border-amber-600 pointer-events-none') + (mine ? `
+            <p class="text-lg font-bold text-amber-950 text-center">Roll ${dice} dice${dice > 2 ? ` (1 extra, because ${hero.name} is good at ${picked[2]})` : ''} and tap your HIGHEST number!</p>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+              ${[1, 2, 3, 4, 5, 6].map(n => `<button onclick="rollQuest(${n})" aria-label="${n}" class="die-btn ${n === 6 ? 'bg-amber-100 border-amber-500' : 'bg-white border-amber-700'} border-4 rounded-2xl py-3 text-3xl font-extrabold text-amber-950 shadow-md">${'⚀⚁⚂⚃⚄⚅'[n - 1]} ${n}</button>`).join('')}
+            </div>
+            <div class="text-center"><button onclick="changeQuestIdea()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-sm font-bold text-stone-800">↩ Pick a different idea</button></div>`
+            : waiting(`🎲 ${hero.name} is rolling...`));
+        } else {
+          body = who + scene + s.options.map((o, i) =>
+            choice(o[0], o[1], questDice(hero, o) > 2 ? `${hero.name} is good at ${o[2]}: 1 extra die` : '', `pickQuestIdea(${i})`, mine, plainLook)).join('') +
+            (mine ? '' : waiting(`💭 ${hero.name} is choosing. Got an idea? Say it out loud!`));
+        }
+      } else {
+        const right = s.answers[s.right];
+        body = `<h4 class="text-xl font-bold text-purple-900">🧩 A puzzle for everybody!</h4>
+          <p class="text-lg sm:text-xl font-bold text-amber-950 leading-relaxed">${s.scene}</p>` + (q.solved
+          ? outcome(q.stars[q.step], `${right[0]} ${right[1]}`, s.yes)
+          : (q.tried.length ? `<p class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-3 text-base sm:text-lg font-bold text-purple-950">💡 ${s.hint}</p>` : '') +
+            s.answers.map((a, i) => choice(a[0], a[1], '', `answerQuest(${i})`, !q.tried.includes(i), plainLook)).join(''));
+        if (q.solved) next = q.step + 1 < quest.steps.length ? 'What Happens Next?' : '🎉 See How It Ends!';
+      }
+
+      const box = document.getElementById('questBody');
+      box.innerHTML = body;
+      box.scrollTop = 0;
+      const nextBtn = document.getElementById('questNextBtn');
+      nextBtn.classList.toggle('hidden', !next || kid);
+      nextBtn.textContent = next;
+      nextBtn.setAttribute('onclick', prize ? 'finishQuest()' : 'nextQuestPage()');
+      document.getElementById('questKidHint').classList.toggle('hidden', !next || !kid);
+      document.getElementById('questFooter').classList.toggle('hidden', !next);
+    }
+    window.changeQuestIdea = () => {
+      if (!canControlHero(questHero())) return;
+      questAct(q => { if (q.pick === null || q.roll) return false; q.pick = null; });
+    };
+
+    // The shelf: one place for every mini-quest and every episode. What is still missing stays a secret.
+    let shelfOpen = false, shelfPick = null;
+    function shelfItems() {
+      return [
+        ...MINI_QUESTS.map(q => {
+          const place = [...RIVENSHORE_SPOTS, ...WORLD_REGIONS].find(p => p.id === q.place), mine = keepsakeOf(q.id);
+          return {
+            id: q.id, ...q.keepsake, has: !!mine, gold: !!mine?.gold, where: isPlaceOpen(place) ? place.name : 'Far away',
+            hint: isPlaceOpen(place) ? `Somebody at ${place.name} needs your help. Find it on the map!` : 'This one is in a place your story has not reached yet.'
+          };
+        }),
+        ...EPISODE_KEEPSAKES.map((k, i) => ({
+          id: `ep${i + 1}`, ...k, has: i < episodesWon() || !!keepsakeOf(`ep${i + 1}`), gold: false, where: `Episode ${i + 1}`,
+          hint: `Finish Episode ${i + 1} to find out what goes here.`
+        }))
+      ];
+    }
+    window.openShelfModal = (id = null) => { shelfOpen = true; shelfPick = id; syncShelfModal(); };
+    window.closeShelfModal = () => { shelfOpen = false; syncShelfModal(); };
+    window.pickKeepsake = (id) => { shelfPick = id; syncShelfModal(); };
+    function syncShelfModal() {
+      const modal = document.getElementById('shelfModal');
+      modal.classList.toggle('hidden', !shelfOpen);
+      modal.classList.toggle('flex', shelfOpen);
+      if (!shelfOpen) return;
+      const items = shelfItems(), picked = items.find(k => k.id === shelfPick);
+      document.getElementById('shelfCount').textContent = `${items.filter(k => k.has).length} of ${items.length} treasures found`;
+      document.getElementById('shelfRows').innerHTML = items.map(k => `
+        <button onclick="pickKeepsake('${k.id}')" class="shelf-spot ${k.gold ? 'keepsake-gold' : ''} ${k.id === shelfPick ? 'shelf-picked' : ''}">
+          <span class="text-4xl leading-none ${k.has ? '' : 'shelf-secret'}">${k.has ? k.icon : '?'}</span>
+          <span class="shelf-label">${k.has ? k.name : k.where}</span>
+        </button>`).join('');
+      document.getElementById('shelfDetail').innerHTML = !picked ? 'Tap a treasure to remember where it came from.'
+        : (picked.has ? `<strong>${picked.icon} ${picked.name}${picked.gold ? ' (golden!)' : ''}:</strong> ${picked.desc}` : picked.hint);
     }
 
     let lastSceneRead = '';
@@ -8472,11 +8473,11 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (mode === 'ipad') renderIpadView();
       updateMusic();
       syncDiceModal();
+      syncJourneyModal();
       syncVictoryModal();
       syncUpdateNotice();
       syncAbilityModal();
       syncQuestModal();
-      syncJourneyModal();
       syncShelfModal();
       syncGearModal();
       syncLootModal();
