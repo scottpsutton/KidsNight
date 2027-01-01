@@ -40,9 +40,13 @@ const server = createServer((req, res) => {
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.route(url => url.hostname !== 'localhost', r => r.abort());
-await page.goto(`http://localhost:${server.address().port}/index.html`, { waitUntil: 'domcontentloaded' });
-await page.waitForFunction(() => window.writtenVoiceLines);
-const lines = await page.evaluate(() => window.writtenVoiceLines());
+const byFile = new Map();   // every family's game: they differ only in the lines that say names
+for (const family of ['home', 'jimmy']) {
+  await page.goto(`http://localhost:${server.address().port}/index.html?family=${family}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.writtenVoiceLines);
+  (await page.evaluate(() => window.writtenVoiceLines())).forEach(l => byFile.set(l.file, l));
+}
+const lines = [...byFile.values()];
 await browser.close();
 server.close();
 

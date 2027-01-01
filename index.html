@@ -498,12 +498,12 @@
       #btnFriend:not(.hidden) ~ #btnEndTurn { grid-column: span 2; }
       #monsterTricks { max-height: 5.6em; overflow-y: auto; }
       #partyCard { grid-area: party; padding: 6px; }
-      #partyStrip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      #partyStrip { grid-template-columns: repeat(var(--party-cols, 4), minmax(0, 1fr)); gap: 6px; }
       #partyStrip > div { padding: 5px; gap: 5px; align-items: flex-start; }
       #partyStrip .party-art { width: 42px; height: 42px; }
       #partyStrip .party-class, #partyStrip .stat-word { display: none; }
       #partyStrip .text-xs { letter-spacing: -1px; }
-      #monsterStrip { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 5px; }
+      #monsterStrip { grid-template-columns: repeat(auto-fit, minmax(var(--foe-width, 105px), 1fr)); gap: 5px; }
       #monsterStrip > div { padding: 3px 5px; gap: 4px; }
       #monsterStrip .monster-art { width: 34px; height: 34px; }
       body.in-fight main { padding-top: 8px; padding-bottom: 8px; max-width: 1700px; }
@@ -518,6 +518,25 @@
     @media (min-width: 1000px) and (max-width: 1250px) {
       #partyStrip .party-art { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 999px; }
       #partyStrip .party-hearts { max-width: calc(100% - 32px); }   /* stop before the round portrait */
+    }
+    @media (min-width: 1000px) and (orientation: landscape) {   /* five or six heroes: the portrait moves to the bottom corner, so names fit */
+      #partyStrip.is-crowd .party-art { position: absolute; top: auto; bottom: 4px; right: 4px; width: 30px; height: 30px; border-radius: 999px; }
+      #partyStrip.is-crowd .party-hearts { max-width: 100%; }
+      #partyStrip.is-crowd .text-sm { letter-spacing: -0.3px; }
+      #partyStrip.is-crowd > div { padding-bottom: 10px; }
+      #partyStrip.is-crowd .btn-purple { display: block; width: 100%; padding: 4px 0; font-size: 9.5px; letter-spacing: -0.3px; white-space: nowrap; }
+      #partyStrip.is-crowd > div:has(.btn-purple) .party-art { display: none; }   /* no room for the portrait beside the Level up button */
+      #partyStrip.is-crowd > div:has(.btn-purple) { padding-bottom: 5px; }
+    }
+    @media (min-width: 1000px) and (max-width: 1250px) and (orientation: landscape) {   /* five or six heroes on an iPad: make room for the story */
+      #partyStrip.is-crowd .btn-purple { font-size: 9px; letter-spacing: -0.5px; }
+      body:has(#partyStrip.is-crowd) #monsterCard h3 { display: none; }
+      body:has(#partyStrip.is-crowd) #monsterCard > div:first-child { justify-content: flex-end; margin: 0; }
+      body:has(#partyStrip.is-crowd) #monsterTricks { max-height: 4.2em; }
+      body:has(#partyStrip.is-crowd) #actionButtons button { padding: 6px 4px; }
+      body:has(#partyStrip.is-crowd) #quickChoices { flex-wrap: nowrap; overflow-x: auto; }
+      body:has(#partyStrip.is-crowd) #quickChoices button { white-space: nowrap; flex-shrink: 0; }
+      body:has(#partyStrip.is-crowd) #storyLog > div { padding: 5px 9px; font-size: 13px; }
     }
     /* The family treasure shelf: wooden planks under each row of keepsakes */
     #shelfRows {
@@ -692,8 +711,8 @@
       <div class="parchment-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-lg font-bold text-amber-950">3. Your Party (<span id="partyCountLabel">0</span>/4 Heroes)</h3>
-            <p class="text-xs text-amber-800">Add 1 to 4 family members, pick your starting episode, and let the story begin!</p>
+            <h3 class="text-lg font-bold text-amber-950">3. Your Party (<span id="partyCountLabel">0</span>/<span id="partyMaxLabel">4</span> Heroes)</h3>
+            <p class="text-xs text-amber-800">Add 1 to <span id="partyMaxWord">4</span> family members, pick your starting episode, and let the story begin!</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="episodeSelect" class="text-xs font-bold text-amber-900">Start Episode:</label>
@@ -1118,26 +1137,21 @@
         <button onclick="closeRoomModal()" class="px-2.5 py-1 rounded-lg bg-stone-200 font-bold text-xs">✖</button>
       </div>
       <p class="text-sm text-amber-900">
-        Keep Daddy's laptop on the <strong>Table Board</strong> and open this page on Jack, Kate, or Mommy's iPad with the same Room Code!
+        Keep the laptop on the <strong>Table Board</strong> and open this page on <span id="roomPlayerNames">everyone</span>'s iPad with the same Room Code!
       </p>
       <div class="space-y-2">
         <label class="text-xs font-extrabold uppercase text-amber-800">Family Room Code</label>
         <div class="flex gap-2">
-          <input id="roomCodeInput" type="text" value="VALE-01" class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 font-extrabold uppercase text-amber-950" />
+          <input id="roomCodeInput" type="text" value="" class="flex-1 rounded-xl border-2 border-amber-400 bg-white px-3 py-2 font-extrabold uppercase text-amber-950" />
           <button onclick="applyRoomCode()" class="btn-wood text-white font-bold px-4 py-2 rounded-xl text-sm">Connect</button>
         </div>
       </div>
       <p id="syncStatusText" class="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-2"></p>
       <div class="space-y-2 pt-2 border-t border-amber-300">
         <p class="text-xs font-extrabold uppercase text-amber-800">Who is using this device?</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="joinAsIpadPlayer('Jack')" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-400 font-bold text-sm text-sky-950">📱 Jack's iPad</button>
-          <button onclick="joinAsIpadPlayer('Kate')" class="px-3 py-2 rounded-xl bg-pink-100 hover:bg-pink-200 border border-pink-400 font-bold text-sm text-pink-950">📱 Kate's iPad</button>
-          <button onclick="joinAsIpadPlayer('Mommy')" class="px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-400 font-bold text-sm text-purple-950">📱 Mommy's iPad</button>
-          <button onclick="joinAsIpadPlayer('Daddy')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-sm text-amber-950">📱 Daddy's iPad</button>
-        </div>
+        <div id="roomPlayerButtons" class="grid grid-cols-2 gap-2"></div>
         <button onclick="useAsTableBoard()" class="w-full px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-400 font-bold text-sm text-stone-900">🖥️ Shared Table Board (laptop or TV)</button>
-        <p class="text-xs font-semibold text-amber-900">Jack and Kate play their own hero. Mommy, Daddy and the Table Board can play anyone.</p>
+        <p id="roomPlayerRules" class="text-xs font-semibold text-amber-900"></p>
       </div>
       <div class="pt-2 border-t border-amber-300">
         <button onclick="closeRoomModal(); openInviteModal()" class="w-full px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-xs text-amber-950">
@@ -1450,6 +1464,66 @@
   <!-- ===================================================================== -->
   <script type="module">
     // -----------------------------------------------------------------------
+    // 0. WHOSE GAME IS THIS? Every family plays the same story and gets the same fixes, but has its
+    //    own heroes, animals and saved games. The address says which: ?family=jimmy (the short address
+    //    /KidsNight/jimmy/ leads there). Without it, this is the first family's game.
+    //    This page is public: first names only, and never a photo.
+    // -----------------------------------------------------------------------
+    const FAMILIES = {
+      home: {
+        members: [
+          { id: 'Jack',  name: 'Jack',  hair: '#8b5e3c', hairStyle: 'boy-short',    skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Kate',  name: 'Kate',  hair: '#d4a24c', hairStyle: 'girl-wavy',    skin: '#f6d5b8', glasses: true,  beard: false },
+          { id: 'Mommy', name: 'Mommy', hair: '#a67b4b', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Daddy', name: 'Daddy', hair: '#4a3d35', hairStyle: 'dad-short',    skin: '#f3cfa9', glasses: false, beard: true }
+        ],
+        grownUps: ['Mommy', 'Daddy'],
+        usual: { Jack: 'brute', Kate: 'mage', Mommy: 'healer', Daddy: 'paladin' },   // Quick-Fill
+        // Each Ranger's own animal, as drawn on their card (pictures: cards/pets/).
+        pets: {
+          Jack:  { name: 'Bagel',        animal: 'cat',   emoji: '🐱', art: 'bagel' },
+          Kate:  { name: "Kate's Fox",   animal: 'fox',   emoji: '🦊', art: 'fox' },
+          Mommy: { name: "Mommy's Wolf", animal: 'wolf',  emoji: '🐺', art: 'wolf' },
+          Daddy: { name: 'Legs',         animal: 'snake', emoji: '🐍', art: 'legs' }
+        },
+        cardSheets: true,   // two heroes on each painted card, in cards/
+        room: 'VALE-01',
+        saves: ''           // goes in front of the room code where games are saved
+      },
+      jimmy: {
+        members: [
+          { id: 'Brynlee', name: 'Brynlee', hair: '#a9835a', hairStyle: 'girl-wavy',    skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Ava',     name: 'Ava',     hair: '#7a4a2b', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Carson',  name: 'Carson',  hair: '#3f2a1e', hairStyle: 'boy-short',    skin: '#f6d5b8', glasses: false, beard: false },
+          { id: 'Everly',  name: 'Everly',  hair: '#5a3a28', hairStyle: 'girl-wavy',    skin: '#f8dcc4', glasses: false, beard: false },
+          { id: 'Jimmy',   name: 'Jimmy',   hair: '#4a3427', hairStyle: 'dad-short',    skin: '#f3cfa9', glasses: false, beard: true },
+          { id: 'Tasha',   name: 'Tasha',   hair: '#6b4226', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false }
+        ],
+        grownUps: ['Jimmy', 'Tasha'],
+        usual: { Brynlee: 'ranger', Ava: 'mage', Carson: 'warrior', Everly: 'bard', Jimmy: 'knight', Tasha: 'healer' },
+        pets: {
+          Brynlee: { name: "Brynlee's Owl",    animal: 'owl',      emoji: '🦉', art: 'owl' },
+          Ava:     { name: "Ava's Otter",      animal: 'otter',    emoji: '🦦', art: 'otter' },
+          Carson:  { name: "Carson's Raccoon", animal: 'raccoon',  emoji: '🦝', art: 'raccoon' },
+          Everly:  { name: "Everly's Hedgehog", animal: 'hedgehog', emoji: '🦔', art: 'hedgehog' },
+          Jimmy:   { name: "Jimmy's Bear",     animal: 'bear',     emoji: '🐻', art: 'bear' },
+          Tasha:   { name: "Tasha's Hawk",     animal: 'hawk',     emoji: '🦅', art: 'hawk' }
+        },
+        room: 'JIMMY-01',
+        saves: 'FAM-JIMMY-'
+      }
+    };
+    const familyAsked = (new URLSearchParams(location.search).get('family') || '').toLowerCase();
+    const FAMILY_ID = Object.hasOwn(FAMILIES, familyAsked) ? familyAsked : 'home';
+    const FAMILY = FAMILIES[FAMILY_ID];
+    const FAMILY_MEMBERS = FAMILY.members, GROWN_UPS = FAMILY.grownUps, RANGER_PETS = FAMILY.pets;
+    const KIDS = FAMILY_MEMBERS.map(m => m.id).filter(id => !GROWN_UPS.includes(id));
+    const MAX_PARTY = FAMILY_MEMBERS.length;
+    const listNames = (names, word = 'and') => names.length < 3 ? names.join(` ${word} `) : `${names.slice(0, -1).join(', ')}, ${word} ${names.at(-1)}`;
+    const savedAs = room => FAMILY.saves + room;                                 // the name a game is saved under
+    const PLAYER_KEY = 'herokids_player' + (FAMILY.saves && `_${FAMILY_ID}`);    // who uses this device
+
+    // -----------------------------------------------------------------------
     // 1. CLOUD SYNC (FIREBASE FIRESTORE WITH LOCALSTORAGE FALLBACK)
     // -----------------------------------------------------------------------
     // The family's Firebase project (kidsnight-4mtixk). A web config is meant to be public;
@@ -1544,7 +1618,7 @@
       if (!db || document.hidden || !cloudAuth?.currentUser) return;
       const room = state.roomCode, asked = performance.now();
       const token = await cloudAuth.currentUser.getIdToken();
-      const res = await fetch(`https://firestore.googleapis.com/v1/projects/${cloudProject}/databases/(default)/documents/artifacts/${appId}/public/data/rooms/${encodeURIComponent(room)}`,
+      const res = await fetch(`https://firestore.googleapis.com/v1/projects/${cloudProject}/databases/(default)/documents/artifacts/${appId}/public/data/rooms/${encodeURIComponent(savedAs(room))}`,
         { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout?.(8000) });
       if (!res.ok || room !== state.roomCode) return;
       const data = fromRest({ mapValue: { fields: (await res.json()).fields || {} } });
@@ -1580,7 +1654,7 @@
       sharedStats = now;
       const who = state.ipadPlayerName || 'Laptop';
       const row = { ...syncStats, at: Date.now(), touch: matchMedia('(pointer: coarse)').matches };
-      fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', `${state.roomCode}-SPEED`), { updatedAt: Date.now(), [who]: row }, { merge: true }).catch(() => {});
+      fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', `${savedAs(state.roomCode)}-SPEED`), { updatedAt: Date.now(), [who]: row }, { merge: true }).catch(() => {});
     }
 
     // Tells every open screen when a newer page has been published. The page's own "last changed"
@@ -1818,7 +1892,7 @@
     function subscribeToRoom(roomCode) {
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (!db) { loadFromLocal(); return; }
-      const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
+      const ref = fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', savedAs(roomCode));
       unsubRoom = fs.onSnapshot(ref, (snap) => {
         if (!snap.metadata.fromCache) {
           setCloudStatus(true, `Room: ${state.roomCode}`);
@@ -1891,7 +1965,7 @@
     }
 
     function roomRef() {
-      return fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+      return fs.doc(db, 'artifacts', appId, 'public', 'data', 'rooms', savedAs(state.roomCode));
     }
 
     // Stamps the game as newer than anything seen so far (even if this iPad's clock runs
@@ -1902,7 +1976,7 @@
       lastGameSpot = gameSpot();   // this device made the change, so it is already there
       const payload = buildSavePayload();
       try {
-        localStorage.setItem(`herokids_${state.roomCode}`, JSON.stringify(payload));
+        localStorage.setItem(`herokids_${savedAs(state.roomCode)}`, JSON.stringify(payload));
       } catch (e) {}
       return payload;
     }
@@ -2007,7 +2081,7 @@
 
     function loadFromLocal() {
       try {
-        const raw = localStorage.getItem(`herokids_${state.roomCode}`);
+        const raw = localStorage.getItem(`herokids_${savedAs(state.roomCode)}`);
         if (raw) applyIncomingState(JSON.parse(raw));
       } catch (e) {}
     }
@@ -2015,13 +2089,6 @@
     // -----------------------------------------------------------------------
     // 2. FAMILY MEMBERS, 14 CLASSES, RIVENSHORE NPCS & CONNECTED 14-EPISODE STORY
     // -----------------------------------------------------------------------
-    const FAMILY_MEMBERS = [
-      { id: 'Jack',  name: 'Jack',  hair: '#8b5e3c', hairStyle: 'boy-short',    skin: '#f6d5b8', glasses: false, beard: false, gender: 'male' },
-      { id: 'Kate',  name: 'Kate',  hair: '#d4a24c', hairStyle: 'girl-wavy',    skin: '#f6d5b8', glasses: true,  beard: false, gender: 'female' },
-      { id: 'Mommy', name: 'Mommy', hair: '#a67b4b', hairStyle: 'mom-straight', skin: '#f6d5b8', glasses: false, beard: false, gender: 'female' },
-      { id: 'Daddy', name: 'Daddy', hair: '#4a3d35', hairStyle: 'dad-short',    skin: '#f3cfa9', glasses: false, beard: true,  gender: 'male' }
-    ];
-
     const CLASSES = [
       { id: 'warrior',   name: 'Warrior',   origin: 'Original', icon: '⚔️', statType: 'melee',  dice: 2, armor: 2, potions: 1, range: 1, attackName: 'Sword',         powerName: 'Whirlwind',      powerDesc: 'Attack 2 adjacent enemies (1 die each).',                skill: 'Athletics',  primary: '#4d7c4f', secondary: '#92400e', trim: '#d97706' },
       { id: 'brute',     name: 'Barbarian', origin: 'Original', icon: '🪓', statType: 'melee',  dice: 3, armor: 1, potions: 1, range: 1, attackName: 'Greataxe',      powerName: 'Unstoppable',    powerDesc: 'At 1 Heart, roll +1 extra die on attacks.',            skill: 'Athletics',  primary: '#92400e', secondary: '#78350f', trim: '#d6c29f' },
@@ -2039,13 +2106,6 @@
       { id: 'bard',      name: 'Bard',      origin: 'New',      icon: '🪕', statType: 'magic',  dice: 1, armor: 2, potions: 1, range: 4, attackName: 'Lute Blast',    powerName: 'Heroic Song',    powerDesc: 'Give an ally +2 dice on their next roll.',             skill: 'Persuasion', primary: '#0f766e', secondary: '#9f1239', trim: '#fde68a' }
     ];
 
-    // Each Ranger's own animal, as drawn on their card (pictures: cards/pets/).
-    const RANGER_PETS = {
-      Jack:  { name: 'Bagel',        animal: 'cat',   emoji: '🐱', art: 'bagel' },
-      Kate:  { name: "Kate's Fox",   animal: 'fox',   emoji: '🦊', art: 'fox' },
-      Mommy: { name: "Mommy's Wolf", animal: 'wolf',  emoji: '🐺', art: 'wolf' },
-      Daddy: { name: 'Legs',         animal: 'snake', emoji: '🐍', art: 'legs' }
-    };
     function getRangerPet(memberId, classId) { return classId === 'ranger' ? RANGER_PETS[memberId] || null : null; }
     function petArtUrl(pet) { return `cards/pets/${pet.art}.webp`; }
     function describePower(memberId, cls) {
@@ -2417,7 +2477,7 @@
       document.getElementById('lootTitle').textContent = `Treasure from ${bossOf(+g.id.slice(2) - 1)}!`;
       document.getElementById('lootMore').textContent = state.loot.length > 1 ? `${state.loot.length} treasures to share. Here is the first one:` : '';
       document.getElementById('lootPiece').innerHTML = gearCard(g);
-      document.getElementById('lootAsk').textContent = kid ? 'Talk it over! Mommy, Daddy or the big screen picks who gets it.' : 'Who should get it?';
+      document.getElementById('lootAsk').textContent = kid ? `Talk it over! ${GROWN_UPS.join(', ')} or the big screen picks who gets it.` : 'Who should get it?';
       document.getElementById('lootHeroes').innerHTML = heroes.map(h => {
         const now = wornGear(h).find(o => o.slot === g.slot);
         const note = !gearFits(h, g) ? 'Cannot use it now, but can carry it' : now ? `Has: ${now.icon} ${now.name}` : `No ${GEAR_SLOTS[g.slot][1].toLowerCase()} yet`;
@@ -3222,7 +3282,7 @@
           {
             speaker: 'ron', name: 'Sheriff Ron', role: 'Rivenshore Sheriff', heading: 'A Cozy Evening in Rivenshore',
             narration: 'Lanterns glow along the cobblestone square of Rivenshore as the smell of warm cinnamon biscuits drifts from the Block & Tackle Inn.',
-            dialogue: '"Welcome to Rivenshore, heroes! Jack, Kate, Mommy, Daddy—I\'m so glad your family is here tonight. Things have been mighty peaceful... well, except for a mysterious little shadow that\'s been knocking flowerpots off everyone\'s windowsills!"'
+            dialogue: '"Welcome to Rivenshore, heroes! ' + FAMILY_MEMBERS.map(m => m.name).join(', ') + '—I\'m so glad your family is here tonight. Things have been mighty peaceful... well, except for a mysterious little shadow that\'s been knocking flowerpots off everyone\'s windowsills!"'
           },
           {
             speaker: 'susan', name: 'Apothecary Susan', role: 'Rivenshore Potion-Maker', heading: 'Warm Tea & Berry Potions',
@@ -3492,7 +3552,7 @@
           {
             speaker: 'ron', name: 'Sheriff Ron', role: 'Rivenshore Sheriff', heading: 'The Fortress of Mist',
             narration: 'Purple clouds swirl above a crooked stone castle, while Sheriff Ron and Apothecary Susan stand proudly beside your family.',
-            dialogue: '"You\'ve come so far, Jack, Kate, Mommy, and Daddy! The Shadow King is blocking the road to the high mountains—show him what Rivenshore\'s finest family can do!"'
+            dialogue: '"You\'ve come so far, ' + listNames(FAMILY_MEMBERS.map(m => m.name)) + '! The Shadow King is blocking the road to the high mountains—show him what Rivenshore\'s finest family can do!"'
           }
         ],
         prologueChoices: [
@@ -4011,7 +4071,56 @@
       if (fb) fb.classList.remove('hidden');
     };
 
+    // Families without card sheets have one picture per hero: the full body from HERO_ART, and the face
+    // in heroes/<hero>-face-<code>.webp. Until a hero is painted, a simple drawing takes its place.
+    const FACE_ART = {
+      'jimmy-knight': '2c4606e0', 'jimmy-warrior': '02bf86c8', 'jimmy-brute': '99d3e3c9', 'jimmy-rogue': 'a592f212', 'jimmy-hunter': 'ffe9583e',
+      'jimmy-warlock': '30c124ca', 'jimmy-healer': 'd8c34ce1', 'jimmy-alchemist': 'a9291db6', 'jimmy-paladin': '2cc7537b',
+      'jimmy-brawler': '9f32b1d8', 'jimmy-acrobat': '2e45616d', 'jimmy-mage': '1ecde908', 'jimmy-ranger': '13bd6b1f', 'jimmy-bard': '5b4f9e2c',
+      'tasha-knight': '2a6ca348', 'tasha-warrior': '72a05651', 'tasha-brute': 'caad4741', 'tasha-rogue': '19f1e4ea', 'tasha-hunter': '6f44165f',
+      'tasha-warlock': '4dfad6ed', 'tasha-healer': '04e7f460', 'tasha-alchemist': '13b2fbfc', 'tasha-paladin': 'b8761a3c',
+      'tasha-brawler': '5c48f3e1', 'tasha-acrobat': '55032254', 'tasha-mage': '9ffaed77', 'tasha-ranger': 'fd9c1d46', 'tasha-bard': 'fb964b16',
+      'brynlee-knight': '822c3ace', 'brynlee-warrior': 'fa176995', 'brynlee-brute': '899a4ed7', 'brynlee-rogue': '96653f7f',
+      'brynlee-hunter': 'a0667642', 'brynlee-warlock': '3deade79', 'brynlee-healer': '22ccafaa', 'brynlee-alchemist': '9e1d0731',
+      'brynlee-paladin': '59acb9c0', 'brynlee-brawler': 'c19886f4', 'brynlee-acrobat': 'a8285818', 'brynlee-mage': '2f13ada0',
+      'brynlee-ranger': 'ed72d067', 'brynlee-bard': '4514eb16', 'ava-knight': 'f52b0af2', 'ava-warrior': '9d9e9098', 'ava-brute': '22d41528',
+      'ava-rogue': 'd72ee4d2', 'ava-hunter': 'bb1e96be', 'ava-warlock': 'cfb7c8cf', 'ava-healer': '275c058b', 'ava-alchemist': '11ca44eb',
+      'ava-paladin': '8181c01a', 'ava-brawler': '27f1d9da', 'ava-acrobat': '16675a55', 'ava-mage': '571b5959', 'ava-ranger': '388c08c8',
+      'ava-bard': '0cf8211d', 'carson-knight': 'de4f5d87', 'carson-warrior': '2348f23e', 'carson-brute': 'ad0c5139', 'carson-rogue': '4ba4dcc4',
+      'carson-hunter': 'd8a537a6', 'carson-warlock': 'b87d21d2', 'carson-healer': '9ecd9929', 'carson-alchemist': '717dcc15',
+      'carson-paladin': 'd2337b81', 'carson-brawler': '76052b89', 'carson-acrobat': 'a1e02a0e', 'carson-mage': '1a5596ac',
+      'carson-ranger': '9d119d13', 'carson-bard': '57853a1f', 'everly-knight': 'd9c5f9c4', 'everly-warrior': '461feaff', 'everly-brute': 'a6b9e976',
+      'everly-rogue': 'c9680abc', 'everly-hunter': '8e005160', 'everly-warlock': '0769e917', 'everly-healer': '83d99d80',
+      'everly-alchemist': '12e7fa5d', 'everly-paladin': '60e5d9d1', 'everly-brawler': '42bd37ff', 'everly-acrobat': 'd4cd212e',
+      'everly-mage': '11106c85', 'everly-ranger': '1c119e0e', 'everly-bard': 'c6ad284b'
+    };
+    const paintedAlone = memberId => !FAMILY.cardSheets && FAMILY_MEMBERS.some(m => m.id === memberId);
+    function aloneArtUrl(memberId, classId, kind) {
+      const key = `${memberId.toLowerCase()}-${classId}`, code = kind === 'face' ? FACE_ART[key] : (HERO_ART[key] || '').split(' ')[0];
+      return code ? `heroes/${key}-${kind}-${code}.webp` : '';
+    }
+    function aloneCardHtml(memberId, classId) {
+      const cls = CLASSES.find(c => c.id === classId) || CLASSES[0], url = aloneArtUrl(memberId, cls.id, 'stand');
+      const row = (word, text) => `<div class="text-xs text-amber-950"><strong>${word}:</strong> ${text}</div>`;
+      return `
+        <div class="absolute inset-0 flex flex-col items-center p-3 text-center" style="background: radial-gradient(#fff8ea 45%, #ecd6a8);">
+          <div class="text-xl font-extrabold text-amber-950 leading-tight">Hero ${memberId}</div>
+          <div class="text-xs font-bold text-amber-700">${cls.icon} ${cls.name} • ${cls.statType} ${cls.dice} • 🛡️ ${cls.armor} • ❤️❤️❤️ • 🧪 ${cls.potions}</div>
+          ${url ? `<img src="${url}" alt="${memberId} the ${cls.name}" class="flex-1 min-h-0 my-2" style="object-fit: contain;" />`
+            : `<svg viewBox="0 0 160 160" class="flex-1 min-h-0 my-2">${getFaceSvg(memberId, 80, 76, 2)}</svg>`}
+          ${row('Attack', cls.attackName)}${row('Power', `${cls.powerName} - ${describePower(memberId, cls)}`)}${row('Skill', cls.skill)}
+        </div>`;
+    }
+
     window.openCardViewer = (memberId, classId, titleText) => {
+      if (paintedAlone(memberId)) {
+        document.getElementById('cardViewerTitle').textContent = titleText || `${memberId}'s Hero Card`;
+        document.getElementById('cardViewerFrame').innerHTML = aloneCardHtml(memberId, classId);
+        const m = document.getElementById('cardViewerModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        return;
+      }
       const info = getCardSheetInfo(memberId, classId);
       const xShift = info.side === 'left' ? '-25%' : '-75%';
       document.getElementById('cardViewerTitle').textContent = titleText || `${memberId}'s Hero Card`;
@@ -4095,7 +4204,49 @@
       'mommy-hunter': '4b006485 a281d8c8 4bc3f4e5 42d3f691', 'mommy-knight': '2886e589 607d6568 514094cb 84aa641d',
       'mommy-mage': 'c061436a aad5452b c2bd1e1b 7ebe256c', 'mommy-paladin': '23bff214 76a8131e 612890d5 335b8e19',
       'mommy-ranger': '7c8d0f0f 3a344fd3 b5ce5e37 b7283644', 'mommy-rogue': 'e14af613 7992e210 c904cd5a 676cd399',
-      'mommy-warlock': 'c3bf1165 3a0126e8 65593869 fa0044f2', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0 f6de5128'
+      'mommy-warlock': 'c3bf1165 3a0126e8 65593869 fa0044f2', 'mommy-warrior': '2c3dc219 3536a603 51e75cd0 f6de5128',
+      'jimmy-knight': 'd7512158 aec61d4a 1ff0e328 c8e20931', 'jimmy-warrior': 'e6f15d16 8b252b58 532ec4ed 852d4a77',
+      'jimmy-brute': '30a845f0 f0f24baf 7eaeeb95 13fd8bd2', 'jimmy-rogue': '26bf9e14 37b0401f 201e0006 2a0bdbe1',
+      'jimmy-hunter': '67df985a 343be8ae 7e4e87c9 8ea9d020', 'jimmy-warlock': '65ef804e 76c76536 3a8d0ac0 7fc91dd7',
+      'jimmy-healer': 'db607463 498225b9 af5ff11a 426c95ed', 'jimmy-alchemist': '42fd98d4 2912584f e31da1e7 5556f08a',
+      'jimmy-paladin': 'a171dfa8 1a11f122 1d93f68b 44d36fc2', 'jimmy-brawler': 'dce3d4b3 d424ca67 fa5538fe dcd83a4f',
+      'jimmy-acrobat': 'a7988067 308fa405 2f291eb7 a5af2f0a', 'jimmy-mage': '90707e86 5db83411 c2f1df54 a380c8a4',
+      'jimmy-ranger': 'fd185e98 88d52da2 a0f41ec9 c48eb5c5', 'jimmy-bard': 'ceb87b1c 53f2305d 436067cc 9b100fe4',
+      'tasha-knight': 'fc7146a7 1266e06f 28bbd931 c152ee11', 'tasha-warrior': '8b9b5152 298bfd7b 624578a5 0a1396bc',
+      'tasha-brute': '6d2048e9 2e192e89 d0e81b1e 27e81487', 'tasha-rogue': '4f26bb95 d7549cf9 29395289 25093d6f',
+      'tasha-hunter': '2a1abcb5 c1102527 8b01be5a 766ef228', 'tasha-warlock': '28c02627 2f875b9a 3fb672a1 0b419f9b',
+      'tasha-healer': 'a0cbe9e0 38f6384b 7d19756b b96a2d50', 'tasha-alchemist': '95f7379f a866f4e6 e2e0465a 743297d7',
+      'tasha-paladin': '49be25c3 db7d406d 08b077a8 650f3581', 'tasha-brawler': '09e76d16 61f765fd b6f855c0 63bdea9d',
+      'tasha-acrobat': 'c1a43453 bf830cb5 5915cc9d ce6695d7', 'tasha-mage': 'f52fffaf c7f8dfac e01b8b8d bf177880',
+      'tasha-ranger': 'a558a589 0c8a64e6 4168f0ce d319074d', 'tasha-bard': '6acf8ff6 ac47080c 47b097de fec1b6dc',
+      'brynlee-knight': '1526fa33 b54eb0cd 326e21e9 a658d50a', 'brynlee-warrior': '891730c1 91e14022 f6f08ccc 8f4278a0',
+      'brynlee-brute': '0d3f156c 62b63d42 c4b5b77e 788b6693', 'brynlee-rogue': '38a40395 67dd69a8 b0a118b7 faae854d', 'brynlee-hunter': '6d4a916a',
+      'brynlee-warlock': 'da27b664 98be7ec6 0abef0f2 86b81cee', 'brynlee-healer': 'a0797d82 4a37a183 72f80387 67ae1895',
+      'brynlee-alchemist': 'efc529a0 b28ec87f 59c28293 54592227', 'brynlee-paladin': '19671470 a2b543c4 c5b21a3c 6a5dca36',
+      'brynlee-brawler': 'bba55601 5251004d 9609111b cf291136', 'brynlee-acrobat': 'c7c33f5f 81af5924 36bbfc86 87b5148a',
+      'brynlee-mage': '47f174e6 d2ca58bd fda48583 43d1067e', 'brynlee-ranger': '7e35d8fc a0bff72d 830ea16d b709db20',
+      'brynlee-bard': 'aa0360fc 6de25dd9 2652d97d 39bef159', 'ava-knight': '1f8f5b32 f30e8a54 a82201f1 e83edc6f',
+      'ava-warrior': 'b9803088 869448f7 1fbe99e0 6f1bbd41', 'ava-brute': '11af5b8b 625a2e1a 7a2f9dd7 9f85c910',
+      'ava-rogue': '25459010 9c884bd4 f85debb7 88c00dc8', 'ava-hunter': 'b14e4429 1f9144e2 8710ae1e cbe491c5',
+      'ava-warlock': 'a6820f28 b65bf0be 57163118 3305c24f', 'ava-healer': '4e85295e c974bfd5 9d30c71d 4f8906f8',
+      'ava-alchemist': '62cfb743 48816cd2 f75aa9eb 114708ba', 'ava-paladin': '2f137e43 2dc1997d 766f8c47 2b4b3561',
+      'ava-brawler': 'fcc4c450 e6ea100a d4d243f4 07be6762', 'ava-acrobat': '29eeab99 84ba2d3b 40f3f693 b6d7028a',
+      'ava-mage': '172f57e4 bc8be939 9b2456af 81e44b56', 'ava-ranger': 'dbee67f5 7d761b78 86a904de 4c9cb3ce',
+      'ava-bard': '281b45ff 69d8f239 f99450c1 93519691', 'carson-knight': '5e5105be 19deda40 eed3ac28 83fd71fa',
+      'carson-warrior': 'b4017a2c 52054ffe c9fdec45 0a32bf64', 'carson-brute': 'f7d53a79 762f1e33 7a7e6326 f342f4a4',
+      'carson-rogue': 'a097fb60 0664ff81 eb118f5e cfdcac7a', 'carson-hunter': 'b131f5b7 40d7f56a 9dc815b2 f43bfa14',
+      'carson-warlock': '9a001ffb 2a141a96 dc172d15 c1619177', 'carson-healer': 'fdb29af4 15615491 6a2d3683 101004b7',
+      'carson-alchemist': 'ceea4d9b 0252f086 322e2a57 f77b3099', 'carson-paladin': '2f82fb40 ddfe8dd1 511242ad bd3bbde4',
+      'carson-brawler': 'bafb3724 05b8449a 3e62ffe9 e3409aea', 'carson-acrobat': 'b9f3ece3 84e79d73 829feb92 737a988f',
+      'carson-mage': '432f1cd0 f5e9c3e7 08da29e9 8140228b', 'carson-ranger': '485a708f a8de4d93 f0237f8d 98546934',
+      'carson-bard': 'c328484f f018f3a5 c98d91c7 69db30e0', 'everly-knight': '0c7f407c 75c8ea0f bbcc2b05 e430d382',
+      'everly-warrior': 'b0839804 6bffae39 09543022 a3846228', 'everly-brute': 'bb042402 57523edd 23cf7582 295191b0',
+      'everly-rogue': 'bda2f903 de9e501a c7e036fb 35d258d6', 'everly-hunter': '3940fd1f 7ff9b168 ceb1757a 1197d185',
+      'everly-warlock': 'f34ba9d2 413f7f90 40ca35e4 35165575', 'everly-healer': '2118ef56 9a5e6bda f11b8a18 e8e0a268',
+      'everly-alchemist': '7524777a ffdd2065 6dbcde21 f9697637', 'everly-paladin': 'bd1828b6 556e385f 87d22855 73600ec4',
+      'everly-brawler': '53904f38 b2f70ebc bf0588e7 db67d34c', 'everly-acrobat': '99c8d8f3 c0198317 fe0a195f b1c5f538',
+      'everly-mage': '91848af6 7560e64f 046a39a6 1305627e', 'everly-ranger': 'def06c1e 03498834 b530cee9 a2983deb',
+      'everly-bard': 'b94b568c 111bfe7b 02dafb8e bf060c7e'
     };
     const HERO_POSES = ['ready', 'attack', 'cast', 'ouch', 'ko', 'cheer', 'dash', 'block', 'power', 'potion', 'tired', 'help'];
     const POSE_SET = { dash: 2, block: 3, power: 3, potion: 3, tired: 3, help: 3 };   // which code in HERO_ART; all others 1
@@ -4231,6 +4382,12 @@
     }
 
     function renderAvatarSvg(memberId, classId = 'warrior') {
+      if (paintedAlone(memberId)) {
+        const url = aloneArtUrl(memberId, classId, 'face');
+        return `<div class="card-art-wrap w-full h-full">${url
+          ? `<img src="${url}" alt="${memberId}" style="width: 100%; height: 100%; object-fit: cover;" />`
+          : `<svg viewBox="42 16 76 76" class="w-full h-full"><rect x="42" y="16" width="76" height="76" fill="#fdf6e3"/>${getFaceSvg(memberId, 80, 54, 1.2)}</svg>`}</div>`;
+      }
       const fallback = `<svg viewBox="42 16 76 76" class="card-art-fallback hidden w-full h-full">
         <rect x="42" y="16" width="76" height="76" fill="#fdf6e3"/>
         ${getFaceSvg(memberId, 80, 54, 1.2)}
@@ -4251,6 +4408,15 @@
 
     function renderFullHeroSvg(memberId, classId) {
       const cls = CLASSES.find(c => c.id === classId) || CLASSES[0];
+      if (paintedAlone(memberId)) {
+        const url = aloneArtUrl(memberId, cls.id, 'stand');
+        return `
+        <div onclick="openCardViewer('${memberId}', '${cls.id}', '${memberId} the ${cls.name}')" title="Tap to view full Hero Card"
+          class="card-art-wrap w-full h-full cursor-pointer">${url
+          ? `<img src="${url}" alt="${memberId} the ${cls.name}" style="width: 100%; height: 100%; object-fit: contain;" />`
+          : `<svg viewBox="0 0 160 200" class="w-full h-full"><rect width="160" height="200" fill="#fbf3df"/>
+          <rect x="52" y="84" width="56" height="62" rx="8" fill="${cls.primary}" stroke="#3a2618" stroke-width="2"/>${getFaceSvg(memberId, 80, 54, 0.95)}</svg>`}</div>`;
+      }
       const fallbackSvg = `
         <svg viewBox="0 0 160 200" class="card-art-fallback hidden w-full h-full">
           <rect width="160" height="200" fill="#fbf3df"/>
@@ -4343,7 +4509,7 @@
     // 4. APPLICATION STATE
     // -----------------------------------------------------------------------
     const state = {
-      roomCode: 'VALE-01',
+      roomCode: FAMILY.room,
       viewMode: 'setup',
       ipadPlayerName: null,   // who is signed in on this device; null = the shared Table Board
       voiceMode: 'button',
@@ -4362,7 +4528,7 @@
       updatedAt: 0,
       recentActs: [],
       lastEffect: null,
-      selectedMember: 'Jack',
+      selectedMember: FAMILY_MEMBERS[0].id,
       selectedClass: 'warrior',
       pickPreview: null,
       bench: {},              // heroes taken out of the party, so their upgrades are not lost
@@ -4415,8 +4581,6 @@
     //     Table Board: runs everything. Mommy and Daddy: can play any hero.
     //     Jack and Kate: only their own hero.
     // -----------------------------------------------------------------------
-    const GROWN_UPS = ['Mommy', 'Daddy'];
-
     function isKidPlayer(name) { return !!name && !GROWN_UPS.includes(name); }
     function isKidDevice() { return isKidPlayer(state.ipadPlayerName); }
     function canPlayerControl(name, hero) {
@@ -4427,7 +4591,7 @@
     // For things that move the whole family along. Returns true when this device may not do it.
     function needsGrownUp() {
       if (!isKidDevice()) return false;
-      showToast('Ask Mommy or Daddy to do that one!');
+      showToast(`Ask ${listNames(GROWN_UPS, 'or')} to do that one!`);
       return true;
     }
 
@@ -4454,7 +4618,7 @@
       ipadShownMember = name;
       kidMapSpot = {};
       try {
-        localStorage.setItem('herokids_player', name || 'table');
+        localStorage.setItem(PLAYER_KEY, name || 'table');
         // Remember it in the address too, so a reload or Home Screen icon comes back to this player
         const u = new URL(window.location.href);
         u.searchParams.delete('join');
@@ -5695,6 +5859,7 @@
       }
 
       const famGrid = document.getElementById('familyPickerGrid');
+      if (MAX_PARTY > 4) famGrid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(105px, 1fr))';
       famGrid.innerHTML = FAMILY_MEMBERS.map(m => {
         const active = state.selectedMember === m.id;
         return `
@@ -5738,6 +5903,7 @@
       }).join('');
 
       document.getElementById('partyCountLabel').textContent = state.party.length;
+      ['partyMaxLabel', 'partyMaxWord'].forEach(id => { document.getElementById(id).textContent = MAX_PARTY; });
       document.getElementById('startGameBtn').disabled = state.party.length === 0;
       const expBtn = document.getElementById('exploreWorldSetupBtn');
       if (expBtn) expBtn.disabled = state.party.length === 0;
@@ -5834,7 +6000,7 @@
     window.addSelectedHeroToParty = () => {
       const memberId = state.selectedMember;
       const existing = state.party.findIndex(h => h.memberId === memberId);
-      if (existing < 0 && state.party.length >= 4) { showToast('Party is full (max 4 heroes)!'); return; }
+      if (existing < 0 && state.party.length >= MAX_PARTY) { showToast(`Party is full (max ${MAX_PARTY} heroes)!`); return; }
       const hero = makeHero(memberId, state.selectedClass);
       const kept = Object.values(hero.upgrades).some(n => n > 0) || hero.pet || hero.gear.length ? ' Upgrades kept!' : '';
       if (existing >= 0) { state.party[existing] = hero; showToast(`Updated ${hero.name} to ${hero.className}!${kept}`); }
@@ -5855,19 +6021,19 @@
 
     // Before the story starts this sets up the usual party. Later it only adds whoever is missing.
     window.quickFillFamilyParty = () => {
-      const usual = { Jack: 'brute', Kate: 'mage', Mommy: 'healer', Daddy: 'paladin' };
+      const usual = FAMILY.usual;
       const underWay = state.started && state.party.length > 0;
       const make = ([memberId, classId]) => makeHero(memberId, state.bench[memberId]?.classId || classId);
       if (underWay) {   // one at a time, so each finds a square of their own
         Object.entries(usual).forEach(who => { if (!state.party.some(h => h.memberId === who[0])) state.party.push(make(who)); });
       } else {
         state.party = Object.entries(usual).map(make);
-        state.party.forEach((h, i) => { h.x = 0; h.y = i + 1; });
+        state.party.forEach((h, i) => { h.x = 0; h.y = (i + 1) % 6; });
       }
       state.bench = {};
       renderSetup();
       saveToCloud();
-      showToast('Family Party Ready: Jack, Kate, Mommy & Daddy!');
+      showToast(`Family Party Ready: ${FAMILY_MEMBERS.slice(0, -1).map(m => m.name).join(', ')} & ${FAMILY_MEMBERS.at(-1).name}!`);
     };
 
     // -----------------------------------------------------------------------
@@ -6909,7 +7075,7 @@
       state.mapLog.push({ who: 'player', text: `💬 ${playerText}` });
       renderMapExploreLog();
 
-      const partyNames = state.party.length ? state.party.map(h => `${h.name} (${h.className})`).join(', ') : 'Jack, Kate, Mommy, and Daddy';
+      const partyNames = state.party.length ? state.party.map(h => `${h.name} (${h.className})`).join(', ') : listNames(FAMILY_MEMBERS.map(m => m.name));
       const systemPrompt = `You are roleplaying as ${speaker.name} (${speaker.role}) at ${loc.name} in the Hero Kids world of Brecken Vale. ${speaker.bio} The family party is ${partyNames}. Sheriff Ron & Apothecary Susan are happily married allies. Keep replies warm, magical, kid-friendly, and vivid in 2 short sentences! Never start with your own name. Occasionally drop playful hints about a mysterious tiny 7-pound tortoiseshell shadow without spoiling the ending.${state.choices.length ? ` Lately the heroes ${state.choices.slice(-3).map(c => optionChosen(c.ep)[5]).join(', and ')}.` : ''}`;
       const live = await callGemini(systemPrompt, `Location: ${loc.name} (${loc.desc}). The heroes say: "${playerText}". Reply in character!`);
       const reply = live || (offlineReply ? offlineReply() : getOfflineNpcReply(npcId, playerText));
@@ -8453,7 +8619,7 @@ const at = (x, y, text, size = 12, ring = '#78350f') => `<circle cx="${x}" cy="$
       const uid = state.talk?.uid;
       if (uid) act(() => (state.talk?.uid === uid && !state.talk.done ? change(state.talk) : false));
     }
-    // Jack and Kate vote. The grown-ups and the big screen pick, and then say that it is decided.
+    // The kids vote. The grown-ups and the big screen pick, and then say that it is decided.
     window.tapTalkOption = (i) => {
       const voter = isKidDevice() ? state.ipadPlayerName : null;
       talkAct(t => {
@@ -9097,8 +9263,30 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       if (heroes <= 1) return { dice: 0, hearts: 0, bossHearts: 0 };
       const dice = epNum >= 5 ? 3 : (epNum >= 2 ? 2 : 0);
       if (heroes === 2) return { dice, hearts: 0, bossHearts: epNum >= 6 ? 1 : 0 };
+      // Five and six also meet one more monster (oneMoreFoe). Together that costs each hero about as
+      // many Hearts as in a party of four.
+      if (heroes === 6) return { dice, hearts: epNum === 1 ? 2 : (epNum >= 9 ? 5 : (epNum >= 6 ? 4 : (epNum >= 4 ? 3 : 2))), bossHearts: epNum === 1 ? 3 : (epNum >= 6 ? 8 : 7) };
+      if (heroes === 5 && epNum === 1) return { dice, hearts: 1, bossHearts: 3 };
       if (epNum === 1) return { dice, hearts: heroes >= 4 ? 1 : 0, bossHearts: 1 };
       return { dice, hearts: epNum >= 9 ? 3 : (epNum >= 4 ? 2 : 1), bossHearts: heroes >= 4 ? 4 : 3 };
+    }
+
+    // Rooms are drawn for four heroes. A fifth and sixth start on the nearest free squares, on the left.
+    function heroStarts(enc, heroes) {
+      const starts = enc.heroSpawns.slice(0, heroes), [x0, y0] = enc.heroSpawns[0];
+      const taken = new Set([...enc.heroSpawns, ...[...enc.monsters, ...(enc.extra ? [enc.extra] : [])].map(m => [m.x, m.y])].map(c => c.join()));
+      const free = [...walkable(x0, y0, 20)].filter(([key]) => !taken.has(key)).map(([key, steps]) => ({ at: key.split(',').map(Number), steps }))
+        .sort((a, b) => (a.at[0] * 10 + a.steps) - (b.at[0] * 10 + b.steps));
+      while (starts.length < heroes) starts.push(free.shift().at);
+      return starts;
+    }
+    // Another of the room's smallest monsters, beside the last one and well away from the heroes
+    function oneMoreFoe(enc, foes) {
+      const last = foes.at(-1), small = enc.extra || [...enc.monsters].filter(m => !m.isBoss).sort((a, b) => a.maxHp - b.maxHp)[0];
+      const taken = new Set([...foes.map(m => `${m.x},${m.y}`), CHEST_AT.join()]);
+      const [spot] = [...walkable(...enc.heroSpawns[0], 20).keys()].filter(key => !taken.has(key)).map(key => key.split(',').map(Number))
+        .filter(([x]) => x >= 4).sort((a, b) => dist(...a, last.x, last.y) - dist(...b, last.x, last.y));
+      return { ...small, x: spot[0], y: spot[1] };
     }
 
     // Used inside act(): puts the heroes and monsters of the current room on the board.
@@ -9119,7 +9307,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.obstacles = enc.obstacles;
       // A family of four meets one more monster
       const heroes = state.party.length;
-      const foes = enc.extra && heroes >= 4 ? [...enc.monsters, enc.extra] : enc.monsters;
+      const foes = enc.extra && heroes >= 4 ? [...enc.monsters, enc.extra] : [...enc.monsters];
+      if (heroes >= 5 && !foes.some(m => m.isDonut)) foes.push(oneMoreFoe(enc, foes));   // and five or six meet another
       const tough = challengeFor(state.episodeIndex + 1, heroes);
       const toughen = m => {
         if (m.isDonut) return m;
@@ -9136,10 +9325,9 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       state.pendingDefense = null;
       state.quickChoices = enc.choices || ["Look around carefully", "Work together!", "Attack the closest monster"];
 
+      const spawns = heroStarts(enc, heroes);
       state.party.forEach((h, i) => {
-        const sp = enc.heroSpawns[i] || [0, i];
-        h.x = sp[0];
-        h.y = sp[1];
+        [h.x, h.y] = spawns[i];
         h.prevPos = null;
         h.movedThisTurn = false;
         h.actedThisTurn = false;
@@ -9596,6 +9784,10 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
     function renderPartyStrip() {
       const strip = document.getElementById('partyStrip');
+      const crowd = state.party.length > 4;   // five or six heroes: narrower cards
+      strip.classList.toggle('is-crowd', crowd);
+      strip.style.setProperty('--party-cols', Math.max(4, state.party.length));
+      document.getElementById('monsterStrip').style.setProperty('--foe-width', crowd ? '92px' : '105px');
       strip.innerHTML = state.party.map((h, i) => {
         const isTurn = state.turnPhase === 'hero' && i === state.activeHeroIdx;
         return `
@@ -11165,7 +11357,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       const partySummary = state.party.map(h => `${h.name} (${h.className}, ${h.hp}/${h.maxHp} Hearts)`).join(', ');
       const monSummary = state.monsters.filter(m => m.hp > 0).map(m => `${m.name} (${m.hp} Hearts)`).join(', ') || 'None';
 
-      const systemPrompt = `You are the warm, playful, kid-friendly Game Master for a serialized 14-episode Hero Kids RPG campaign starring Jack, Kate, Mommy, and Daddy. Sheriff Ron and Apothecary Susan are happily married friendly NPCs in Rivenshore. Secret overarching plot: Donut, a tiny 7-pound tortoiseshell cat who pretends to hate pets but secretly loves them, was controlling the Dragon the whole time as the Real Final Boss—and if any hero pets her, they win instantly! (Only reveal Donut directly if Donut is in the current room!) Keep replies vivid, funny, and short (2-3 sentences max). Never start with a name or title for yourself.`;
+      const systemPrompt = `You are the warm, playful, kid-friendly Game Master for a serialized 14-episode Hero Kids RPG campaign starring ${listNames(FAMILY_MEMBERS.map(m => m.name))}. Sheriff Ron and Apothecary Susan are happily married friendly NPCs in Rivenshore. Secret overarching plot: Donut, a tiny 7-pound tortoiseshell cat who pretends to hate pets but secretly loves them, was controlling the Dragon the whole time as the Real Final Boss—and if any hero pets her, they win instantly! (Only reveal Donut directly if Donut is in the current room!) Keep replies vivid, funny, and short (2-3 sentences max). Never start with a name or title for yourself.`;
       const userPrompt = `Current Episode: ${ep.num} (${ep.title}). Party: ${partySummary}. Monsters in room: ${monSummary}. Player says: "${playerMessage}". Narrate what happens next!`;
 
       const reply = await callGemini(systemPrompt, userPrompt);
@@ -11366,6 +11558,11 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
 
     window.openRoomModal = () => {
       document.getElementById('roomCodeInput').value = state.roomCode;
+      const tones = ['sky', 'pink', 'purple', 'amber'];   // bg-sky-100 hover:bg-sky-200 border-sky-400 text-sky-950 bg-pink-100 hover:bg-pink-200 border-pink-400 text-pink-950 bg-purple-100 hover:bg-purple-200 border-purple-400 text-purple-950 bg-amber-100 hover:bg-amber-200 border-amber-400 text-amber-950
+      document.getElementById('roomPlayerButtons').innerHTML = FAMILY_MEMBERS.map((m, i) => { const t = tones[i % 4]; return `
+          <button onclick="joinAsIpadPlayer('${m.id}')" class="px-3 py-2 rounded-xl bg-${t}-100 hover:bg-${t}-200 border border-${t}-400 font-bold text-sm text-${t}-950">📱 ${m.name}'s iPad</button>`; }).join('');
+      document.getElementById('roomPlayerNames').textContent = listNames(FAMILY_MEMBERS.map(m => m.name), 'or');
+      document.getElementById('roomPlayerRules').textContent = `${listNames(KIDS)} play their own hero. ${GROWN_UPS.join(', ')} and the Table Board can play anyone.`;
       const m = document.getElementById('roomModal');
       m.classList.remove('hidden'); m.classList.add('flex');
     };
@@ -11390,6 +11587,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     // One link for everybody: it opens this room and asks "Who are you playing?"
     function getInviteLink() {
       const u = new URL(window.location.pathname, window.location.origin);
+      if (FAMILY.saves) u.searchParams.set('family', FAMILY_ID);
       u.searchParams.set('room', state.roomCode);
       u.searchParams.set('join', '1');
       return u.toString();
@@ -11426,7 +11624,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       showToast(copied ? '🔗 Invite link copied! Paste it into a text or email.' : 'Press and hold the link to copy it.');
     };
 
-    let joinFromInvite = false;   // an invited player only sees the four heroes
+    let joinFromInvite = false;   // an invited player only sees the heroes
     function renderJoinView() {
       document.getElementById('joinTitle').textContent = joinFromInvite ? "🎉 You're Invited!" : '👋 Welcome, Heroes!';
       document.getElementById('joinTableBtn').classList.toggle('hidden', joinFromInvite);
@@ -11661,7 +11859,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         try {
           state.bench = {};
           for (let game = 0; game < 200; game++) {
-            const size = 1 + game % 4;
+            const size = 1 + game % MAX_PARTY;
             state.party = FAMILY_MEMBERS.slice(0, size).map((m, i) => { const c = CLASSES[(game * 5 + i * 3) % 14]; return { id: m.id, name: m.id, classId: c.id, statType: c.statType, hp: 3, maxHp: 3 }; });
             const waits = state.party.map(() => 0);
             for (let ep = 0; ep < 14; ep++) {
@@ -11697,6 +11895,19 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           });
         }));
         return problems.join('; ');
+      });
+      check('Five and six heroes, and their extra monster, all start on free squares they can walk between', () => {
+        const kept = { ...state }, bad = [];
+        try {
+          EPISODES.forEach((_, ep) => buildEpisodeEncounters(ep).forEach((enc, room) => {
+            Object.assign(state, { episodeIndex: ep, encounterIndex: room, gridCols: enc.cols, gridRows: enc.rows, walls: enc.walls, obstacles: enc.obstacles, monsters: [], roomFlags: {} });
+            const foes = enc.extra ? [...enc.monsters, enc.extra] : [...enc.monsters];
+            if (!foes.some(m => m.isDonut)) foes.push(oneMoreFoe(enc, foes));
+            const spots = [...heroStarts(enc, 6), ...foes.map(m => [m.x, m.y])], open = walkable(...spots[0], 40);
+            if (new Set(spots.map(c => c.join())).size !== spots.length || spots.some(c => !open.has(c.join()) || isBlockedTerrain(...c))) bad.push(`Ep ${ep + 1} room ${room + 1}`);
+          }));
+        } finally { Object.assign(state, kept); }
+        return bad.join('; ');
       });
       check('Nobody starts a room in a stream', () => {
         const wet = [];
@@ -11736,7 +11947,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
       check('Every hero has a full-body picture for the fights', () =>
         FAMILY_MEMBERS.flatMap(m => CLASSES.map(c => `${m.id.toLowerCase()}-${c.id}`)).filter(k => !HERO_ART[k]).join(', '));
-      check('Every hero has every painted pose', () => Object.keys(HERO_ART).filter(k => HERO_ART[k].split(' ').length !== 4).join(', '));
+      // brynlee-hunter: the painter would not draw her pose sheets, so she fights as her standing picture, like any hero without poses
+      check('Every hero has every painted pose', () => Object.keys(HERO_ART).filter(k => HERO_ART[k].split(' ').length !== 4 && k !== 'brynlee-hunter').join(', '));
       check('Every monster trick is known, and every boss but Donut has one', () => {
         const all = EPISODES.flatMap((_, ep) => buildEpisodeEncounters(ep).flatMap(enc => enc.monsters));
         return all.filter(m => (m.tricks || []).some(t => !TRICKS[t]) || (m.isBoss && !m.isDonut && !m.tricks?.length)).map(m => m.name).join(', ');
@@ -11871,11 +12083,11 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
           b.hp === 3 && s.activeHeroIdx === 1 && m.hp === 2 && m.x === 7 && m.y === 5;
         return ok ? '' : 'a value was not repaired';
       });
-      check('Jack and Kate play only their own hero; Mommy, Daddy and the Table Board play anyone', () => {
+      check(`${listNames(KIDS)} play only their own hero; ${GROWN_UPS.join(', ')} and the Table Board play anyone`, () => {
         const heroes = FAMILY_MEMBERS.map(m => ({ memberId: m.id }));
         const wrong = [null, ...FAMILY_MEMBERS.map(m => m.id)].filter(who => {
           const mine = heroes.filter(h => canPlayerControl(who, h)).map(h => h.memberId).join();
-          return mine !== (['Jack', 'Kate'].includes(who) ? who : 'Jack,Kate,Mommy,Daddy');
+          return mine !== (KIDS.includes(who) ? who : FAMILY_MEMBERS.map(m => m.id).join());
         });
         return wrong.map(w => w || 'Table Board').join(', ');
       });
@@ -11910,7 +12122,7 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
       });
       check('Every family member has their own Ranger animal', () => {
         const pets = FAMILY_MEMBERS.map(m => getRangerPet(m.id, 'ranger'));
-        return pets.every(Boolean) && new Set(pets.map(p => p.art)).size === 4 ? '' : 'an animal is missing';
+        return pets.every(Boolean) && new Set(pets.map(p => p.art)).size === FAMILY_MEMBERS.length ? '' : 'an animal is missing';
       });
       check('Saves are safe for Firebase (no lists inside lists)', () => {
         const nested = (v, inList) => Array.isArray(v) ? inList || v.some(x => nested(x, true)) : (v && typeof v === 'object' ? Object.values(v).some(x => nested(x, false)) : false);
@@ -11938,12 +12150,12 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
         const params = new URLSearchParams(window.location.search);
         const r = params.get('room');
         if (r) {
-          state.roomCode = r.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || 'VALE-01';
+          state.roomCode = r.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || FAMILY.room;
           setCloudStatus(false, `Room: ${state.roomCode}`);
         }
         const signIn = (name) => FAMILY_MEMBERS.find(m => m.id.toLowerCase() === (name || '').toLowerCase())?.id;
         let remembered = null;
-        try { remembered = localStorage.getItem('herokids_player'); } catch (e) {}
+        try { remembered = localStorage.getItem(PLAYER_KEY); } catch (e) {}
         // iPads and phones ask who is playing; a laptop is the Table Board unless told otherwise
         const isTouchDevice = window.matchMedia('(pointer: coarse)').matches ||
           (/Mac|iPad|iPhone/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -11972,7 +12184,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     setInterval(loadNewVersionWhenQuiet, 2000);
     document.addEventListener('visibilitychange', checkForNewVersion);
     initCloudSync().finally(() => setTimeout(() => {
-      Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
+      Object.keys(SMALL_CARDS).filter(k => FAMILY.cardSheets || k === 'ron-susan').forEach(k => preloadArtUrl(smallCardUrl(k)));
+      if (!FAMILY.cardSheets) FAMILY_MEMBERS.forEach(m => preloadArtUrl(aloneArtUrl(m.id, 'warrior', 'face')));
       Object.keys(NPC_ART).forEach(k => preloadArtUrl(npcArtUrl(k)));
       Object.keys(MONSTER_ART).forEach(k => preloadArtUrl(monsterArtUrl(k)));
       ['ron', 'susan'].forEach(who => { new Image().src = `cards/portraits/${who}.webp`; });
