@@ -603,6 +603,7 @@
         <button onclick="closeMenu(); openRoomModal()" id="roomBadgeBtn" class="px-3 py-3 min-h-[52px] rounded-2xl border-2 text-base font-bold text-left bg-white hover:bg-amber-100 border-amber-300 text-amber-950"><span id="roomCodeLabel">Room: VALE-01</span></button>
         <button onclick="closeMenu(); openParentModal()" class="grown-up-only px-3 py-3 min-h-[52px] rounded-2xl border-2 text-base font-bold text-left bg-white hover:bg-amber-100 border-amber-300 text-amber-950">⚙️ Grown-up Tools</button>
       </div>
+      <p id="versionLine" class="text-xs text-center text-amber-900"></p>
     </div>
   </div>
 
@@ -1516,6 +1517,7 @@
     // time is compared with the one on the website, so a stale copy from the browser's memory is caught too.
     const pageMadeAt = Date.parse(document.lastModified) || Date.now();
     let newestPageAt = 0;
+    document.getElementById('versionLine').textContent = `Game version: ${new Date(pageMadeAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} (should match on every device)`;
     async function checkForNewVersion() {
       if (document.hidden || newestPageAt || !/^https?:$/.test(location.protocol)) return;
       try {
@@ -1524,11 +1526,32 @@
         if (madeAt > pageMadeAt + 1000 && new URLSearchParams(location.search).get('v') !== String(madeAt)) newestPageAt = madeAt;
       } catch (e) {}   // no internet: ask again later
       syncUpdateNotice();
+      loadNewVersionWhenQuiet();
     }
     function syncUpdateNotice() {
       const fighting = state.started && !state.inStoryPrologue && ['game', 'ipad'].includes(state.viewMode) && state.monsters.some(m => m.hp > 0);
       document.getElementById('updateNotice').classList.toggle('hidden', !newestPageAt || fighting || !!state.quest);
       document.querySelectorAll('.update-ready').forEach(el => el.classList.toggle('hidden', !newestPageAt));
+    }
+    // A device left open kept playing by the old rules until somebody tapped the notice, so each one
+    // now loads the new version by itself at its next quiet moment. In a fight that is only between
+    // taps on the heroes' turn: a reload during the enemies' turn would leave it hanging.
+    const QUIET_MS = 8000;
+    let lastTouchAt = 0;
+    ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, () => { lastTouchAt = Date.now(); }, true));
+    function isQuietMoment() {
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      const windowOpen = [...document.querySelectorAll('[id$="Modal"]')].some(el => !el.classList.contains('hidden'));
+      const talking = readingActive || ('speechSynthesis' in window && window.speechSynthesis.speaking);
+      const settingUp = lastTouchAt && !['game', 'ipad'].includes(state.viewMode);   // choices there may not be saved yet
+      return !document.hidden && Date.now() - lastTouchAt > QUIET_MS && savesWaiting === 0 && !lastSaveFailed &&
+        !typing && !windowOpen && !talking && !settingUp && !enemyDice && !state.pendingDefense && state.turnPhase === 'hero';
+    }
+    let loadingNewVersion = false;
+    function loadNewVersionWhenQuiet() {
+      if (!newestPageAt || loadingNewVersion || !isQuietMoment()) return;
+      loadingNewVersion = true;
+      loadNewVersion();
     }
     window.loadNewVersion = async () => {
       document.getElementById('updateNotice').textContent = '✨ Loading the new version...';
@@ -10567,7 +10590,8 @@ const ready = PROLOGUE_ANSWERS[state.episodeIndex]?.[(ep.prologueChoices || []).
     discoverGithubArt();
     // Connect first; then fetch the small card pictures quietly in the background
     setTimeout(checkForNewVersion, 5000);
-    setInterval(checkForNewVersion, 300000);
+    setInterval(checkForNewVersion, 60000);
+    setInterval(loadNewVersionWhenQuiet, 2000);
     document.addEventListener('visibilitychange', checkForNewVersion);
     initCloudSync().finally(() => setTimeout(() => {
       Object.keys(SMALL_CARDS).forEach(k => preloadArtUrl(smallCardUrl(k)));
